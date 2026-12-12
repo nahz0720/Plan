@@ -261,6 +261,7 @@ html body .chead:has(.ptitle){justify-content:space-between!important;align-item
 html body .chead h2.ptitle{margin:0!important;font-size:30px!important;font-weight:400!important;letter-spacing:-.04em!important;line-height:1.1!important;color:var(--ink)!important}
 .vnow{min-height:36px;padding:0 16px;border-radius:999px;border:1px solid var(--ink);background:var(--lime);color:#111;font-size:12px;white-space:nowrap}.vnow.isnow{background:var(--card)}
 html body #dash .box.nxb{box-shadow:inset 0 0 0 1.5px var(--ink)!important}
+.pur{grid-template-columns:5.5em minmax(0,1fr) auto 30px!important;font-size:13px!important;padding:8px 0!important;border-bottom:1px solid var(--line)}.pur .pbr{font-style:normal;font-size:11px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
 #pg .msel{outline:2px solid var(--blue)!important;outline-offset:-2px;box-shadow:inset 0 0 0 3px #ffffffaa}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:#111;color:var(--lime);border-radius:999px;padding:10px 18px;font-size:12px;pointer-events:none}.toast[hidden]{display:none}
 .impbar #impx{background:none;color:#fff;min-height:32px;padding:0 8px}
@@ -1353,29 +1354,26 @@ const stUp=()=>{const o=isSide(IF.sub.value);$('#stashw').hidden=!o;IF.stash.che
 var xpOpen={};
 /* 구매 계획 */
 function pocc(ym){const out=[];items('pu_').forEach(p=>{const st=p.date||((p.m||ym)+'-01'),sm=st.slice(0,7),rec=+p.rec||0;
-  if(rec>0){if(ym<sm)return;const diff=(+ym.slice(0,4)-+sm.slice(0,4))*12+(+ym.slice(5)-+sm.slice(5));if(diff%rec)return;const day=Math.min(+st.slice(8)||1,dim(ym));out.push({id:p.id,t:p.t,a:p.a||0,date:ym+'-'+pad(day),m:ym,rec,fund:!!p.fund,done:!!(p.dm||{})[ym]})}
-  else if(sm===ym)out.push({id:p.id,t:p.t,a:p.a||0,date:p.date||'',m:ym,rec:0,fund:!!p.fund,done:!!p.done})});
+  if(rec>0){if(ym<sm)return;const diff=(+ym.slice(0,4)-+sm.slice(0,4))*12+(+ym.slice(5)-+sm.slice(5));if(diff%rec)return;const day=Math.min(+st.slice(8)||1,dim(ym));out.push({id:p.id,t:p.t,br:p.br||'',a:p.a||0,date:ym+'-'+pad(day),m:ym,rec,fund:!!p.fund,done:!!(p.dm||{})[ym]})}
+  else if(sm===ym)out.push({id:p.id,t:p.t,br:p.br||'',a:p.a||0,date:p.date||'',m:ym,rec:0,fund:!!p.fund,done:!!p.done})});
   return out.sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'))}
 function renderPu(){const el=$('#pu_list'),L=pocc(cur),[y,m]=cur.split('-').map(Number),n=dim(cur),td=today();
   const tot=L.reduce((s,d)=>s+d.a,0),dn=L.filter(d=>d.done).reduce((s,d)=>s+d.a,0);$('#pu_sum').textContent=L.length?won(dn)+' / '+won(tot):'';
   if(!L.length){el.innerHTML='<p class="empty">내역이 없어요</p>';return}
-  const wk=[];let cw=null;for(let d=1;d<=n;d++){const w=new Date(y,m-1,d).getDay();if(!cw||w===1){cw={a:d,b:d,i:wk.length};wk.push(cw)}cw.b=d}
   const RL={1:'매달',3:'3개월마다',6:'6개월마다',12:'매년'};
-  const rowH=o=>{const d=o.date?+o.date.slice(8):0,w=d?new Date(y,m-1,d).getDay():-1;return `<div class="pur${o.done?' done':''}" data-puid="${esc(o.id)}" data-pm="${o.m}"><span class="xd${w===0?' sun':w===6?' sat':''}">${d?m+'.'+d+' ('+WD[w]+')':'날짜 미정'}</span><b class="pa">${won(o.a)}</b><span class="pt">${esc(o.t||'(이름 없음)')}${o.rec?`<i class="ptag">${RL[o.rec]||o.rec+'개월마다'}</i>`:''}${o.fund?'<i class="ptag f">비상금</i>':''}</span><button type="button" class="pck" aria-label="샀음" aria-pressed="${o.done}">✓</button></div>`};
-  let h='';wk.forEach(W=>{const its=L.filter(o=>{if(!o.date)return false;const d=+o.date.slice(8);return d>=W.a&&d<=W.b});if(!its.length)return;const past=cur+'-'+pad(W.b)<td,key='pu'+cur+'#'+W.i,open=xpOpen[key]??!past,t=its.reduce((s,o)=>s+o.a,0);
-    h+=`<details class="xpw" data-k="${key}"${open?' open':''}><summary><b>${W.i+1}주차</b><span>${m}.${W.a} ~ ${m}.${W.b}</span><em>${won(t)}</em></summary>${its.map(rowH).join('')}</details>`});
-  const nod=L.filter(o=>!o.date);if(nod.length)h+=nod.map(rowH).join('');
+  const rowH=o=>{const d=o.date?+o.date.slice(8):0,w=d?new Date(y,m-1,d).getDay():-1;return `<div class="pur${o.done?' done':''}" data-puid="${esc(o.id)}" data-pm="${o.m}"><span class="xd${w===0?' sun':w===6?' sat':''}">${d?m+'.'+d+' ('+WD[w]+')':'날짜 미정'}</span><span class="pt">${o.br?`<i class="pbr">${esc(o.br)}</i>`:''}${esc(o.t||'(이름 없음)')}${o.rec?`<i class="ptag">${RL[o.rec]||o.rec+'개월마다'}</i>`:''}${o.fund?'<i class="ptag f">비상금</i>':''}</span><b class="pa">${won(o.a)}</b><button type="button" class="pck" aria-label="샀음" aria-pressed="${o.done}">✓</button></div>`};
+  let h=L.map(rowH).join('');
   el.innerHTML=h}
 $('#pu_list').addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.xpw'))xpOpen[d.dataset.k]=d.open},true);
-document.body.insertAdjacentHTML('beforeend',`<div class="dlg" id="pudlg" hidden><form id="puf"><h3>구매 계획</h3><div class="seg" id="pukind"><button type="button" data-pk="0">일시 구매</button><button type="button" data-pk="1">정기 구매</button></div><div class="seg" id="purec"><button type="button" data-pr="1">1개월</button><button type="button" data-pr="3">3개월</button><button type="button" data-pr="6">6개월</button><button type="button" data-pr="12">1년</button></div><label>품목<input name="t" autocomplete="off"></label><div class="two"><label>금액<input name="a" inputmode="numeric"></label><label id="pudl">날짜<input type="date" name="d"></label></div><label class="chk"><input type="checkbox" name="fund"> 비상금에서 쓰기</label><div class="btns" id="pubtns"></div></form></div>`);
+document.body.insertAdjacentHTML('beforeend',`<div class="dlg" id="pudlg" hidden><form id="puf"><h3>구매 계획</h3><div class="seg" id="pukind"><button type="button" data-pk="0">일시 구매</button><button type="button" data-pk="1">정기 구매</button></div><div class="seg" id="purec"><button type="button" data-pr="1">1개월</button><button type="button" data-pr="3">3개월</button><button type="button" data-pr="6">6개월</button><button type="button" data-pr="12">1년</button></div><div class="two"><label>브랜드<input name="br" autocomplete="off"></label><label>품목<input name="t" autocomplete="off"></label></div><div class="two"><label>금액<input name="a" inputmode="numeric"></label><label id="pudl">날짜<input type="date" name="d"></label></div><label class="chk"><input type="checkbox" name="fund"> 비상금에서 쓰기</label><div class="btns" id="pubtns"></div></form></div>`);
 const PUF=$('#puf'),PUD=$('#pudlg');let PE={};
 function setPK(k,r){PE.k=k;if(r)PE.r=r;$$('#pukind [data-pk]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.pk===k)));$('#purec').hidden=!k;$$('#purec [data-pr]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.pr===PE.r)));$('#pudl').firstChild.textContent=k?'첫 구매일':'날짜'}
 $('#pukind').addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(b)setPK(+b.dataset.pk)});
 $('#purec').addEventListener('click',e=>{const b=e.target.closest('[data-pr]');if(b)setPK(1,+b.dataset.pr)});
-function openPu(p){PE={id:p&&p.id,r:(p&&+p.rec)||1};PUF.t.value=p?p.t||'':'';PUF.a.value=p&&p.a!=null?fmt(p.a)+'원':'';PUF.d.value=p?(p.date||((p.m||cur)+'-01')):(cur===today().slice(0,7)?today():cur+'-01');PUF.fund.checked=!!(p&&p.fund);setPK(p&&+p.rec?1:0);
-  $('#pubtns').innerHTML=`<button type="submit" class="pri">저장</button><button type="button" data-a="x">취소</button>`+(p?`<button type="button" class="dan" data-a="del">삭제</button>`:'');PUD.hidden=false;setTimeout(()=>PUF.t.focus(),50)}
+function openPu(p){PE={id:p&&p.id,r:(p&&+p.rec)||1};PUF.t.value=p?p.t||'':'';PUF.br.value=p?p.br||'':'';PUF.a.value=p&&p.a!=null?fmt(p.a)+'원':'';PUF.d.value=p?(p.date||((p.m||cur)+'-01')):(cur===today().slice(0,7)?today():cur+'-01');PUF.fund.checked=!!(p&&p.fund);setPK(p&&+p.rec?1:0);
+  $('#pubtns').innerHTML=`<button type="submit" class="pri">저장</button><button type="button" data-a="x">취소</button>`+(p?`<button type="button" class="dan" data-a="del">삭제</button>`:'');PUD.hidden=false;setTimeout(()=>PUF.br.focus(),50)}
 PUF.a.addEventListener('blur',()=>{const v=num(PUF.a.value);PUF.a.value=v!=null?fmt(v)+'원':''});
-PUF.addEventListener('submit',e=>{e.preventDefault();const t=PUF.t.value.trim(),d=PUF.d.value;if(!t){PUF.t.focus();return}if(!d){PUF.d.focus();return}const o=PE.id?(S[PE.id]||{}):{};put(PE.id||'pu_'+uid(),{...o,t,a:num(PUF.a.value)||0,date:d,m:d.slice(0,7),rec:PE.k?PE.r:0,fund:PUF.fund.checked,o:o.o||Date.now()});PUD.hidden=true});
+PUF.addEventListener('submit',e=>{e.preventDefault();const t=PUF.t.value.trim(),d=PUF.d.value;if(!t){PUF.t.focus();return}if(!d){PUF.d.focus();return}const o=PE.id?(S[PE.id]||{}):{};put(PE.id||'pu_'+uid(),{...o,t,br:PUF.br.value.trim(),a:num(PUF.a.value)||0,date:d,m:d.slice(0,7),rec:PE.k?PE.r:0,fund:PUF.fund.checked,o:o.o||Date.now()});PUD.hidden=true});
 PUD.addEventListener('click',e=>{if(e.target===PUD){PUD.hidden=true;return}const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a==='del'&&PE.id)del(PE.id);PUD.hidden=true});
 $('#puadd').addEventListener('click',()=>openPu(null));
 function pToggle(id,ym){const p=S[id];if(!p)return;if(+p.rec)put(id,{...p,dm:{...(p.dm||{}),[ym]:!(p.dm||{})[ym]}});else put(id,{...p,done:!p.done})}
