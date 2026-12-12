@@ -219,7 +219,7 @@ html body .mnav .pwtoday{background:var(--lime)!important;color:#111!important;b
 #dash .hero .wrap{padding-block:22px 0!important;gap:12px!important}
 #dash .htask small{font-size:12px}#dash .hero #h_tasks{font-size:12px}
 #dash .bignum,.nxr .bignum{font-size:35px!important}
-.ycard>h3>span:first-child,#dash .box>h3>span:first-child{white-space:nowrap}html body #dash .box>h3>span:first-child:not(.h3r){font-weight:inherit!important;font-size:inherit!important;color:inherit!important}
+.ycard>h3>span:first-child,#dash .box>h3>span:first-child{white-space:nowrap}html body #dash .box>h3>:is(#w_title,#mnoteh,.ttl){font-weight:inherit!important;font-size:inherit!important;color:inherit!important}
 button,input,select,textarea{font-family:inherit}
 .bignum,.a,.tr .a,output,.tdsum,.mjn,.hwv b,#xp_list input,.fxr input{font-variant-numeric:tabular-nums}
 html body :is(.grid,.lower,.twocol,.fixcol,.tdwrap,.tdlists,.idgrid){gap:12px!important}
@@ -251,6 +251,8 @@ html body :is(#income,#cards) input[type=checkbox]{width:18px!important;height:1
 html body #cards #fx_sum b,html body #cards #txsum b{color:var(--neg)!important}
 html body :is(#income,#cards) .pchip .dot{width:12px;height:12px;margin-right:0;vertical-align:-1px;flex:none}
 html body :is(#income,#cards) .tr .c .dot,html body :is(#income,#cards) .fxr small .dot{width:11px;height:11px;margin-right:6px;vertical-align:-1px}
+html body .igd input[type=date]{position:absolute!important;inset:0}
+#igbox>h3>span:not(.h3r){margin-left:auto;margin-right:8px}
 #pg .msel{outline:2px solid var(--blue)!important;outline-offset:-2px;box-shadow:inset 0 0 0 3px #ffffffaa}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:#111;color:var(--lime);border-radius:999px;padding:10px 18px;font-size:12px;pointer-events:none}.toast[hidden]{display:none}
 .impbar #impx{background:none;color:#fff;min-height:32px;padding:0 8px}
@@ -2008,7 +2010,7 @@ function paintAv(){const e=$('#avimg');if(!e)return;const u=(S.prof||{}).img;e.s
   if(c)show(c);
   if(!c||Date.now()-c.at>30*60e3){if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>get(p.coords.latitude,p.coords.longitude),()=>{if(c&&c.la)get(c.la,c.lo)},{maximumAge:3600e3,timeout:10e3});else if(c&&c.la)get(c.la,c.lo)}}
 {const fmtD=v=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(v||''))return'';const[y,m,d]=v.split('-').map(Number);return (y!==new Date().getFullYear()?y+'년 ':'')+m+'월 '+d+'일 ('+WD[new Date(y,m-1,d).getDay()]+')'};
-  const sync=()=>{$$('input[type=date]').forEach(i=>{if(!i.offsetParent)return;let sp=i._dsp;const p=i.parentElement;if(!sp){sp=document.createElement('span');sp.className='dfmt';i._dsp=sp;p.insertBefore(sp,i.nextSibling);if(getComputedStyle(p).position==='static')p.style.position='relative';i.classList.add('dfx')}
+  const sync=()=>{$$('input[type=date]').forEach(i=>{if(!i.offsetParent||i.closest('.igd'))return;let sp=i._dsp;const p=i.parentElement;if(!sp){sp=document.createElement('span');sp.className='dfmt';i._dsp=sp;p.insertBefore(sp,i.nextSibling);if(getComputedStyle(p).position==='static')p.style.position='relative';i.classList.add('dfx')}
     const t=fmtD(i.value),foc=document.activeElement===i;sp.textContent=t;sp.hidden=foc||!t;i.classList.toggle('dfx',!!t);
     const cs=getComputedStyle(i);Object.assign(sp.style,{left:i.offsetLeft+parseFloat(cs.paddingLeft)+parseFloat(cs.borderLeftWidth)+'px',top:i.offsetTop+'px',height:i.offsetHeight+'px',width:Math.max(0,i.offsetWidth-parseFloat(cs.paddingLeft)-6)+'px',fontSize:cs.fontSize})})};
   document.addEventListener('input',e=>{if(e.target.type==='date')sync()},true);document.addEventListener('focusin',e=>{if(e.target.type==='date')sync()});document.addEventListener('focusout',e=>{if(e.target.type==='date')setTimeout(sync,0)});
