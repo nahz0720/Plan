@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Plan</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23d8f23a%22/%3E%3Cpath%20d%3D%22M19%2015h7v14h12V15h7v34h-7V35H26v14h-7z%22%20fill%3D%22%23111%22/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#d8f23a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -51,6 +54,7 @@ body.locked{overflow:hidden}
 .lockb{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--ink);background:none;display:grid;place-items:center;color:var(--ink)}
 .impbar{position:relative;z-index:7;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--blue);color:#fff;padding:10px 16px;font-size:12px}
 .impbar span{flex:1}.impb{position:relative;border-radius:999px;background:#fff;color:var(--blue);padding:8px 16px;font-weight:600;cursor:pointer}.impb input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:#111;color:var(--lime);border-radius:999px;padding:10px 18px;font-size:12px;pointer-events:none}.toast[hidden]{display:none}
 .impbar #impx{background:none;color:#fff;min-height:32px;padding:0 8px}
 </style>
 
@@ -1286,14 +1290,14 @@ pg.addEventListener('pointerdown',e=>{const bk=e.target.closest('.bk');if(!bk||e
   mv={bk,ds,b,x:e.clientX,y:e.clientY,grab:slotAt(tc,e.clientY)-(toM(b.s)-T0)/30,len:(toM(b.e)-toM(b.s))/30,touch:e.pointerType==='touch',on:false};
   if(mv.touch)mv.tm=setTimeout(()=>mv&&mvStart(),300)});
 function mvStart(){mv.on=true;mv.bk.style.opacity='.35';mv.bk.style.pointerEvents='none';mv.el=document.createElement('i');mv.el.className='sel';try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}}
-pg.addEventListener('pointermove',e=>{if(!mv)return;
+pg.addEventListener('pointermove',e=>{if(!mv)return;mv.alt=e.altKey;if(mv.on)mv.bk.style.opacity=mv.alt?'':'.35';
   if(!mv.on){const d=Math.hypot(e.clientX-mv.x,e.clientY-mv.y);if(mv.touch){if(d>8){clearTimeout(mv.tm);mv=null}return}if(d<5)return;mvStart()}
   const tc=document.elementFromPoint(e.clientX,e.clientY)?.closest('.tc');if(!tc)return;
   const max=(T1-T0)/30-mv.len,sl=Math.max(0,Math.min(max,slotAt(tc,e.clientY)-mv.grab));mv.to={ds:tc.dataset.dd,sl};
   if(mv.el.parentElement!==tc)tc.appendChild(mv.el);mv.el.style.top=sl*RH+'px';mv.el.style.height=mv.len*RH+'px'});
 pg.addEventListener('touchmove',e=>{if(mv&&mv.on)e.preventDefault()},{passive:false});
-addEventListener('pointerup',()=>{if(!mv)return;clearTimeout(mv.tm);const m=mv;mv=null;if(!m.on)return;noClick=true;setTimeout(()=>noClick=false,400);
-  if(m.el)m.el.remove();m.bk.style.opacity='';m.bk.style.pointerEvents='';if(!m.to)return;
+addEventListener('pointerup',ev=>{if(!mv)return;clearTimeout(mv.tm);const m=mv;mv=null;if(!m.on)return;const dup=m.alt||ev.altKey;noClick=true;setTimeout(()=>noClick=false,400);
+  if(m.el)m.el.remove();m.bk.style.opacity='';m.bk.style.pointerEvents='';if(!m.to)return;if(dup){const b=m.b,ns=T0+m.to.sl*30,ne=ns+(toM(b.e)-toM(b.s)),d=D(m.to.ds),it={id:'i'+uid(),t:b.t,col:b.col||colOf(b),pat:b.pat||'',m:b.m||'',stay:!!b.stay,scol:b.scol||'',s:tval(ns),e:tval(ne)};put('d_'+m.to.ds,{...d,blocks:[...(d.blocks||[]),it]});selBlock={ds:m.to.ds,id:it.id};selCell=null;toast('복사됨');renderPlan();return}
   const b=m.b,ns=T0+m.to.sl*30,ne=ns+(toM(b.e)-toM(b.s)),nd=m.to.ds;if(nd===m.ds&&ns===toM(b.s))return;
   const it={id:b.rt?'i'+uid():b.id,t:b.t,col:b.col||colOf(b),pat:b.pat||'',m:b.m||'',stay:!!b.stay,scol:b.scol||'',s:tval(ns),e:tval(ne)};
   if(b.rt){const r=S[b.id];put(b.id,{...r,skip:[...(r.skip||[]),m.ds]})}
@@ -1301,7 +1305,7 @@ addEventListener('pointerup',()=>{if(!mv)return;clearTimeout(mv.tm);const m=mv;m
   const d=D(nd),arr=(d.blocks||[]).filter(x=>x.id!==it.id);arr.push(it);put('d_'+nd,{...d,blocks:arr});selBlock={ds:nd,id:it.id};selCell=null;renderPlan()});
 addEventListener('pointercancel',()=>{if(mv&&!mv.on){clearTimeout(mv.tm);mv=null}});
 $('#clipoff').addEventListener('click',()=>{clip=null;clipTap=false;$('#clipbar').hidden=true});
-function paste(kind,ds,m0){if(kind==='task'){const d=D(ds);put('d_'+ds,{...d,tasks:[...(d.tasks||[]),{id:'i'+uid(),t:clip.t,col:clip.col,pat:clip.pat}]})}else{const e=Math.min(T1,m0+clip.len),d=D(ds);put('d_'+ds,{...d,blocks:[...(d.blocks||[]),{id:'i'+uid(),t:clip.t,col:clip.col,pat:clip.pat,m:clip.m,stay:clip.stay,s:tval(m0),e:tval(e)}]})}}
+function paste(kind,ds,m0){if(kind==='task'){const d=D(ds);put('d_'+ds,{...d,tasks:[...(d.tasks||[]),{id:'i'+uid(),t:clip.t,col:clip.col,pat:clip.pat,up:!!clip.up}]})}else{const e=Math.min(T1,m0+clip.len),d=D(ds);put('d_'+ds,{...d,blocks:[...(d.blocks||[]),{id:'i'+uid(),t:clip.t,col:clip.col,pat:clip.pat,m:clip.m,stay:clip.stay,s:tval(m0),e:tval(e)}]})}}
 const slotAt=(tc,y)=>{const r=tc.getBoundingClientRect();return Math.max(0,Math.min((T1-T0)/30-1,Math.floor((y-r.top)/RH)))};
 function drawSel(){const a=Math.min(dg.a,dg.b),b=Math.max(dg.a,dg.b);dg.el.style.top=a*RH+'px';dg.el.style.height=(b-a+1)*RH+'px'}
 function startSel(){dg.on=true;dg.el=document.createElement('i');dg.el.className='sel';dg.tc.appendChild(dg.el);drawSel();try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}}
@@ -1321,11 +1325,19 @@ function inlineNew(tc,ds,m0,m1){const old=tc.querySelector('.inl');if(old)old.re
   i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();fin(true)}else if(e.key==='Escape'){e.preventDefault();fin(false)}});
   i.addEventListener('blur',()=>fin(true));setTimeout(()=>i.focus(),0)}
 addEventListener('pointerup',endSel);addEventListener('pointercancel',e=>{if(dg&&!dg.on){clearTimeout(dg.tm);dg=null}});
+let hovEl=null,hovY=0;pg.addEventListener('pointermove',e=>{hovEl=e.target;hovY=e.clientY});pg.addEventListener('pointerleave',()=>{hovEl=null});
+document.body.insertAdjacentHTML('beforeend','<div class="toast" id="toast" hidden></div>');let toastT=0;
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,1400)}
 const clipFrom=b=>({kind:'block',t:b.t,col:b.col||colOf(b),pat:b.pat||'',m:b.m||'',stay:!!b.stay,len:toM(b.e)-toM(b.s)});
 addEventListener('keydown',e=>{if($('#plan').hidden||!DLG.hidden||e.target.closest('input,textarea,select'))return;
   const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
-  if(mod&&k==='c'&&selBlock){const b=blocksOf(selBlock.ds).find(x=>x.id===selBlock.id);if(b){clip=clipFrom(b);clipTap=false;$('#cliptxt').textContent='"'+(b.t||'일정')+'" 복사됨 · 붙일 칸을 고르고 Ctrl+V';$('#clipbar').hidden=false;e.preventDefault()}return}
-  if(mod&&k==='v'&&clip&&clip.kind==='block'){const at=selCell||(selBlock&&{ds:selBlock.ds,m:toM((blocksOf(selBlock.ds).find(x=>x.id===selBlock.id)||{s:'9:00'}).s)});if(at){paste('block',at.ds,at.m);e.preventDefault()}return}
+  if(mod&&k==='c'){const bk=hovEl&&hovEl.closest&&hovEl.closest('#pg .bk'),tk=hovEl&&hovEl.closest&&hovEl.closest('#pg .tk');
+    if(bk){const ds=bk.closest('[data-dd]').dataset.dd,b=blocksOf(ds).find(x=>x.id===bk.dataset.bid);if(b){clip=clipFrom(b);toast('"'+(b.t||'일정')+'" 복사');e.preventDefault()}return}
+    if(tk){const ds=tk.closest('[data-dd]').dataset.dd,t=tasksOf(ds).find(x=>x.id===tk.dataset.tid);if(t){clip={kind:'task',t:t.t,col:t.col||colOf(t),pat:t.pat||'',up:!!t.up};toast('"'+(t.t||'업무')+'" 복사');e.preventDefault()}return}
+    if(selBlock){const b=blocksOf(selBlock.ds).find(x=>x.id===selBlock.id);if(b){clip=clipFrom(b);toast('"'+(b.t||'일정')+'" 복사');e.preventDefault()}}return}
+  if(mod&&k==='v'&&clip){const cell=hovEl&&hovEl.closest&&hovEl.closest('#pg [data-dd]');
+    if(clip.kind==='task'){const ds=cell?cell.dataset.dd:selBlock&&selBlock.ds;if(ds){const d=D(ds);put('d_'+ds,{...d,tasks:[...(d.tasks||[]),{id:'i'+uid(),t:clip.t,col:clip.col,pat:clip.pat,up:clip.up}]});toast('붙여넣음');e.preventDefault()}return}
+    const at=cell&&cell.classList.contains('tc')?{ds:cell.dataset.dd,m:T0+slotAt(cell,hovY)*30}:selCell||(selBlock&&{ds:selBlock.ds,m:toM((blocksOf(selBlock.ds).find(x=>x.id===selBlock.id)||{s:'9:00'}).s)});if(at){paste('block',at.ds,at.m);toast('붙여넣음');e.preventDefault()}return}
   if((k==='delete'||k==='backspace')&&selBlock){e.preventDefault();deleteBlock(selBlock.ds,selBlock.id);return}
   if(selCell&&!mod){let{ds,m}=selCell;
     if(k==='arrowup')m=Math.max(T0,m-30);else if(k==='arrowdown')m=Math.min(T1-30,m+30);else if(k==='arrowleft')ds=addD(ds,-1);else if(k==='arrowright')ds=addD(ds,1);
