@@ -278,7 +278,7 @@ html body .nxgo{border:0!important;background:none!important;min-height:0!import
 html body .tr.fundr{background:color-mix(in srgb,var(--fund) 12%,transparent)!important}
 html body .kico{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;flex:0 0 18px;margin-right:5px;vertical-align:-4px}html body .kico svg{width:11px;height:11px}html body .pchip .kico{margin-right:6px}
 html body form.tx{gap:8px!important}html body form.tx>label:has(input[type=date]){flex:0 0 116px!important;min-width:116px!important}html body #txf>#cardw{flex:0 0 8.5em!important}
-html body #d_pay{display:block!important;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}html body #d_pay:empty{display:none!important}html body #d_pay .catsh{font-size:12px;color:var(--mut);margin-bottom:6px}html body #d_pay .catr{display:grid;grid-template-columns:5.5em 1fr auto;align-items:center;gap:10px;font-size:13px;padding:4px 0}html body #d_pay .catr i{display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden}html body #d_pay .catr i b{display:block;height:100%;background:var(--neg);border-radius:3px}html body #d_pay .catr output{font-variant-numeric:tabular-nums;min-width:6.5em;text-align:right}
+html body #d_pay{display:block!important;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}html body #d_pay:empty{display:none!important}html body #d_pay .catsh{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut)}html body #d_pay .catr:first-of-type{margin-top:6px}html body #d_pay .catr{display:grid;grid-template-columns:5.5em 1fr auto;align-items:center;gap:10px;font-size:13px;padding:4px 0}html body #d_pay .catr i{display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden}html body #d_pay .catr i b{display:block;height:100%;background:var(--neg);border-radius:3px}html body #d_pay .catr output{font-variant-numeric:tabular-nums;min-width:6.5em;text-align:right}
 #pg .msel{outline:2px solid var(--blue)!important;outline-offset:-2px;box-shadow:inset 0 0 0 3px #ffffffaa}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:#111;color:var(--lime);border-radius:999px;padding:10px 18px;font-size:12px;pointer-events:none}.toast[hidden]{display:none}
 .impbar #impx{background:none;color:#fff;min-height:32px;padding:0 8px}
@@ -1122,12 +1122,13 @@ function renderNext(){const el=$('#nxb'),td=today(),pm=addM(td.slice(0,7),1);if(
   el.className='box nxb';
   el.innerHTML=`<h3>${mo}월 자금 현황 (예상) <span>${left!=null?`${+pd.slice(5,7)}월 ${+pd.slice(8)}일 결제까지 ${left}일`:''}</span></h3>
   <div class="nxg"><div class="nxl"><div class="f"><span>카드값 (지금까지)</span><output>${won(cardT)}</output></div>${cl?`<div class="nxc">${cl}</div>`:''}
-  ${fundT?`<div class="f nxf"><span>비상금에서 쓸 돈 (합계 제외)</span><output>${won(fundT)}</output></div><div class="nxc nxfl">${fundL}</div><div class="nxwarn">${mo}월 1일에 비상금 통장에서 <b>${won(fundT)}</b> 옮겨 넣기</div>`:''}
+  ${fundT?`<div class="f nxf"><span>비상금에서 쓸 돈 (합계 제외)</span><output>${won(fundT)}</output></div><div class="nxwarn">${mo}월 1일에 비상금 통장에서 <b>${won(fundT)}</b> 옮겨 넣기</div>`:''}
   <div class="f"><span>현금 · 계좌 · 고정</span><output>${won(cashT)}</output></div>
   <div class="f"><span>예상 수익${I.exp?' (예정 포함)':''}</span><output>${won(r.inc)}</output></div>
   <div class="f"><span>${+td.slice(5,7)}월에서 넘어올 돈</span><output>${won(r.carry)}</output></div></div>
   <div class="nxr"><small>${mo}월에 남을 금액</small><b class="bignum${r.final<100000?' low':''}">${won(r.final)}</b><button type="button" class="nxgo" data-nxgo="${pm}">${mo}월 자세히</button></div></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nxgo]');if(b){cur=b.dataset.nxgo;render();scrollTo({top:0,behavior:'smooth'})}});
+var catOpen=false;document.addEventListener('click',e=>{if(e.target.closest('[data-catmore]')){catOpen=!catOpen;render()}});
 function renderDash(){renderNext();
   const r=calc(cur),m=M(cur),I=incOf(cur),s=SCH[cur]||{};
   {const mo=+cur.slice(5),pm=addM(cur,-1),pr=calc(pm),pmo=+pm.slice(5),has=pr.inc||pr.spend;$('#h_inc').textContent=mo+'월 수익';$('#h_sp').textContent=mo+'월 지출';$('#h_rem').textContent=mo+'월 남은 금액';
@@ -1143,7 +1144,7 @@ function renderDash(){renderNext();
     const b=(t.sub||'').includes('/')?t.sub.split('/')[0]:'기타';bc[b]=(bc[b]||0)+a});
   $('#d_sp').innerHTML=[['대출',g.loan],['고정 지출 (현금 · 카드)',g.fx],['카드 지출',g.card],['현금 지출',g.cash]].map(([n,v])=>line('',n,v)).join('')+(s.fund?`<div class="f" style="color:#ff7a1a"><span>비상금에서 쓴 금액 (합계 제외)</span><output>${won(s.fund)}</output></div>`:'');
   const bl=Object.entries(bc).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),mx=bl.length?bl[0][1]:1;
-  $('#d_pay').innerHTML=bl.length?`<div class="catsh">카테고리별</div>`+bl.map(([n,v])=>`<div class="catr"><span>${esc(n)}</span><i><b style="width:${Math.max(2,Math.round(v/mx*100))}%"></b></i><output>${won(v)}</output></div>`).join(''):''}
+  $('#d_pay').innerHTML=bl.length?`<div class="catsh"><span>카테고리별</span><button type="button" class="nxgo" data-catmore>${catOpen?'접기':'자세히'}</button></div>`+(catOpen?'':'<!--')+bl.map(([n,v])=>`<div class="catr"><span>${esc(n)}</span><i><b style="width:${Math.max(2,Math.round(v/mx*100))}%"></b></i><output>${won(v)}</output></div>`).join('')+(catOpen?'':'-->'):''}
   
   const td=today();$('#h_today').textContent=vmode==='y'?cur.slice(0,4)+'년':(+td.slice(5,7))+'월 '+(+td.slice(8))+'일 '+WD[wdOf(td)]+'요일';
   const ms=$('#msel');if(document.activeElement!==ms&&vmode==='y'){const y0=+td.slice(0,4),cy=cur.slice(0,4);let o='';for(let y=Math.max(+MINM.slice(0,4),y0-3);y<=y0+2;y++)o+=`<option value="${y}">${y}년</option>`;if(!o.includes(`"${cy}"`))o+=`<option value="${cy}">${cy}년</option>`;ms.innerHTML=o;ms.value=cy;ms.setAttribute('aria-label','연도 선택')}else if(document.activeElement!==ms){ms.setAttribute('aria-label','월 선택');let o='';for(let i=-12;i<=12;i++){const x=addM(td.slice(0,7),i);if(x<MINM)continue;o+=`<option value="${x}">${mlab(x)}</option>`}if(!o.includes(`"${cur}"`))o+=`<option value="${cur}">${mlab(cur)}</option>`;ms.innerHTML=o;ms.value=cur}
