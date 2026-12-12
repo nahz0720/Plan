@@ -64,6 +64,9 @@ input:not([type=checkbox]):not([type=radio]):not([type=color]),select,textarea,[
 .tkin{flex:1;min-width:0;min-height:22px!important;height:22px;padding:0 6px!important;border:0!important;border-radius:5px!important;background:#ffffffcc!important;font-size:10px!important;outline:2px solid var(--acc)}
 .dlg{background:transparent!important}.dlg form,.dlg .cpanel{box-shadow:0 14px 44px #00000030,0 0 0 1px var(--line)!important}
 .whint{margin:0;font-size:12px;line-height:1.7;color:var(--ink);background:var(--pg);border-radius:12px;padding:10px 14px}.whint:empty{display:none}.whint b{font-weight:600}.wwarn{color:var(--neg)}
+#pg .hd.wsel{outline:2px solid var(--blue);outline-offset:-2px;background:color-mix(in srgb,var(--blue) 10%,transparent)}
+#pg .bk{font-size:10.5px!important;color:#111!important}#pg .bk small{font-size:10px!important;opacity:.75}#pg .tk .tt,#pg .uk .tt{font-size:11px!important}#pg .tk,#pg .uk{color:#111!important}#pg .tkin,#pg .inl{font-size:11px!important}
+#pg .msel{outline:2px solid var(--blue)!important;outline-offset:-2px;box-shadow:inset 0 0 0 3px #ffffffaa}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:#111;color:var(--lime);border-radius:999px;padding:10px 18px;font-size:12px;pointer-events:none}.toast[hidden]{display:none}
 .impbar #impx{background:none;color:#fff;min-height:32px;padding:0 8px}
 </style>
@@ -1241,7 +1244,7 @@ const UF=$('#upf'),UDLG=$('#udlg');let UE=null,ukT=0;
 function openU(it,ds){UE=it||null;UF.t.value=it?it.t||'':'';UF.d.value=it?it.date||'':(ds||today());$('#ubtns').innerHTML=`<button type="submit" class="pri">저장</button><button type="button" data-a="x">취소</button>`+(it?`<button type="button" class="dan" data-a="del">삭제</button>`:'');UDLG.hidden=false;setTimeout(()=>UF.t.focus(),50)}
 UF.addEventListener('submit',e=>{e.preventDefault();const t=UF.t.value.trim(),d=UF.d.value;if(!t){UF.t.focus();return}if(!d){UF.d.focus();return}const o=UE||{};put(o.id||'ig_'+uid(),{...o,t,date:d,m:d.slice(0,7),o:o.o||Date.now()});UDLG.hidden=true});
 UDLG.addEventListener('click',e=>{if(e.target===UDLG){UDLG.hidden=true;return}const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a==='del'&&UE)del(UE.id);UDLG.hidden=true});
-document.addEventListener('click',e=>{const k=e.target.closest('.uk');if(k){clearTimeout(ukT);if(e.detail>1||Date.now()-lastDrag<400)return;const id=k.dataset.igid;ukT=setTimeout(()=>{const d=S[id];if(d)put(id,{...d,done:!d.done})},260);return}const a=e.target.closest('[data-igadd]');if(a)openU(null,a.dataset.igadd)});
+document.addEventListener('click',e=>{const k=e.target.closest('.uk');if(k){clearTimeout(ukT);if(e.shiftKey||e.detail>1||Date.now()-lastDrag<400)return;const id=k.dataset.igid;return}const a=e.target.closest('[data-igadd]');if(a)openU(null,a.dataset.igadd)});
 document.addEventListener('dblclick',e=>{const k=e.target.closest('.uk');if(!k)return;clearTimeout(ukT);const d=S[k.dataset.igid];if(d)inlEdit(k,d.t,v=>put(d.id,{...S[d.id],t:v}))});
 document.addEventListener('contextmenu',e=>{const k=e.target.closest('.uk');if(!k||lastPT==='touch')return;e.preventDefault();del(k.dataset.igid)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!UDLG.hidden)UDLG.hidden=true});
@@ -1269,7 +1272,7 @@ function renderPlan(){
     return `<div class="tc${cls(ds)}" data-dd="${ds}" style="height:${H}px">${wkBg(ds)}${st.map(b=>{const s=Math.max(T0,toM(b.s)),e=Math.min(T1,toM(b.e));return e>s?`<i class="stay" style="top:${(s-T0)/30*RH}px;height:${(e-s)/30*RH}px;${b.scol&&b.scol!=='transparent'?'background-color:'+b.scol:''}"></i>`:''}).join('')}${bl.map((b,i)=>{const s=Math.max(T0,toM(b.s)),e=Math.min(T1,toM(b.e));if(e<=s)return'';
       return `<div role="button" tabindex="0" class="bk${colOf(b)==='transparent'?' tr0':''}${patC(b.pat)}${b.done?' done':''}${selBlock&&selBlock.ds===ds&&selBlock.id===b.id?' on':''}" data-bid="${esc(b.id)}" data-rt="${b.rt?1:''}" style="--cc:${colOf(b)};${inkOn(colOf(b))&&colOf(b)!=='transparent'?'color:'+inkOn(colOf(b))+';':''}top:${(s-T0)/30*RH}px;height:${(e-s)/30*RH}px;left:${lay[i]/n*100}%;width:${100/n}%"><span class="bt">${esc(b.t)}${b.m?`<small>${esc(b.m)}</small>`:''}</span></div>`}).join('')}${selCell&&selCell.ds===ds?`<i class="cur" style="top:${(selCell.m-T0)/30*RH}px"></i>`:''}${ds===td&&nowM>=T0&&nowM<T1?`<i class="now" style="top:${(nowM-T0)/30*RH}px"></i>`:''}</div>`}).join('');
   
-  pg.innerHTML=h;
+  pg.innerHTML=h;applyMsel();
 }
 const pg=$('#pg');
 let tgT=0;
@@ -1291,11 +1294,12 @@ pg.addEventListener('dblclick',e=>{const tk=e.target.closest('.tk');if(tk){clear
   inlEdit(bk,b.t,v=>{if(b.rt){const r=S[id];if(r)put(id,{...r,t:v})}else{const d=D(ds);put('d_'+ds,{...d,blocks:(d.blocks||[]).map(x=>x.id===id?{...x,t:v}:x)})}})});
 pg.addEventListener('change',e=>{const t=e.target,f=t.dataset.f;if(!f)return;const ds=t.closest('[data-dd]').dataset.dd;const v=t.dataset.num!==undefined?num(t.value):t.value;const o={...D(ds),[f]:v};if(f==='an')delete o.ho;put('d_'+ds,o)});
 pg.addEventListener('focusout',()=>setTimeout(()=>{if(!pg.contains(document.activeElement))renderPlan()},0));
-pg.addEventListener('click',e=>{if(noClick){noClick=false;return}const t=e.target;
-  const tk=t.closest('.tk');if(tk){clearTimeout(tgT);if(e.detail>1)return;const ds=tk.closest('[data-dd]').dataset.dd,id=tk.dataset.tid;tgT=setTimeout(()=>toggleTask(ds,id),260);return}
+pg.addEventListener('click',e=>{if(noClick){noClick=false;return}const t=e.target;{const hd=t.closest('.hd');if(hd&&e.shiftKey){const w=hd.querySelector('[data-wk]');if(w){const d=w.dataset.wk;if(WSEL.has(d))WSEL.delete(d);else WSEL.add(d);applyMsel()}return}if(hd&&!t.closest('[data-wk]')&&WSEL.size){WSEL.clear();applyMsel()}}
+  {const it=t.closest('.bk,.tk,.uk');if(it&&e.shiftKey){e.preventDefault();clearTimeout(tgT);const k=msKey(it);if(MS.has(k))MS.delete(k);else MS.add(k);applyMsel();return}if(MS.size&&!e.shiftKey){MS.clear();applyMsel()}if(it&&!e.shiftKey){MS=new Set([msKey(it)]);applyMsel()}}
+  const tk=t.closest('.tk');if(tk){clearTimeout(tgT);return}
   const bk=t.closest('.bk');if(bk){const ds=bk.closest('[data-dd]').dataset.dd,id=bk.dataset.bid;
     selBlock={ds,id};selCell=null;$$('#pg .bk.on').forEach(x=>x.classList.remove('on'));$$('#pg .cur').forEach(x=>x.remove());bk.classList.add('on');
-    clearTimeout(tgT);if(e.detail>1)return;tgT=setTimeout(()=>toggleBlock(ds,id),260);return}
+    clearTimeout(tgT);return}
   const br=t.closest('.bar2');if(br){openP('period',null,S[br.dataset.pid]);return}
   if(t.closest('.addt')&&clip&&clipTap&&clip.kind==='task'){paste('task',t.closest('[data-dd]').dataset.dd);return}
   if(t.closest('.addt')){if(t.closest('.addt').dataset.up)upNext=true;openP('task',t.closest('[data-dd]').dataset.dd);return}
@@ -1315,7 +1319,7 @@ pg.addEventListener('pointermove',e=>{if(!mv)return;mv.alt=e.altKey;if(mv.on)mv.
   if(mv.el.parentElement!==tc)tc.appendChild(mv.el);mv.el.style.top=sl*RH+'px';mv.el.style.height=mv.len*RH+'px'});
 pg.addEventListener('touchmove',e=>{if(mv&&mv.on)e.preventDefault()},{passive:false});
 addEventListener('pointerup',ev=>{if(!mv)return;clearTimeout(mv.tm);const m=mv;mv=null;if(!m.on)return;const dup=m.alt||ev.altKey;noClick=true;setTimeout(()=>noClick=false,400);
-  if(m.el)m.el.remove();m.bk.style.opacity='';m.bk.style.pointerEvents='';if(!m.to)return;if(dup){const b=m.b,ns=T0+m.to.sl*30,ne=ns+(toM(b.e)-toM(b.s)),d=D(m.to.ds),it={id:'i'+uid(),t:b.t,col:b.col||colOf(b),pat:b.pat||'',m:b.m||'',stay:!!b.stay,scol:b.scol||'',s:tval(ns),e:tval(ne)};put('d_'+m.to.ds,{...d,blocks:[...(d.blocks||[]),it]});selBlock={ds:m.to.ds,id:it.id};selCell=null;toast('복사됨');renderPlan();return}
+  if(m.el)m.el.remove();m.bk.style.opacity='';m.bk.style.pointerEvents='';if(!m.to)return;if(MS.size>1&&MS.has(msKey(m.bk))){msShift(dd(m.ds,m.to.ds),(T0+m.to.sl*30)-toM(m.b.s),dup);return}if(dup){const b=m.b,ns=T0+m.to.sl*30,ne=ns+(toM(b.e)-toM(b.s)),d=D(m.to.ds),it={id:'i'+uid(),t:b.t,col:b.col||colOf(b),pat:b.pat||'',m:b.m||'',stay:!!b.stay,scol:b.scol||'',s:tval(ns),e:tval(ne)};put('d_'+m.to.ds,{...d,blocks:[...(d.blocks||[]),it]});selBlock={ds:m.to.ds,id:it.id};selCell=null;toast('복사됨');renderPlan();return}
   const b=m.b,ns=T0+m.to.sl*30,ne=ns+(toM(b.e)-toM(b.s)),nd=m.to.ds;if(nd===m.ds&&ns===toM(b.s))return;
   const it={id:b.rt?'i'+uid():b.id,t:b.t,col:b.col||colOf(b),pat:b.pat||'',m:b.m||'',stay:!!b.stay,scol:b.scol||'',s:tval(ns),e:tval(ne)};
   if(b.rt){const r=S[b.id];put(b.id,{...r,skip:[...(r.skip||[]),m.ds]})}
@@ -1346,13 +1350,26 @@ addEventListener('pointerup',endSel);addEventListener('pointercancel',e=>{if(dg&
 let hovEl=null,hovY=0;pg.addEventListener('pointermove',e=>{hovEl=e.target;hovY=e.clientY});pg.addEventListener('pointerleave',()=>{hovEl=null});
 document.body.insertAdjacentHTML('beforeend','<div class="toast" id="toast" hidden></div>');let toastT=0;
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,1400)}
-var lastDrag=0;let cd=null;
+var lastDrag=0;var MS=new Set(),WSEL=new Set();
+const msKey=el=>el.classList.contains('bk')?'b|'+el.closest('[data-dd]').dataset.dd+'|'+el.dataset.bid:el.classList.contains('uk')?'u||'+el.dataset.igid:'t|'+el.closest('[data-dd]').dataset.dd+'|'+el.dataset.tid;
+function applyMsel(){$$('#pg .hd').forEach(h=>{const w=h.querySelector('[data-wk]');h.classList.toggle('wsel',!!w&&WSEL.has(w.dataset.wk))});$$('#pg .msel').forEach(x=>x.classList.remove('msel'));if(!MS.size)return;$$('#pg .bk,#pg .tk,#pg .uk').forEach(el=>{if(MS.has(msKey(el)))el.classList.add('msel')})}
+function msItems(){return [...MS].map(k=>{const[ty,ds,id]=k.split('|');if(ty==='b'){const b=blocksOf(ds).find(x=>x.id===id);return b&&{ty,ds,id,o:b}}if(ty==='t'){const t=tasksOf(ds).find(x=>x.id===id);return t&&{ty,ds,id,o:t}}const d=S[id];return d&&d.date&&{ty,ds:d.date,id,o:d}}).filter(Boolean)}
+function msRemove(it){if(it.ty==='u'){del(it.id);return}const key=it.ty==='b'?'blocks':'tasks';if(it.o.rt){const r=S[it.id];if(r)put(it.id,{...r,skip:[...(r.skip||[]),it.ds]})}else{const d=D(it.ds);put('d_'+it.ds,{...d,[key]:(d[key]||[]).filter(x=>x.id!==it.id)})}}
+function msAdd(it,nd,dm){if(it.ty==='b'){const b=it.o,len=toM(b.e)-toM(b.s),ns=Math.max(T0,Math.min(T1-len,toM(b.s)+(dm||0))),n={id:'i'+uid(),t:b.t,col:b.col||colOf(b),pat:b.pat||'',m:b.m||'',stay:!!b.stay,scol:b.scol||'',s:tval(ns),e:tval(ns+len)},d=D(nd);put('d_'+nd,{...d,blocks:[...(d.blocks||[]),n]});return 'b|'+nd+'|'+n.id}
+  if(it.ty==='t'){const t=it.o,n={id:'i'+uid(),t:t.t,col:t.col||colOf(t),pat:t.pat||'',up:!!t.up},d=D(nd);put('d_'+nd,{...d,tasks:[...(d.tasks||[]),n]});return 't|'+nd+'|'+n.id}
+  const id='ig_'+uid();put(id,{...it.o,id,date:nd,m:nd.slice(0,7),done:false,o:Date.now()});return 'u||'+id}
+function msShift(d0,dm,dup){const L=msItems(),nk=new Set();if(!dup)L.forEach(it=>{if(it.ty!=='u')msRemove(it)});
+  L.forEach(it=>{const nd=addD(it.ds,d0);if(it.ty==='u'&&!dup){put(it.id,{...S[it.id],date:nd,m:nd.slice(0,7)});nk.add('u||'+it.id)}else nk.add(msAdd(it,nd,dm))});
+  MS=nk;selBlock=null;renderPlan();toast(L.length+'개 '+(dup?'복사됨':'옮김'))}
+let cd=null;
 pg.addEventListener('pointerdown',e=>{if(e.button>0||e.pointerType==='touch')return;const c=e.target.closest('.tk,.uk');if(!c)return;const cell=c.closest('[data-dd]');if(!cell)return;cd={c,ds:cell.dataset.dd,x:e.clientX,y:e.clientY,on:false}});
 addEventListener('pointermove',e=>{if(!cd)return;cd.alt=e.altKey;if(!cd.on){if(Math.hypot(e.clientX-cd.x,e.clientY-cd.y)<5)return;cd.on=true;cd.g=cd.c.cloneNode(true);cd.g.classList.add('cghost');cd.g.style.width=cd.c.offsetWidth+'px';document.body.appendChild(cd.g)}
   e.preventDefault();cd.g.style.left=e.clientX+10+'px';cd.g.style.top=e.clientY+10+'px';cd.c.style.opacity=cd.alt?'':'.35';
-  $$('#pg .cdt').forEach(x=>x.classList.remove('cdt'));const t=document.elementFromPoint(e.clientX,e.clientY);const c=t&&t.closest&&t.closest('#pg [data-dd]:not(.tc)');if(c&&c.querySelector('.addt'))c.classList.add('cdt')});
+  $$('#pg .cdt').forEach(x=>x.classList.remove('cdt'));const t=document.elementFromPoint(e.clientX,e.clientY);const c=t&&t.closest&&t.closest('#pg [data-dd]:not(.tc)');if(c&&c.querySelector('.addt'))c.classList.add('cdt');
+  if(cd.sl){cd.sl.el.remove();cd.sl=null}const tcEl=t&&t.closest&&t.closest('#pg .tc');if(tcEl){const sl=Math.min((T1-T0)/30-2,slotAt(tcEl,e.clientY)),el=document.createElement('i');el.className='sel';el.style.top=sl*RH+'px';el.style.height=2*RH+'px';tcEl.appendChild(el);cd.sl={el,tc:tcEl,sl}}});
 addEventListener('pointerup',e=>{if(!cd)return;const m=cd;cd=null;if(!m.on)return;lastDrag=Date.now();noClick=true;setTimeout(()=>noClick=false,400);m.g.remove();m.c.style.opacity='';
-  const tgt=$('#pg .cdt');$$('#pg .cdt').forEach(x=>x.classList.remove('cdt'));if(!tgt)return;const nd=tgt.dataset.dd,dup=m.alt||e.altKey,upRow=!!tgt.querySelector('[data-up]');
+  if(m.sl){m.sl.el.remove();$$('#pg .cdt').forEach(x=>x.classList.remove('cdt'));const ds2=m.sl.tc.dataset.dd,ns=T0+m.sl.sl*30,src=m.c.classList.contains('uk')?{t:(S[m.c.dataset.igid]||{}).t,col:'#8ff0c4',pat:''}:(()=>{const x=tasksOf(m.ds).find(z=>z.id===m.c.dataset.tid)||{};return{t:x.t,col:x.t?colOf(x):'',pat:x.pat||''}})();if(src.t){const d=D(ds2);put('d_'+ds2,{...d,blocks:[...(d.blocks||[]),{id:'i'+uid(),t:src.t,col:src.col,pat:src.pat,m:'',stay:false,s:tval(ns),e:tval(Math.min(T1,ns+60))}]});toast('일정표에 복사')}return}
+  const tgt=$('#pg .cdt');$$('#pg .cdt').forEach(x=>x.classList.remove('cdt'));if(!tgt)return;const nd=tgt.dataset.dd,dup=m.alt||e.altKey,upRow=!!tgt.querySelector('[data-up]');if(MS.size>1&&MS.has(msKey(m.c))){msShift(dd(m.ds,nd),0,dup);return}
   if(m.c.classList.contains('uk')){const d=S[m.c.dataset.igid];if(!d)return;if(dup)put('ig_'+uid(),{...d,date:nd,m:nd.slice(0,7),done:false,o:Date.now()});else if(nd!==m.ds)put(d.id,{...d,date:nd,m:nd.slice(0,7)});else return;toast(dup?'복사됨':'옮김');return}
   const t=tasksOf(m.ds).find(x=>x.id===m.c.dataset.tid);if(!t)return;if(nd===m.ds&&!dup&&!!t.up===upRow)return;
   const it={id:'i'+uid(),t:t.t,col:t.col||colOf(t),pat:t.pat||'',up:upRow};
@@ -1361,19 +1378,26 @@ addEventListener('pointerup',e=>{if(!cd)return;const m=cd;cd=null;if(!m.on)retur
 const clipFrom=b=>({kind:'block',t:b.t,col:b.col||colOf(b),pat:b.pat||'',m:b.m||'',stay:!!b.stay,len:toM(b.e)-toM(b.s)});
 addEventListener('keydown',e=>{if($('#plan').hidden||!DLG.hidden||e.target.closest('input,textarea,select'))return;
   const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
+  if(mod&&e.shiftKey&&(k==='x'||k==='s')){let L=MS.size?msItems():[];if(!L.length){const h=hovEl&&hovEl.closest&&hovEl.closest('#pg .bk,#pg .tk,#pg .uk');if(h){MS=new Set([msKey(h)]);L=msItems()}}if(!L.length)return;e.preventDefault();
+    L.forEach(it=>{if(it.ty==='b')toggleBlock(it.ds,it.id);else if(it.ty==='t')toggleTask(it.ds,it.id);else{const d=S[it.id];if(d)put(it.id,{...d,done:!d.done})}});return}
+  if(mod&&k==='c'&&MS.size>1){const L=msItems();clip={kind:'multi',L,a:L.map(x=>x.ds).sort()[0],bm:Math.min(99999,...L.filter(x=>x.ty==='b').map(x=>toM(x.o.s)))};toast(L.length+'개 복사');e.preventDefault();return}
   if(mod&&k==='c'){const bk=hovEl&&hovEl.closest&&hovEl.closest('#pg .bk'),tk=hovEl&&hovEl.closest&&hovEl.closest('#pg .tk');
     if(bk){const ds=bk.closest('[data-dd]').dataset.dd,b=blocksOf(ds).find(x=>x.id===bk.dataset.bid);if(b){clip=clipFrom(b);toast('"'+(b.t||'일정')+'" 복사');e.preventDefault()}return}
+    {const uk=hovEl&&hovEl.closest&&hovEl.closest('#pg .uk');if(uk){const d=S[uk.dataset.igid];if(d){clip={kind:'task',t:d.t,col:'#8ff0c4',pat:'',up:true};toast('"'+d.t+'" 복사');e.preventDefault()}return}}
     if(tk){const ds=tk.closest('[data-dd]').dataset.dd,t=tasksOf(ds).find(x=>x.id===tk.dataset.tid);if(t){clip={kind:'task',t:t.t,col:t.col||colOf(t),pat:t.pat||'',up:!!t.up};toast('"'+(t.t||'업무')+'" 복사');e.preventDefault()}return}
     if(selBlock){const b=blocksOf(selBlock.ds).find(x=>x.id===selBlock.id);if(b){clip=clipFrom(b);toast('"'+(b.t||'일정')+'" 복사');e.preventDefault()}}return}
   if(mod&&k==='v'&&clip){const cell=hovEl&&hovEl.closest&&hovEl.closest('#pg [data-dd]');
+    if(clip.kind==='multi'){if(!cell)return;const dd0=dd(clip.a,cell.dataset.dd),dm=cell.classList.contains('tc')&&clip.bm<99999?(T0+slotAt(cell,hovY)*30)-clip.bm:0,nk=new Set();clip.L.forEach(it=>nk.add(msAdd(it,addD(it.ds,dd0),dm)));MS=nk;renderPlan();toast(clip.L.length+'개 붙여넣음');e.preventDefault();return}
+    if(clip.kind==='task'&&cell&&cell.classList.contains('tc')){const ns=T0+slotAt(cell,hovY)*30,d=D(cell.dataset.dd);put('d_'+cell.dataset.dd,{...d,blocks:[...(d.blocks||[]),{id:'i'+uid(),t:clip.t,col:clip.col,pat:clip.pat||'',m:'',stay:false,s:tval(ns),e:tval(Math.min(T1,ns+60))}]});toast('일정표에 붙여넣음');e.preventDefault();return}
     if(clip.kind==='task'){const ds=cell?cell.dataset.dd:selBlock&&selBlock.ds;if(ds){const d=D(ds);put('d_'+ds,{...d,tasks:[...(d.tasks||[]),{id:'i'+uid(),t:clip.t,col:clip.col,pat:clip.pat,up:clip.up}]});toast('붙여넣음');e.preventDefault()}return}
     const at=cell&&cell.classList.contains('tc')?{ds:cell.dataset.dd,m:T0+slotAt(cell,hovY)*30}:selCell||(selBlock&&{ds:selBlock.ds,m:toM((blocksOf(selBlock.ds).find(x=>x.id===selBlock.id)||{s:'9:00'}).s)});if(at){paste('block',at.ds,at.m);toast('붙여넣음');e.preventDefault()}return}
+  if((k==='delete'||k==='backspace')&&MS.size){e.preventDefault();const L=msItems();L.forEach(msRemove);MS.clear();selBlock=null;toast(L.length+'개 삭제');return}
   if((k==='delete'||k==='backspace')&&selBlock){e.preventDefault();deleteBlock(selBlock.ds,selBlock.id);return}
   if(selCell&&!mod){let{ds,m}=selCell;
     if(k==='arrowup')m=Math.max(T0,m-30);else if(k==='arrowdown')m=Math.min(T1-30,m+30);else if(k==='arrowleft')ds=addD(ds,-1);else if(k==='arrowright')ds=addD(ds,1);
     else if(k==='enter'){e.preventDefault();openP('block',ds,null,m,m+30,blocksOf(ds).find(x=>x.stay&&toM(x.s)<=m&&toM(x.e)>m));return}else return;
     e.preventDefault();selCell={ds,m};renderPlan()}
-  if(k==='escape'){selCell=selBlock=null;renderPlan()}});
+  if(k==='escape'){selCell=selBlock=null;MS.clear();WSEL.clear();renderPlan()}});
 document.querySelector('.ptop').addEventListener('click',e=>{const b=e.target.closest('[data-pw]');if(!b)return;const n=+b.dataset.pw;pstart=n?addD(pstart,n*2):today();renderPlan()});
 /* 편집 창 */
 const PF=$('#pf'),DLG=$('#dlg');let E={};
@@ -1445,7 +1469,7 @@ const WF=$('#wkf'),WDLG=$('#wdlg');let WE={};
 const wHrs=w=>{if(!w)return 0;if(w.type==='off')return w.h||8;if(!w.s||!w.e)return 0;const s=toM(w.s),e=toM(w.e);let m=e-s;if(s<=720&&e>=780)m-=60;return Math.max(0,m)/60};
 const hfmt=h=>(Math.round(h*10)/10)+'시간';
 function wHint(){const el=$('#whint');if(!el)return;if(!WE.ds||WE.type==='off'){el.textContent='';return}
-  const cur={type:WE.type,s:WF.s.value,e:WF.e.value},h=wHrs(cur),mon=addD(WE.ds,-((wdOf(WE.ds)+6)%7));let tot=0;for(let i=0;i<7;i++){const d=addD(mon,i);tot+=d===WE.ds?h:wHrs(workOf(d))}
+  const cur={type:WE.type,s:WF.s.value,e:WF.e.value},h=wHrs(cur),mon=addD(WE.ds,-((wdOf(WE.ds)+6)%7));let tot=0;for(let i=0;i<7;i++){const d=addD(mon,i);tot+=(WE.multi?WE.multi.includes(d):d===WE.ds)?h:wHrs(workOf(d))}
   el.innerHTML=`<b>${WF.s.value} ~ ${WF.e.value}</b> · 근무 ${hfmt(h)}${toM(cur.s)<=720&&toM(cur.e)>=780?' (점심 1시간 제외)':''}<br>이번 주 합계 <b>${hfmt(tot)}</b> / 40시간${tot<40?' · '+hfmt(40-tot)+' 남음':tot>40?' · '+hfmt(tot-40)+' 초과':''}${toM(cur.s)>600||toM(cur.e)<900?'<br><span class="wwarn">코어타임 10:00~15:00 밖이에요</span>':''}`}
 WF.addEventListener('change',e=>{if(e.target.name==='s'||e.target.name==='e')wHint()});
 WF.s.innerHTML=topts;WF.e.innerHTML=topts;
@@ -1455,15 +1479,16 @@ $('#wsw').addEventListener('click',e=>{if(e.target.closest('[data-wc]')){WE.col=
 function setWT(t){WE.type=t;setTimeout(wHint,0);if(!WE.colSet)WE.col=WDEF[t]||'';$$('#wtype [data-wt]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.wt===t)));const off=t==='off';$('#wtime').hidden=off;$('#wcolw').hidden=true;$('#wtxtw').hidden=off;$('#whrs').hidden=!off;$$('#whrs [data-wh]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.wh===(WE.h||0))));drawWsw()}
 $('#whrs').addEventListener('click',e=>{const b=e.target.closest('[data-wh]');if(!b)return;WE.h=+b.dataset.wh;$$('#whrs [data-wh]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
 $('#wtype').addEventListener('click',e=>{const b=e.target.closest('[data-wt]');if(b)setWT(b.dataset.wt)});
-function openW(ds){const w=workOf(ds);WE={ds,w,col:w?w.col:'',colSet:!!w,h:(w&&w.h)||0};$('#wttl').textContent=(+ds.slice(5,7))+'/'+(+ds.slice(8))+' '+WD[wdOf(ds)]+'요일 근무';WF.s.value=(w&&w.s)||'8:00';WF.e.value=(w&&w.e)||'17:00';WF.t.value=(w&&w.t)||'';WF.rep.checked=!!(w&&w.rw);setWT(w?w.type:'office');
+function openW(ds){const w=workOf(ds);WE={ds,w,col:w?w.col:'',colSet:!!w,h:(w&&w.h)||0};if(WSEL.size>1&&WSEL.has(ds))WE.multi=[...WSEL].sort();$('#wttl').textContent=WE.multi?WE.multi.length+'일 근무 · '+WE.multi.map(d=>(+d.slice(5,7))+'/'+(+d.slice(8))).join(', '):(+ds.slice(5,7))+'/'+(+ds.slice(8))+' '+WD[wdOf(ds)]+'요일 근무';WF.s.value=(w&&w.s)||'9:00';WF.e.value=(w&&w.e)||'18:00';WF.t.value=(w&&w.t)||'';WF.rep.checked=!!(w&&w.rw);setWT(w?w.type:'office');
   $('#wbtns').innerHTML=`<button type="submit" class="pri">저장</button><button type="button" data-a="x">취소</button>`+(w?`<button type="button" class="dan" data-a="day">이 날 삭제</button>`:'')+(w&&w.rw?`<button type="button" class="dan" data-a="all">반복 전체 삭제</button>`:'');WDLG.hidden=false}
 function wDel(ds){put('d_'+ds,{...D(ds),work:{none:1}})}
 WF.addEventListener('submit',e=>{e.preventDefault();const ds=WE.ds,o={type:WE.type,s:WF.s.value,e:WF.e.value,t:WF.t.value.trim(),col:WE.col||'',h:WE.type==='off'?(WE.h||0):0};if(o.type!=='off'&&toM(o.e)<=toM(o.s))o.e=tval(Math.min(T1,toM(o.s)+30));
+  if(WE.multi){const days=WE.multi;if(WF.rep.checked){put('rw_'+uid(),{wd:[...new Set(days.map(wdOf))],from:days[0],...o});days.forEach(d=>{const x={...D(d)};delete x.work;put('d_'+d,x)})}else days.forEach(d=>put('d_'+d,{...D(d),work:o}));WSEL.clear();WDLG.hidden=true;renderPlan();return}
   if(WF.rep.checked){const id=WE.w&&WE.w.rw?WE.w.rw:'rw_'+uid(),r=S[id]||{wd:[wdOf(ds)],from:ds};put(id,{...r,...o});const d={...D(ds)};delete d.work;put('d_'+ds,d)}
   else put('d_'+ds,{...D(ds),work:o});
   WDLG.hidden=true});
-WDLG.addEventListener('click',e=>{if(e.target===WDLG){WDLG.hidden=true;return}const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a==='day')wDel(WE.ds);if(a.dataset.a==='all'&&WE.w&&WE.w.rw)del(WE.w.rw);WDLG.hidden=true});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-wk]');if(b)openW(b.dataset.wk)});
+WDLG.addEventListener('click',e=>{if(e.target===WDLG){WDLG.hidden=true;return}const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a==='day'){(WE.multi||[WE.ds]).forEach(wDel);WSEL.clear();renderPlan()}if(a.dataset.a==='all'&&WE.w&&WE.w.rw)del(WE.w.rw);WDLG.hidden=true});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-wk]');if(b&&!e.shiftKey)openW(b.dataset.wk)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!WDLG.hidden)WDLG.hidden=true});
 /* 오른쪽 클릭 메뉴 */
 document.body.insertAdjacentHTML('beforeend','<div class="ctxm" id="ctxm" hidden></div>');
