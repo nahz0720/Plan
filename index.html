@@ -422,7 +422,7 @@ html body .yrec .yrlg{display:flex;gap:12px;font-size:12px;color:var(--mut);font
 html body .k-ev i,html body i.k-ev{background:var(--blue)}html body .k-nt i,html body i.k-nt{background:#8a8f9c}html body .k-ig i,html body i.k-ig{background:#00c48c}
 html body .yrgrid{display:grid;grid-template-columns:repeat(12,minmax(120px,1fr));gap:0;overflow-x:auto;border-top:1px solid var(--line)}
 html body .yrc{padding:12px 8px;border-left:1px dashed var(--line);min-height:120px}html body .yrc:first-child{border-left:0}
-html body .yrm{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;font-size:13px;font-weight:700;color:var(--mut);border:1px solid var(--line);margin-bottom:10px}html body .yrc.has .yrm{background:var(--lime);border-color:var(--lime);color:var(--ink)}html body .yrc.yrnow .yrm{border:2px solid var(--ink)}
+html body .yrm{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;font-size:13px;font-weight:700;color:var(--mut);border:1px solid var(--line);margin-bottom:10px}html body .yrc.has .yrm{background:var(--lime);border-color:var(--lime);color:var(--ink)}html body .yrc.yrnow .yrm{background:var(--lime);border:1px solid var(--lime);color:var(--ink)}
 html body .yri{display:flex;flex-direction:column;gap:6px}html body .yrx{display:flex;align-items:baseline;gap:0;font-size:12px;line-height:1.4;word-break:keep-all}html body .yrx em{font-style:normal;color:var(--mut);margin-right:4px;white-space:nowrap}html body .yrx.done{color:var(--mut);text-decoration:line-through}
 html body .yrgrid{grid-template-columns:repeat(6,minmax(0,1fr))!important;overflow:visible!important}html body .yrc{border-left:1px dashed var(--line)!important;border-bottom:1px solid var(--line)}html body .yrc:nth-child(6n+1){border-left:0!important}html body .yrc:nth-child(n+7){border-bottom:0}
 html body .yrx{display:block!important}html body .yrx i{margin-right:4px}
@@ -448,6 +448,9 @@ html body .bsheet .btns{display:flex;gap:8px}html body .bsheet .btns button{flex
 html body #mixbox .ntr{width:100%;text-align:left;background:none!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;min-height:0!important;padding:7px 0!important;color:var(--ink)!important;cursor:pointer}html body #mixbox .ntr:first-child{border-top:0!important}html body #mixbox .ntr:hover .mixt{text-decoration:underline}
 html body .bsheet .btns button{min-height:44px!important;border-radius:999px!important;font-size:14px;border:1px solid var(--ink)!important;background:var(--card)!important;color:var(--ink)!important}html body .bsheet .btns .pri{background:var(--lime)!important;border-color:var(--lime)!important;color:var(--ink)!important;font-weight:700}html body .bsheet .btns .dan{color:var(--neg)!important;border-color:var(--neg)!important}
 @media(min-width:801px){html body #nxb .nxg{grid-template-columns:minmax(0,1fr) auto!important;gap:0!important;align-items:stretch!important}html body #nxb .nxr{min-width:260px;padding-left:40px;margin-left:40px;border-left:1px solid var(--line);align-content:center}}
+html body .txl .tr:not(.fut)+.tr.fut{margin-top:0!important;border-top:0!important}html body .txl .tr.fut{opacity:1!important}html body .txl .tr.fut>*:not(.okb){opacity:.6}html body .txl .tr.exp:not(.fundr),html body .txl .tr.fut:not(.fundr){background:#eef0f3!important}
+html body #plan .ptop{flex-wrap:nowrap}html body #plan .ptop #pplist{flex:1 1 auto;min-width:0;margin:0!important;display:flex;flex-wrap:wrap;gap:6px;align-items:center}html body #plan .ptop #pplist:empty{display:none}html body #plan .ptop .mnav{margin-left:auto;flex:none}@media(max-width:800px){html body #plan .ptop{flex-wrap:wrap}}
+html body #txlist .tr .a.big5{color:var(--neg)!important}html body #txlist .tr .a.big5 small{color:var(--mut)!important}
 #pg .msel{outline:2px solid var(--blue)!important;outline-offset:-2px;box-shadow:inset 0 0 0 3px #ffffffaa}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:#111;color:var(--lime);border-radius:999px;padding:10px 18px;font-size:12px;pointer-events:none}.toast[hidden]{display:none}
 .impbar #impx{background:none;color:#fff;min-height:32px;padding:0 8px}
@@ -659,7 +662,7 @@ form.tx label.rep span{display:flex;align-items:center;gap:6px;min-height:38px;c
 .ptop .mnav button{background:var(--soft)}
 .ptop .mnav span{min-width:9em}
 .pscroll{overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:58px;border:1px solid var(--line);border-radius:12px}
-.pg{display:grid;grid-template-columns:58px repeat(14,minmax(112px,1fr));min-width:calc(58px + 14*112px)}
+.pg{display:grid;grid-template-columns:58px repeat(14,minmax(105px,1fr));min-width:calc(58px + 14*105px)}
 .pg>div{border-bottom:1px solid var(--line);border-left:1px solid var(--line);padding:3px;font-size:10px;scroll-snap-align:start}
 .pg .lb{position:sticky;left:0;z-index:2;background:var(--soft);border-left:0;font-weight:700;font-size:9px;display:flex;align-items:center;justify-content:center;text-align:center;scroll-snap-align:none}
 .pg .wb{border-left:2px solid light-dark(#9a9db0,#555870)}
@@ -671,7 +674,7 @@ form.tx label.rep span{display:flex;align-items:center;gap:6px;min-height:38px;c
 .pg input.ho{color:var(--neg);text-align:center}
 .pg input.an{text-align:center;font-weight:500}
 .pg textarea{resize:vertical;min-height:64px;font-family:inherit}
-.pdr{grid-column:2/-1;display:grid!important;grid-template-columns:repeat(14,minmax(112px,1fr));grid-auto-rows:28px;gap:3px 0;padding:4px 0!important;min-height:38px;cursor:pointer;background:linear-gradient(to left,var(--line) 1px,transparent 1px) 0 0/calc(100% / 14) 100% repeat-x}
+.pdr{grid-column:2/-1;display:grid!important;grid-template-columns:repeat(14,minmax(105px,1fr));grid-auto-rows:28px;gap:3px 0;padding:4px 0!important;min-height:38px;cursor:pointer;background:linear-gradient(to left,var(--line) 1px,transparent 1px) 0 0/calc(100% / 14) 100% repeat-x}
 .bar2{position:relative;z-index:1;margin:0 3px;border-radius:5px;background:#5c5f6b;color:#fff;font-size:10px;padding:0 8px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border:0;min-height:0}
 .tk{display:flex;align-items:stretch;border-radius:5px;margin-bottom:2px;background:var(--cc,#eee);color:#14110f;min-height:22px}
 .tk button{background:none;min-height:22px;padding:0 3px;border-radius:6px;color:inherit;font-size:10px;text-align:left}
@@ -725,11 +728,11 @@ form.tx label.rep span{display:flex;align-items:center;gap:6px;min-height:38px;c
 </style>
 <section id="plan" hidden><div class="wrap">
   <div class="ptop">
-    
+    <div class="plist" id="pplist"></div>
     <div class="mnav"><button type="button" class="addp" id="crbtn">조건</button><button type="button" class="addp" data-adda="1">+ 기념일</button><button type="button" class="addp" data-addp="1">+ 기간</button><button data-pw="-7" aria-label="이전 주">◀</button><span id="plabel"></span><button data-pw="7" aria-label="다음 주">▶</button><button data-pw="0" class="pwtoday" style="padding:0 12px">오늘</button></div>
   </div>
   <div class="clipbar" id="clipbar" hidden><span id="cliptxt"></span><button type="button" id="clipoff">완료</button></div>
-  <div class="plist" id="pplist"></div><div class="pscroll" id="pscroll"><div class="pg" id="pg"></div></div>
+  <div class="pscroll" id="pscroll"><div class="pg" id="pg"></div></div>
   
   
 </div></section>
@@ -920,7 +923,7 @@ form.tx button{background:var(--lime);color:#111;border-radius:999px;font-weight
 .pscroll{background:light-dark(#fff,#0d0e18)}
 </style>
 <style>
-.pg{grid-template-columns:76px repeat(14,minmax(112px,1fr))!important;min-width:calc(76px + 14*112px)!important}.pscroll{scroll-padding-left:76px!important}
+.pg{grid-template-columns:76px repeat(14,minmax(105px,1fr))!important;min-width:calc(76px + 14*105px)!important}.pscroll{scroll-padding-left:76px!important}
 .pg .lb{white-space:nowrap}
 .pg .hd.we.wb:not(.today){color:var(--blue)}
 .pg .hd.phol.phol:not(.today){color:var(--neg)}
@@ -1502,7 +1505,7 @@ function renderCards(){
   $('#cchips').innerHTML=PAY.map(c=>{const v=usum(c.k),tip=CARDS.includes(c)?'이번 달 결제 '+won(s[c.k]||0)+' · '+cycleLabel(cur,C[c.k]):'쓴 달 지출로 바로 반영';return `<button class="pchip${v?'':' zero'}" data-card="${c.k}" aria-pressed="${CFS.has(c.k)}" title="${esc(tip)}">${cdot(c)}${esc(c.n)}</button>`}).join('');
   const rows=(TXM==='use'?UR:(s._tx||[])).filter(r=>!CFS.size||CFS.has(ck(r.t))).sort((a,b)=>futCmp(a.t.date,b.t.date)||(b.t.o||0)-(a.t.o||0));
   $$('#txmode [data-txm]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.txm===TXM)));$('#txsum').innerHTML=`<small>${CFS.size?PAY.filter(c=>CFS.has(c.k)).map(c=>c.n).join('·')+' · ':''}${+cur.slice(5)}월에 ${TXM==='use'?'쓴 돈':'결제될 돈'}</small><b>${won(rows.filter(r=>!r.t.fund).reduce((a,r)=>a+r.a,0))}</b>`;
-  $('#txlist').innerHTML=rows.map(({t,a,i,n,fx})=>`<div class="tr${t.date>today()?' fut':''}${isPass(t.sub)?' pass':''}${t.rate?(t.rate<=1?' rt1':t.rate===5?' rt5':' rt2'):''}${t.fund?' fundr':''}" ${fx?`data-rxid="${esc(t.id)}"`:`data-id="${esc(t.id)}"`}><span class="d">${+t.date.slice(5,7)}/${+t.date.slice(8)}</span><span>${t.place?`<b class="plc">${esc(t.place)}</b>`:''}${t.desc?`<span class="dsc">${esc(t.desc)}</span>`:t.place?'':'(내용 없음)'}${fx?'<span class="tag">고정</span>':''}${t.date>today()?'<span class="tag futt">예정</span>':''}${t.fund?'<span class="tag fund">비상금</span>':''}${t.ins?`<span class="tag ins">${t.ins==='wait'?'청구 예정':t.ins==='sent'?'청구 중':'환급 '+won(t.insAmt||0)}</span>`:''}<br><span class="c">${cdot(cn[t.card]||cn.cash)}${esc((cn[t.card]||cn.cash).n)}${t.bank||t.auto?`<span class="bkt">${esc(t.bank?t.bank+(/은행|뱅크|금고|우체국|제일/.test(t.bank)?'':'은행'):'')}${t.auto?' 자동이체':''}</span>`:''} · ${esc(t.sub||catN[t.cat||'life'])}${n>1?(i?' · 할부 '+i+'/'+n:' · 할부 '+n+'개월'):''}${fx?(t.rate?starsHTML(t.rate):''):starsHTML(t.rate,t.id)}</span></span><span class="a">${won(a)}${n>1?`<small>총 ${won(t.amt)}</small>`:''}${t.fx&&t.fx.cur?`<small>${FXS[t.fx.cur]||t.fx.cur}${Number(t.fx.v).toLocaleString('ko-KR')} · ${Number(t.fx.rate).toLocaleString('ko-KR')}원</small>`:''}</span>${fx?'<span></span>':'<button class="x" data-del aria-label="삭제">✕</button>'}</div>`).join('')
+  $('#txlist').innerHTML=rows.map(({t,a,i,n,fx})=>`<div class="tr${t.date>today()?' fut':''}${isPass(t.sub)?' pass':''}${t.rate?(t.rate<=1?' rt1':t.rate===5?' rt5':' rt2'):''}${t.fund?' fundr':''}" ${fx?`data-rxid="${esc(t.id)}"`:`data-id="${esc(t.id)}"`}><span class="d">${+t.date.slice(5,7)}/${+t.date.slice(8)}</span><span>${t.place?`<b class="plc">${esc(t.place)}</b>`:''}${t.desc?`<span class="dsc">${esc(t.desc)}</span>`:t.place?'':'(내용 없음)'}${fx?'<span class="tag">고정</span>':''}${t.date>today()?'<span class="tag futt">예정</span>':''}${t.fund?'<span class="tag fund">비상금</span>':''}${t.ins?`<span class="tag ins">${t.ins==='wait'?'청구 예정':t.ins==='sent'?'청구 중':'환급 '+won(t.insAmt||0)}</span>`:''}<br><span class="c">${cdot(cn[t.card]||cn.cash)}${esc((cn[t.card]||cn.cash).n)}${t.bank||t.auto?`<span class="bkt">${esc(t.bank?t.bank+(/은행|뱅크|금고|우체국|제일/.test(t.bank)?'':'은행'):'')}${t.auto?' 자동이체':''}</span>`:''} · ${esc(t.sub||catN[t.cat||'life'])}${n>1?(i?' · 할부 '+i+'/'+n:' · 할부 '+n+'개월'):''}${fx?(t.rate?starsHTML(t.rate):''):starsHTML(t.rate,t.id)}</span></span><span class="a${a>=50000?' big5':''}">${won(a)}${n>1?`<small>총 ${won(t.amt)}</small>`:''}${t.fx&&t.fx.cur?`<small>${FXS[t.fx.cur]||t.fx.cur}${Number(t.fx.v).toLocaleString('ko-KR')} · ${Number(t.fx.rate).toLocaleString('ko-KR')}원</small>`:''}</span>${fx?'<span></span>':'<button class="x" data-del aria-label="삭제">✕</button>'}</div>`).join('')
     ||`<p class="empty">${TXM==='use'?'지출 내역이 없어요':'지출 내역이 없어요'}</p>`;
   const fl=$('#fxlist');if(!fl.contains(document.activeElement)){const ckr=r=>!r.card||r.card==='acct'?'cash':r.card,rs0=items('rx_').filter(r=>r.from&&r.from<=cur&&(!r.to||cur<=r.to)).sort((a,b)=>(a.day||0)-(b.day||0));
     $('#fxchips').innerHTML=rs0.length?PAY.map(c=>{const has=rs0.some(r=>ckr(r)===c.k);return `<button class="pchip${has?'':' zero'}" data-fxc="${c.k}" aria-pressed="${FXS2.has(c.k)}">${cdot(c)}${esc(c.n)}</button>`}).join(''):'';
@@ -2519,12 +2522,12 @@ document.getElementById('travel').addEventListener('focusout',()=>setTimeout(()=
 addEventListener('hashchange',()=>{if(location.hash==='#travel')setTimeout(()=>renderTravel(true),0)});
 /* 현황: 외주 · 인스타툰 + 사고 싶은 것 (보기 전용) */
 const RE_IG=/인스타툰|외주/,RE_UP=/업로드|(^|[\s:：(\[])업($|[\s)\]])/;
-function igRecs(ym){const out=[];items('ig_').forEach(d=>{if(d.date&&d.date.slice(0,7)===ym&&RE_IG.test(d.t||'')&&RE_UP.test(d.t||''))out.push({ds:d.date,t:d.t,done:!!d.done,k:'업로드'})});
-  for(let i=1;i<=dim(ym);i++){const ds=ym+'-'+pad(i);if(!S['d_'+ds]&&!items('tr_').length)continue;tasksOf(ds).forEach(t=>{if(RE_IG.test(t.t||'')&&RE_UP.test(t.t||''))out.push({ds,t:t.t,done:!!t.done,k:'할일'})})}
+function igRecs(ym){const out=[];items('ig_').forEach(d=>{if(d.date&&d.date.slice(0,7)===ym&&RE_IG.test(d.t||'')&&RE_UP.test(d.t||''))out.push({ds:d.date,t:d.t,done:!!d.done||d.date<today(),k:'업로드'})});
+  for(let i=1;i<=dim(ym);i++){const ds=ym+'-'+pad(i);if(!S['d_'+ds]&&!items('tr_').length)continue;tasksOf(ds).forEach(t=>{if(RE_IG.test(t.t||'')&&RE_UP.test(t.t||''))out.push({ds,t:t.t,done:!!t.done||ds<today(),k:'할일'})})}
   return out.sort((a,b)=>a.ds.localeCompare(b.ds))}
 const RE_EVP=/^\s*(약속|여행)/;
 function planEvs(ym){const out=[];for(let i=1;i<=dim(ym);i++){const ds=ym+'-'+pad(i);if(!S['d_'+ds]&&!items('tr_').length)continue;
-  blocksOf(ds).forEach(b=>{if(RE_EVP.test(b.t||''))out.push({ds,tm:b.s||'',t:b.t,done:!!b.done})});tasksOf(ds).forEach(t=>{if(RE_EVP.test(t.t||''))out.push({ds,tm:'',t:t.t,done:!!t.done})})}
+  blocksOf(ds).forEach(b=>{if(RE_EVP.test(b.t||''))out.push({ds,tm:b.s||'',t:b.t,done:!!b.done||ds<today()})});tasksOf(ds).forEach(t=>{if(RE_EVP.test(t.t||''))out.push({ds,tm:'',t:t.t,done:!!t.done||ds<today()})})}
   const seen=new Set();return out.filter(x=>{const k=x.ds+'|'+x.t;if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>(a.ds+a.tm).localeCompare(b.ds+b.tm))}
 function renderMix(){const el=$('#mix_ig');if(!el)return;const out=igRecs(cur);
   {const P=planEvs(cur),pe=$('#mix_ev');$('#ev_cnt').textContent=P.length?P.filter(x=>x.done).length+' / '+P.length+' 완료':'';if(pe)pe.innerHTML=P.map(x=>{const w=wdOf(x.ds);return `<div class="mixr${x.done?' done':''}"><span class="mixd${w===0?' sun':w===6?' sat':''}">${+x.ds.slice(5,7)}/${+x.ds.slice(8)} (${WD[w]})</span><span class="mixt">${esc(x.t)}</span><span class="mixk">일정${x.tm?' '+esc(x.tm):''}</span></div>`}).join('')}
