@@ -1733,6 +1733,7 @@ addEventListener('keydown',e=>{if($('#plan').hidden||!DLG.hidden||e.target.close
     if(k==='arrowup')m=sb&&sb.id===(blockAt(ds,m)||{}).id?toM(sb.s)-30:m-30;else if(k==='arrowdown')m=sb&&sb.id===(blockAt(ds,m)||{}).id?toM(sb.e):m+30;else if(k==='arrowleft')ds=addD(ds,-1);else ds=addD(ds,1);
     m=Math.max(T0,Math.min(T1-30,m));if(!$(`#pg .tc[data-dd="${ds}"]`))ds=selCell?selCell.ds:selBlock.ds;
     e.preventDefault();setCursor(ds,m);return}
+  if(!mod&&!e.shiftKey&&k==='enter'){const el=MS.size===1?[...$$('#pg .bk,#pg .tk,#pg .uk')].find(x=>MS.has(msKey(x))):selBlock?$(`#pg [data-dd="${selBlock.ds}"] .bk[data-bid="${selBlock.id}"]`):null;if(el){e.preventDefault();el.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));return}}
   if(selCell&&!selBlock&&!mod&&k==='enter'){e.preventDefault();const tc=$(`#pg .tc[data-dd="${selCell.ds}"]`);if(tc)inlineNew(tc,selCell.ds,selCell.m,selCell.m+30);return}
   if(k==='escape'){selCell=selBlock=selAnch=null;MS.clear();WSEL.clear();renderPlan()}});
 document.querySelector('.ptop').addEventListener('click',e=>{const b=e.target.closest('[data-pw]');if(!b)return;const n=+b.dataset.pw;pstart=n?addD(pstart,n*2):today();renderPlan()});
@@ -1842,7 +1843,7 @@ pg.addEventListener('contextmenu',e=>{if(lastPT==='touch')return;const t=e.targe
   if(!it&&t.closest('.tc')){const w=workOf(ds);if(w&&w.type!=='off'){e.preventDefault();e.stopPropagation();showCM(e.clientX,e.clientY,[{t:'수정',f:()=>openW(ds)},{t:'이 날만 삭제',dan:1,f:()=>wDel(ds)}].concat(w.rw?[{t:'반복 전체 삭제',dan:1,f:()=>del(w.rw)}]:[]));return}}
   if(!it)return;e.preventDefault();e.stopPropagation();
   const ops=[{t:'수정',f:()=>openP(kind,ds,it)}];
-  if(it.rt)ops.push({t:'이 날만 삭제',dan:1,f:()=>{const r=S[it.id];if(r)put(it.id,{...r,skip:[...(r.skip||[]),ds]})}},{t:'반복 전체 삭제',dan:1,f:()=>del(it.id)});
+  if(it.rt)ops.push({t:'이 날만 삭제',dan:1,f:()=>{const r=S[it.id];if(r)put(it.id,{...r,skip:[...(r.skip||[]),ds]})}},{t:'이 날부터 삭제',dan:1,f:()=>endRt(it.id,ds)});
   else ops.push({t:'삭제',dan:1,f:()=>{const key=kind==='task'?'tasks':'blocks',d=D(ds);put('d_'+ds,{...d,[key]:(d[key]||[]).filter(x=>x.id!==it.id)})}});
   showCM(e.clientX,e.clientY,ops)});
 /* 오른쪽 클릭 = 삭제 */
@@ -1888,7 +1889,8 @@ $('#dedit').addEventListener('click',openDiary);$('#dview').addEventListener('cl
 $('#ddx').addEventListener('click',()=>DDLG.hidden=true);DDLG.addEventListener('click',e=>{if(e.target===DDLG)DDLG.hidden=true});
 $('#dtxok').addEventListener('click',()=>{const d=TL(tsel);put('tl_'+tsel,{...d,diary:{w:DW,t:$('#dtxt').value.trim()}});DDLG.hidden=true});
 const repOf=r=>r.rep||((!r.wd||!r.wd.length||r.wd.length===7)?'daily':'weekly');
-const ruleOk=(r,ds)=>{if(ds<(r.from||'')||(r.skip||[]).includes(ds))return false;const rp=repOf(r);if(rp==='daily')return true;if(rp==='weekly')return (r.wd||[]).includes(wdOf(ds));const n=dim(ds.slice(0,7)),d=+ds.slice(8);if(rp==='monthly')return d===Math.min(+(r.from||'').slice(8)||1,n);if(rp==='eom')return d===n;return false};
+const endRt=(id,ds)=>{const r=S[id];if(!r)return;if(ds<=(r.from||''))del(id);else put(id,{...r,to:addD(ds,-1)})};
+const ruleOk=(r,ds)=>{if(ds<(r.from||'')||(r.to&&ds>r.to)||(r.skip||[]).includes(ds))return false;const rp=repOf(r);if(rp==='daily')return true;if(rp==='weekly')return (r.wd||[]).includes(wdOf(ds));const n=dim(ds.slice(0,7)),d=+ds.slice(8);if(rp==='monthly')return d===Math.min(+(r.from||'').slice(8)||1,n);if(rp==='eom')return d===n;return false};
 const repLabel=r=>{const rp=repOf(r);return rp==='daily'?'매일':rp==='weekly'?'매주 '+(r.wd||[]).slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(i=>WD[i]).join(''):rp==='monthly'?'매월 '+(+(r.from||'').slice(8)||1)+'일':'매월 말일'};
 const routinesOf=ds=>items('tr_').filter(r=>ruleOk(r,ds));
 function todosOf(ds){const d=TL(ds),dn=d.done||{},vl=d.vals||{},ov=d.ov||{};return [...routinesOf(ds).map(r=>{const st=r.kind==='grp'?(r.steps||[]):[],sd=st.map((_,i)=>!!dn[r.id+':'+i]),o=ov[r.id]||{};return {id:r.id,t:o.t!=null?o.t:r.t,time:o.time!=null?o.time:(r.time||''),rt:1,box:r.box||'',kind:r.kind,unit:r.unit,steps:st,sd,val:vl[r.id]||'',done:st.length?sd.every(Boolean):(!!dn[r.id]||!!vl[r.id])}}),...(d.items||[]).map(x=>{const st=x.kind==='grp'?(x.steps||[]):[],sd=st.map((_,i)=>!!dn[x.id+':'+i]);return {...x,steps:st,sd,val:vl[x.id]||'',done:st.length?sd.every(Boolean):(!!dn[x.id]||!!vl[x.id])}})].sort((a,b)=>{const t=(a.time||'99:99').localeCompare(b.time||'99:99');if(t)return t;const o=d.ord||[],ia=o.indexOf(a.id),ib=o.indexOf(b.id);return (ia<0?1e4:ia)-(ib<0?1e4:ib)})}
@@ -1932,7 +1934,7 @@ onTd('click',e=>{const tmb=e.target.closest('.tdtm');if(tmb){const r2=tmb.closes
   const mb=e.target.closest('.tmore');if(mb){const rc=mb.getBoundingClientRect();tdMenu(id,!!r.dataset.rt,rc.left-110,rc.bottom+4)}});
 function tdMenu(id,isR,x,y){const tm=addD(tsel,1),getIt=()=>isR?S[id]:(TL(tsel).items||[]).find(z=>z.id===id),rmDay=()=>{const d=TL(tsel);put('tl_'+tsel,{...d,items:(d.items||[]).filter(z=>z.id!==id)})},skip=()=>{const r=S[id];if(r)put(id,{...r,skip:[...(r.skip||[]),tsel]})};
   const ops=[{t:'내일 하기',f:()=>{const it=getIt();if(!it)return;const nd=TL(tm);put('tl_'+tm,{...nd,items:[...(nd.items||[]),{id:'k'+uid(),t:it.t,time:it.time||'',box:it.box||'',kind:it.kind,unit:it.unit,steps:it.steps}]});if(isR)skip();else rmDay()}}];
-  if(isR)ops.push({t:'이 날만 삭제',dan:1,f:skip},{t:'반복 전체 삭제',dan:1,f:()=>del(id)});else ops.push({t:'삭제',dan:1,f:rmDay});
+  if(isR)ops.push({t:'이 날만 삭제',dan:1,f:skip},{t:'이 날부터 삭제',dan:1,f:()=>endRt(id,tsel)});else ops.push({t:'삭제',dan:1,f:rmDay});
   showCM(Math.max(8,x),y,ops)}
 onTd('focusout',e=>{const el=e.target;if(!el.dataset||!el.dataset.ef)return;const r=el.closest('.tdi'),id=r.dataset.tid2,isR=!!r.dataset.rt,f=el.dataset.ef;let v=el.textContent.trim();if(f==='time')v=normT(v);
   if(f==='t'&&!v){setTimeout(renderTodo,0);return}
@@ -1980,7 +1982,7 @@ function setRP(rp){TE.rp=rp;$$('#tdrep [data-rp]').forEach(b=>b.setAttribute('ar
 $('#tdrep').addEventListener('click',e=>{const b=e.target.closest('[data-rp]');if(b)setRP(b.dataset.rp)});
 function openTd(it,isR,box){TE={it,isR,box:box!=null?box:((it&&it.box)||'')};$('#tdft').textContent=(+tsel.slice(5,7))+'/'+(+tsel.slice(8))+(TE.box==='mg'?' 관리':' 할 일');TF.t.value=it?it.t||'':'';TF.tm.value=it?it.time||'':'';
   const wd=it&&it.wd&&it.wd.length&&it.wd.length<7?it.wd:[wdOf(tsel)];$$('#tdwd [data-w]').forEach(b=>b.setAttribute('aria-pressed',String(wd.includes(+b.dataset.w))));setRP(isR&&it?repOf(it):'');setKD((it&&it.kind)||'chk');TF.un.value=(it&&it.unit)||'';TF.st.value=((it&&it.steps)||[]).join('\n');
-  $('#tdbtns').innerHTML=`<button type="submit" class="pri">저장</button><button type="button" data-a="x">취소</button>`+(it?(isR?`<button type="button" class="dan" data-a="skip">이 날만 빼기</button><button type="button" class="dan" data-a="del">반복 전체 삭제</button>`:`<button type="button" class="dan" data-a="del">삭제</button>`):'');TDLG.hidden=false;setTimeout(()=>TF.t.focus(),50)}
+  $('#tdbtns').innerHTML=`<button type="submit" class="pri">저장</button><button type="button" data-a="x">취소</button>`+(it?(isR?`<button type="button" class="dan" data-a="skip">이 날만 빼기</button><button type="button" class="dan" data-a="del">이 날부터 삭제</button>`:`<button type="button" class="dan" data-a="del">삭제</button>`):'');TDLG.hidden=false;setTimeout(()=>TF.t.focus(),50)}
 TF.addEventListener('submit',e=>{e.preventDefault();const t=TF.t.value.trim();if(!t){TF.t.focus();return}const time=normT(TF.tm.value),rp=TE.rp||'',it=TE.it,steps=TE.kd==='grp'?TF.st.value.split('\n').map(s=>s.trim()).filter(Boolean):[];
   if(rp){const wd=$$('#tdwd [data-w]').filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>+b.dataset.w);const o=TE.isR&&it?(S[it.id]||{}):{};
     if(it&&!TE.isR){const d=TL(tsel);put('tl_'+tsel,{...d,items:(d.items||[]).filter(x=>x.id!==it.id)})}
@@ -1989,7 +1991,7 @@ TF.addEventListener('submit',e=>{e.preventDefault();const t=TF.t.value.trim();if
   TDLG.hidden=true});
 TDLG.addEventListener('click',e=>{if(e.target===TDLG){TDLG.hidden=true;return}const a=e.target.closest('[data-a]');if(!a)return;
   if(a.dataset.a==='skip'&&TE.it){const r=S[TE.it.id];if(r)put(r.id,{...r,skip:[...(r.skip||[]),tsel]})}
-  if(a.dataset.a==='del'&&TE.it){if(TE.isR)del(TE.it.id);else{const d=TL(tsel);put('tl_'+tsel,{...d,items:(d.items||[]).filter(x=>x.id!==TE.it.id)})}}TDLG.hidden=true});
+  if(a.dataset.a==='del'&&TE.it){if(TE.isR)endRt(TE.it.id,tsel);else{const d=TL(tsel);put('tl_'+tsel,{...d,items:(d.items||[]).filter(x=>x.id!==TE.it.id)})}}TDLG.hidden=true});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!TDLG.hidden)TDLG.hidden=true});
 /* ---------- 소재 ---------- */
 const IDC=[['et','기타'],['buy','사고 싶은 것'],['ig','인스타툰'],['nv','웹소설']];
