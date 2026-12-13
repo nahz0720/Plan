@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>HZ's World</title>
+<title>MY PLAN</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111'/%3E%3Cpath d='M19 15h8l10 20V15h8v34h-8L27 29v20h-8z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="HZ's World">
+<meta name="apple-mobile-web-app-title" content="MY PLAN">
 <meta name="theme-color" content="#d8f23a">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -473,6 +473,9 @@ html body #invalert{display:none!important}
 html body #todo .tdtop{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}html body #todo .tdtop[hidden]{display:none}html body #todo .tdtop .tdann{display:contents;margin:0}html body #todo .tdtop .tdann[hidden]{display:none}html body #todo .tdalert{display:contents}html body #todo .tdalert[hidden]{display:none}
 html body #todo .tdalert .invbadge{min-height:38px!important;padding:0 18px!important;font-size:13px}html body #todo .tdann span.achip{cursor:default}
 html body .box h3:has(.wgr){display:flex!important;flex-wrap:wrap!important;align-items:center!important;row-gap:6px!important}html body .box h3:has(.wgr)>#w_title{flex:1 1 auto}html body .wgr{display:contents!important}html body .wgr .wgoal{order:1;margin-left:auto}html body .wgr #w_diff{order:2;flex-basis:100%;text-align:right;font-size:12px}html body .wgr #w_diff:empty{display:none}
+html body .invr .invn small{flex:none!important;white-space:nowrap!important;max-width:none!important;overflow:visible!important;font-size:11px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:1px 8px}html body .invr .invn>span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #idea .idgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}html body #idea .idgrid>.ycard:has(#idl_et){grid-column:1/-1;order:-1}@media(max-width:700px){html body #idea .idgrid{grid-template-columns:1fr!important}}
+html body #idea .idgrid>.ycard>h3{min-height:34px;display:flex!important;align-items:center!important;justify-content:space-between;margin-top:0!important}
 #pg .msel{outline:2px solid var(--blue)!important;outline-offset:-2px;box-shadow:inset 0 0 0 3px #ffffffaa}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:#111;color:var(--lime);border-radius:999px;padding:10px 18px;font-size:12px;pointer-events:none}.toast[hidden]{display:none}
 .impbar #impx{background:none;color:#fff;min-height:32px;padding:0 8px}
@@ -2301,7 +2304,7 @@ function paintAv(){const e=$('#avimg');if(!e)return;const u=(S.prof||{}).img;e.s
   document.addEventListener('touchstart',e=>{const i=e.target;if(i.matches&&i.matches('input[type=date]')){e.preventDefault();i.dispatchEvent(new MouseEvent('mousedown',{bubbles:true}))}},{capture:true,passive:false});
   addEventListener('keydown',e=>{if(e.key==='Escape'&&DP)close()},true);addEventListener('scroll',()=>{if(DP)close()},true);}
 /* 재고 관리 (현재 재고) */
-const INVC=['생필품','화장품','약','기타'];
+const INVC=['생필품','식품','화장품','약','기타'];
 const invQ=(d,ym)=>{const q=d.q||{};let k=null;for(const x in q)if(x<=ym&&(!k||x>k))k=x;return k?q[k]:0};
 const invN=d=>d.n!=null?d.n:invQ(d,today().slice(0,7));
 const invMin=d=>d.min!=null?d.min:1;
