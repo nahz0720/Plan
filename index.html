@@ -2929,12 +2929,15 @@ function spFix(t){let o=t;const L=(re,f)=>{o=o.replace(re,f)};
   L(/지도(모르|모른|모를|몰)/g,(m,a)=>'지도 '+a);
   L(/([?!.])(?=[가-힣])/g,'$1 ');
   return o}
-document.addEventListener('input',e=>{const ta=e.target;if(!ta||ta.id!=='eptx'||!(spOn()||wacOn())||e.isComposing||WAC.skip)return;
-  const it=e.inputType,d=e.data;if(!((it==='insertText'&&d&&/^[\s.,?!…]$/.test(d))||it==='insertLineBreak'||it==='insertParagraph'))return;
-  const p=ta.selectionStart;if(p!==ta.selectionEnd)return;const v=ta.value,end=(it==='insertText'&&/^[.,?!…]$/.test(d))?p:p-1;
+function spRun(ta,end){if(!(spOn()||wacOn())||WAC.skip)return;const p=ta.selectionStart;if(p!==ta.selectionEnd)return;const v=ta.value;
   let st=end;while(st>0&&!/\s/.test(v[st-1]))st--;const tok=v.slice(st,end);if(!tok||!/[가-힣]/.test(tok))return;
-  let nt=tok;if(wacOn())nt=tyFix(nt);if(spOn())nt=spFix(nt);if(it==='insertText'&&/^[.,?!…]$/.test(d)){/* 문장부호 앞 빈칸 */}
-  if(nt===tok)return;WAC.skip=true;ta.setSelectionRange(st,end);let ok=false;try{ok=document.execCommand('insertText',false,nt)}catch(_){}if(!ok)ta.setRangeText(nt,st,end,'end');const np=p+(nt.length-tok.length);ta.setSelectionRange(np,np);WAC.skip=false;if(!ok)ta.dispatchEvent(new Event('input',{bubbles:true}))});
+  let nt=tok,s0=st;if(wacOn()){nt=tyFix(nt);const ls=v.lastIndexOf('\n',st-1)+1,seg=v.slice(ls,st)+nt;const hit=tyUser().filter(x=>/\s/.test(x[0])).sort((a,b)=>b[0].length-a[0].length).find(x=>seg.replace(/[^가-힣A-Za-z0-9]+$/,'').endsWith(x[0]));if(hit){const tail=seg.match(/[^가-힣A-Za-z0-9]*$/)[0],core=seg.slice(0,seg.length-tail.length);const nseg=core.slice(0,core.length-hit[0].length)+hit[1]+tail;s0=ls;nt=nseg}}
+  if(spOn()&&s0===st)nt=spFix(nt);const old=v.slice(s0,end);if(nt===old)return;
+  WAC.skip=true;ta.setSelectionRange(s0,end);let ok=false;try{ok=document.execCommand('insertText',false,nt)}catch(_){}if(!ok)ta.setRangeText(nt,s0,end,'end');const np=p+(nt.length-old.length);ta.setSelectionRange(np,np);WAC.skip=false;if(!ok)ta.dispatchEvent(new Event('input',{bubbles:true}))}
+document.addEventListener('input',e=>{const ta=e.target;if(!ta||ta.id!=='eptx'||e.isComposing)return;
+  const it=e.inputType,d=e.data;if(!((it==='insertText'&&d&&/^[\s.,?!…]$/.test(d))||it==='insertLineBreak'||it==='insertParagraph'))return;
+  const p=ta.selectionStart;spRun(ta,(it==='insertText'&&/^[.,?!…]$/.test(d))?p:p-1)});
+document.addEventListener('keyup',e=>{const ta=e.target;if(!ta||ta.id!=='eptx'||e.isComposing)return;if(!(e.key===' '||e.key==='Enter'||/^[.,?!]$/.test(e.key)))return;const p=ta.selectionStart,c=ta.value[p-1];if(c===undefined)return;if(e.key===' '&&spOn()&&p===ta.selectionEnd&&ta.value.slice(p-2,p)==='  '){ta.setSelectionRange(p-1,p);let ok=false;try{ok=document.execCommand('delete')}catch(_){}if(!ok){ta.setRangeText('',p-1,p,'end');ta.dispatchEvent(new Event('input',{bubbles:true}))}return}if(/\s/.test(c))spRun(ta,p-1);else if(/[.,?!…]/.test(c))spRun(ta,p)});
 document.addEventListener('beforeinput',e=>{const ta=e.target;if(!ta||ta.id!=='eptx'||!spOn()||e.isComposing||e.inputType!=='insertText')return;const d=e.data,a=ta.selectionStart;if(a!==ta.selectionEnd)return;const v=ta.value;
   if(d===' '&&v[a-1]===' '){e.preventDefault();return}
   if(d&&/^[.,?!]$/.test(d)&&v[a-1]===' '&&a>1&&/[가-힣A-Za-z0-9"']/.test(v[a-2])){e.preventDefault();ta.setSelectionRange(a-1,a);try{document.execCommand('insertText',false,d)}catch(_){ta.setRangeText(d,a-1,a,'end')}}},true);
@@ -2951,7 +2954,7 @@ const TY_F='다|어|지|고|던|는|을|음|습|잖|네|니|냐|죠|으|겠|구|
 function tyUser(){return ((S.acx||{}).pairs||[]).map(p=>Array.isArray(p)?p:[p&&p.a,p&&p.b]).filter(p=>p&&p[0])}
 const tySave=U=>put('acx',{pairs:U.map(p=>({a:p[0],b:p[1]}))});
 function tyFix(t){let o=t;
-  const U=tyUser();if(U.length){const mm=o.match(/^([^가-힣A-Za-z0-9]*)(.*?)([^가-힣A-Za-z0-9]*)$/);if(mm){const hit=U.find(p=>p[0]===mm[2]);if(hit)o=mm[1]+hit[1]+mm[3]}}
+  const U=tyUser().filter(p=>!/\s/.test(p[0])).sort((x,y)=>y[0].length-x[0].length);for(const p of U){if(o.includes(p[0]))o=o.split(p[0]).join(p[1])}
   return o}
 document.body.insertAdjacentHTML('beforeend',`<div class="dlg" id="acdlg" hidden><form id="acf"><h3>자주 틀리는 말</h3><div class="acl" id="acl"></div><div class="acadd"><input name="a" placeholder="틀린 말" autocomplete="off" aria-label="틀린 말"><span>→</span><input name="b" placeholder="고칠 말" autocomplete="off" aria-label="고칠 말"><button type="submit" class="acab">추가</button></div><div class="btns"><button type="button" class="pri" data-a="x">완료</button></div></form></div>`);
 function acRender(){const U=tyUser();$('#acl').innerHTML=U.length?U.map((p,i)=>`<div class="acr"><b>${esc(p[0])}</b><span>→</span><b>${esc(p[1])}</b><button type="button" class="acx" data-i="${i}" aria-label="삭제">×</button></div>`).join(''):'<p class="empty">등록한 말이 없어요</p>'}
