@@ -543,6 +543,15 @@ html body #works .wkac[hidden]{display:none}
 html body #works .wkaci{padding:5px 10px;border-radius:7px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html body #works .wkaci.on{background:var(--ink);color:#fff}
 html body #works .wke.ms{background:#e6eeff!important;box-shadow:inset 0 0 0 1px var(--blue)}
+html body #works .wkacg{display:inline-flex}
+html body #works .wkacg #wkac{border-top-right-radius:0!important;border-bottom-right-radius:0!important;padding-right:8px!important}
+html body #works .wkacg #wkacm{border-top-left-radius:0!important;border-bottom-left-radius:0!important;border-left:0!important;padding:0 8px!important;font-size:10px}
+html body #acdlg .acl{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto;margin:8px 0 12px}
+html body #acdlg .acr{display:flex;align-items:center;gap:8px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+html body #acdlg .acr b{font-weight:500}html body #acdlg .acr span,html body #acdlg .acadd span{color:var(--mut)}
+html body #acdlg .acx{margin-left:auto;width:26px;height:26px;min-height:0!important;padding:0!important;border:0!important;background:none!important;color:var(--mut);font-size:16px}
+html body #acdlg .acadd{display:flex;align-items:center;gap:6px}html body #acdlg .acadd input{flex:1;min-width:0}
+html body #acdlg .acab{flex:none;min-height:36px;padding:0 12px!important}
 #pg .msel{outline:2px solid var(--blue)!important;outline-offset:-2px;box-shadow:inset 0 0 0 3px #ffffffaa}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:#111;color:var(--lime);border-radius:999px;padding:10px 18px;font-size:12px;pointer-events:none}.toast[hidden]{display:none}
 .impbar #impx{background:none;color:#fff;min-height:32px;padding:0 8px}
@@ -2478,7 +2487,7 @@ function renderWorks(force){const sec=$('#works');if(!sec)return;
   if(WK.built===e.id){const t=$('#ept');if(t&&document.activeElement!==t)t.value=e.t||'';const fl=$('#wkupb');if(fl){fl.classList.toggle('up',!!e.up);fl.setAttribute('aria-pressed',String(!!e.up))}const wn=$('#wkwn');if(wn)wn.textContent=(S[e.wk]||{}).t||'';return}
   WK.built=e.id;WK.dirty=false;const tok=++WK.loading;
   main.innerHTML=`<div class="wktop"><span class="wkwn" id="wkwn">${esc((S[e.wk]||{}).t||'')}</span><input id="ept" class="ept" value="${esc(e.t||'')}" aria-label="화 제목" autocomplete="off"><button type="button" class="wkupb${e.up?' up':''}" id="wkupb" aria-pressed="${!!e.up}" aria-label="업로드 표시">${wkFlagSvg}<span>업로드</span></button></div>
-    <div class="wkbar"><div class="wkcnt"><b id="wkca">0</b>자<small>공백 제외 <span id="wkcb">0</span>자</small><i class="wkpg" id="wkpg"><b></b></i><small>${fmt(wkGoal)}</small></div><span class="wksave" id="wksave"></span><button type="button" id="wkac" class="wkbtn">자동 완성</button><button type="button" id="wkspc" class="wkbtn">띄어쓰기</button><button type="button" id="wksp" class="wkbtn">맞춤법</button><button type="button" id="wkln" class="wkbtn">줄 번호</button><button type="button" id="wkfind" class="wkbtn">찾기 · 바꾸기</button><button type="button" id="wkexp" class="wkbtn">txt 내보내기</button></div>
+    <div class="wkbar"><div class="wkcnt"><b id="wkca">0</b>자<small>공백 제외 <span id="wkcb">0</span>자</small><i class="wkpg" id="wkpg"><b></b></i><small>${fmt(wkGoal)}</small></div><span class="wksave" id="wksave"></span><span class="wkacg"><button type="button" id="wkac" class="wkbtn">자동 완성</button><button type="button" id="wkacm" class="wkbtn" aria-label="자주 틀리는 말 관리" title="자주 틀리는 말">▾</button></span><button type="button" id="wkspc" class="wkbtn">띄어쓰기</button><button type="button" id="wksp" class="wkbtn">맞춤법</button><button type="button" id="wkln" class="wkbtn">줄 번호</button><button type="button" id="wkfind" class="wkbtn">찾기 · 바꾸기</button><button type="button" id="wkexp" class="wkbtn">txt 내보내기</button></div>
     <div class="wkfr" id="wkfr" hidden><label>찾기<input class="noend" id="fr_q" autocomplete="off"></label><span class="frn" id="fr_n"></span><button type="button" data-fr="prev" aria-label="이전">↑</button><button type="button" data-fr="next" aria-label="다음">↓</button><label>바꾸기<input id="fr_r" autocomplete="off"></label><button type="button" data-fr="one">바꾸기</button><button type="button" data-fr="all">모두 바꾸기</button><button type="button" class="x" data-fr="x" aria-label="닫기">✕</button></div>
     <textarea id="eptx" class="eptx noend" spellcheck="true" lang="ko" aria-label="본문" disabled></textarea>`;
   BODY.get(e.id).then(v=>{if(tok!==WK.loading||WK.built!==e.id)return;const ta=$('#eptx');ta.value=v;ta.defaultValue=v;ta.disabled=false;wkUpCount();epLnWrap(ta);wacPrep();const d=e.at?new Date(e.at):null;$('#wksave').textContent=''}).catch(()=>{const ta=$('#eptx');if(ta){ta.value='';$('#wksave').textContent='불러오기 실패';$('#wksave').classList.add('bad')}})}
@@ -2918,11 +2927,11 @@ function spFix(t){let o=t;const L=(re,f)=>{o=o.replace(re,f)};
   L(/지도(모르|모른|모를|몰)/g,(m,a)=>'지도 '+a);
   L(/([?!.])(?=[가-힣])/g,'$1 ');
   return o}
-document.addEventListener('input',e=>{const ta=e.target;if(!ta||ta.id!=='eptx'||!spOn()||e.isComposing||WAC.skip)return;
+document.addEventListener('input',e=>{const ta=e.target;if(!ta||ta.id!=='eptx'||!(spOn()||wacOn())||e.isComposing||WAC.skip)return;
   const it=e.inputType,d=e.data;if(!((it==='insertText'&&d&&/^[\s.,?!…]$/.test(d))||it==='insertLineBreak'||it==='insertParagraph'))return;
   const p=ta.selectionStart;if(p!==ta.selectionEnd)return;const v=ta.value,end=(it==='insertText'&&/^[.,?!…]$/.test(d))?p:p-1;
   let st=end;while(st>0&&!/\s/.test(v[st-1]))st--;const tok=v.slice(st,end);if(!tok||!/[가-힣]/.test(tok))return;
-  let nt=spFix(tok);if(it==='insertText'&&/^[.,?!…]$/.test(d)){/* 문장부호 앞 빈칸 */}
+  let nt=tok;if(wacOn())nt=tyFix(nt);if(spOn())nt=spFix(nt);if(it==='insertText'&&/^[.,?!…]$/.test(d)){/* 문장부호 앞 빈칸 */}
   if(nt===tok)return;WAC.skip=true;ta.setSelectionRange(st,end);let ok=false;try{ok=document.execCommand('insertText',false,nt)}catch(_){}if(!ok)ta.setRangeText(nt,st,end,'end');const np=p+(nt.length-tok.length);ta.setSelectionRange(np,np);WAC.skip=false;if(!ok)ta.dispatchEvent(new Event('input',{bubbles:true}))});
 document.addEventListener('beforeinput',e=>{const ta=e.target;if(!ta||ta.id!=='eptx'||!spOn()||e.isComposing||e.inputType!=='insertText')return;const d=e.data,a=ta.selectionStart;if(a!==ta.selectionEnd)return;const v=ta.value;
   if(d===' '&&v[a-1]===' '){e.preventDefault();return}
@@ -2934,6 +2943,24 @@ document.addEventListener('beforeinput',e=>{const ta=e.target;if(!ta||ta.id!=='e
   for(const q of ['"',"'"]){const before=line.slice(0,c),n=(before.match(q==='"'?/"/g:/(^|[^가-힣A-Za-z0-9])'|'(?=[^가-힣A-Za-z0-9]|$)/g)||[]).length;
     if(q==='"'&&n%2===1){e.preventDefault();if(v[a]==='"'){ta.setSelectionRange(a+1,a+1);qpIns(ta,'\n',0)}else qpIns(ta,'"\n',0);return}
     if(q==="'"&&v[a]==="'"&&before.lastIndexOf("'")>=0&&n%2===1){e.preventDefault();ta.setSelectionRange(a+1,a+1);qpIns(ta,'\n',0);return}}},true);
+/* 자동 완성: 오타 자동 교정 */
+const TY_W=new Set('햇 됏 왓 봣 줫 갓 삿 랏 럿 렷 졋 켯 셧 쳣 엇 앗 엿 겟 섯 둿 웟 뤗 쟛 냇 팟 텃 쳇 셋'.split(' ').filter(x=>!['냇','팟','텃','쳇','셋'].includes(x)));
+const TY_F='다|어|지|고|던|는|을|음|습|잖|네|니|냐|죠|으|겠|구|거|기|나';
+function tyUser(){return ((S.acx||{}).pairs||[]).filter(p=>p&&p[0])}
+function tyFix(t){let o=t;
+  o=o.replace(/([가-힣])[ㄱ-ㅎㅏ-ㅣ](?=[가-힣])/g,'$1');
+  o=o.replace(/됬/g,'됐');
+  o=o.replace(new RegExp('([가-힣])(?=(?:'+TY_F+'))','g'),(m,a)=>{if(!TY_W.has(a))return m;return String.fromCharCode(a.charCodeAt(0)+1)});
+  o=o.replace(/잇(?=었|어|을까|으|습)/g,'있');
+  const U=tyUser();if(U.length){const mm=o.match(/^([^가-힣A-Za-z0-9]*)(.*?)([^가-힣A-Za-z0-9]*)$/);if(mm){const hit=U.find(p=>p[0]===mm[2]);if(hit)o=mm[1]+hit[1]+mm[3]}}
+  return o}
+document.body.insertAdjacentHTML('beforeend',`<div class="dlg" id="acdlg" hidden><form id="acf"><h3>자주 틀리는 말</h3><div class="acl" id="acl"></div><div class="acadd"><input name="a" placeholder="틀린 말" autocomplete="off" aria-label="틀린 말"><span>→</span><input name="b" placeholder="고칠 말" autocomplete="off" aria-label="고칠 말"><button type="submit" class="acab">추가</button></div><div class="btns"><button type="button" class="pri" data-a="x">완료</button></div></form></div>`);
+function acRender(){const U=tyUser();$('#acl').innerHTML=U.length?U.map((p,i)=>`<div class="acr"><b>${esc(p[0])}</b><span>→</span><b>${esc(p[1])}</b><button type="button" class="acx" data-i="${i}" aria-label="삭제">×</button></div>`).join(''):'<p class="empty">등록한 말이 없어요</p>'}
+function openAc(){acRender();$('#acdlg').hidden=false;setTimeout(()=>$('#acf').a.focus(),30)}
+$('#acf').addEventListener('submit',e=>{e.preventDefault();const f=$('#acf'),a=f.a.value.trim(),b=f.b.value.trim();if(!a||!b)return;const U=tyUser().filter(p=>p[0]!==a);U.push([a,b]);put('acx',{pairs:U});f.a.value='';f.b.value='';acRender();f.a.focus()});
+$('#acdlg').addEventListener('click',e=>{const x=e.target.closest('.acx');if(x){const U=tyUser();U.splice(+x.dataset.i,1);put('acx',{pairs:U});acRender();return}if(e.target.id==='acdlg'||e.target.closest('[data-a=x]'))$('#acdlg').hidden=true});
+$('#acdlg').addEventListener('keydown',e=>{if(e.key==='Escape')$('#acdlg').hidden=true});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#wkacm'))openAc()});
 addEventListener('hashchange',route);route();render();cardsAnchor();
 }
 </script>
