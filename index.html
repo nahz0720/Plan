@@ -527,6 +527,21 @@ html body #works .eplno i.on{color:var(--ink);font-weight:700}
 html body #works .epwrap:not(.lnon){gap:0}
 html body #works .epwrap:not(.lnon)>.eplno{display:none}
 html body #works #wksp.on,html body #works #wkln.on{background:var(--ink)!important;color:#fff!important}
+html body #works .wkfd{margin:1px 0}
+html body #works .wkfdh{display:flex;align-items:center;gap:6px;padding:6px 8px 6px 2px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:600}
+html body #works .wkfdh:hover{background:var(--pg)}
+html body #works .wkfdh.dinto{box-shadow:inset 0 0 0 2px var(--blue)}html body #works .wkfdh.dover{box-shadow:inset 0 2px 0 var(--blue)}html body #works .wkfdh.drag{opacity:.4}
+html body #works .wkfdi{color:var(--mut);flex:none}
+html body #works .wkfdn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #works .wkf .wkfd .wktg.wktg{transform:none}html body #works .wkf .wkfd.op>.wkfdh .wktg.wktg{transform:rotate(90deg)}
+html body #works .wkfdb{display:none;padding-left:16px}html body #works .wkfd.op>.wkfdb{display:block}
+html body #works .wkfdm{min-height:0!important;width:22px;height:22px;padding:0!important;border:0!important;background:none!important;color:var(--mut);font-size:14px;line-height:1;opacity:.6}
+html body #works .wkfdm:hover{opacity:1}
+html body #works .wkaddr{display:flex;gap:4px}html body #works .wkaddr .wkepadd{width:auto!important}
+html body #works .wkac{position:absolute;z-index:30;min-width:120px;max-width:260px;background:#fff;border:1px solid var(--ink);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.12);padding:4px;font-size:13px}
+html body #works .wkac[hidden]{display:none}
+html body #works .wkaci{padding:5px 10px;border-radius:7px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #works .wkaci.on{background:var(--ink);color:#fff}
 #pg .msel{outline:2px solid var(--blue)!important;outline-offset:-2px;box-shadow:inset 0 0 0 3px #ffffffaa}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:#111;color:var(--lime);border-radius:999px;padding:10px 18px;font-size:12px;pointer-events:none}.toast[hidden]{display:none}
 .impbar #impx{background:none;color:#fff;min-height:32px;padding:0 8px}
@@ -2387,23 +2402,37 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-goinv]')){locat
   if(e.target.closest('[data-ibuy]')){const ex=items('id_').some(x=>x.cat==='buy'&&!x.done&&x.t===d.t&&(x.tag||'')===(d.br||''));if(!ex)put('id_'+uid(),{cat:'buy',nd:'must',tag:d.br||'',t:d.t||'',done:false,o:Date.now()});const bt=e.target.closest('[data-ibuy]');bt.textContent='추가됨';bt.disabled=true;return}
   if(e.target.closest('[data-ived]'))openInv(d)});
 /* ---------- 작품 ---------- */
-var WK={ideas:false,sel:null,info:null,open:{},trash:false,built:null,timer:null,dirty:false,metaAt:0,loading:0};
+var WK={fopen:{},ideas:false,sel:null,info:null,open:{},trash:false,built:null,timer:null,dirty:false,metaAt:0,loading:0};
 const wkFlagSvg='<svg viewBox="0 0 16 16" width="15" height="15"><path d="M3.5 14.5V2.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" fill="none"/><path class="fl" d="M3.8 2.6h8.6l-2.1 3.1 2.1 3.1H3.8z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg>';
 const WKST=[['on','연재 중'],['stop','중단'],['done','연재 완료']];const wkStN=k=>(WKST.find(x=>x[0]===(k||'on'))||WKST[0])[1];
 const wkWorks=()=>items('wk_').filter(w=>!w.trash).sort((a,b)=>(b.sd||'').localeCompare(a.sd||'')||(a.o||0)-(b.o||0));
 const wkEps=wid=>items('ep_').filter(e=>e.wk===wid&&!e.trash).sort((a,b)=>(a.o||0)-(b.o||0));
+const wkFds=wid=>items('ef_').filter(f=>f.wk===wid).sort((a,b)=>(a.o||0)-(b.o||0));
+const wkEpF=e=>e.f&&S[e.f]&&S[e.f].wk===e.wk?e.f:'';
+const wkTop=wid=>[...wkEps(wid).filter(e=>!wkEpF(e)),...wkFds(wid)].sort((a,b)=>(a.o||0)-(b.o||0));
+const wkIn=(wid,fid)=>fid?wkEps(wid).filter(e=>wkEpF(e)===fid):wkTop(wid);
+const wkTreeEps=wid=>{const out=[];wkTop(wid).forEach(x=>{if(x.id.startsWith('ef_'))out.push(...wkIn(wid,x.id));else out.push(x)});return out};
+function wkReo(L){L.forEach((x,k)=>{const o=(k+1)*10,cur=S[x.id];if(cur&&cur.o!==o)put(x.id,{...cur,o})})}
 const wkCnt=t=>{t=t||'';return{a:t.replace(/\n/g,'').length,b:t.replace(/\s/g,'').length}};
 const wkGoal=5200;
 function wkNextTitle(wid){const L=wkEps(wid),ns=L.map(e=>parseInt(e.t,10)).filter(n=>!isNaN(n));const n=ns.length?Math.max(...ns)+1:L.length+1;return String(n).padStart(3,'0')}
 function wkDl(name,text){const b=new Blob([text.replace(/\n/g,'\r\n')],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name.replace(/[\\/:*?"<>|]/g,'_')+'.txt';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 async function wkAddWork(){await wkFlush();const id='wk_'+uid();put(id,{t:'새 작품',st:'on',sd:today(),o:Date.now()});WK.open[id]=true;WK.trash=false;WK.sel=null;WK.info=id;renderWorks(true);setTimeout(()=>{const i=$('#wki_t');if(i){i.focus();i.select()}},30)}
-function wkAddEp(wid,t,body){const L=wkEps(wid),id='ep_'+uid(),o=(L.length?(L.at(-1).o||0):0)+10;const c=wkCnt(body||'');put(id,{wk:wid,t:t||wkNextTitle(wid),o,n:c.a,up:false,at:Date.now()});if(body)BODY.set(id,body);WK.open[wid]=true;return id}
+function wkAddEp(wid,t,body,f){const C=wkIn(wid,f||''),id='ep_'+uid(),o=(C.length?Math.max(...C.map(x=>x.o||0)):0)+10;const c=wkCnt(body||'');put(id,{wk:wid,t:t||wkNextTitle(wid),o,n:c.a,up:false,at:Date.now(),...(f?{f}:{})});if(f)WK.fopen[f]=true;if(body)BODY.set(id,body);WK.open[wid]=true;return id}
+function wkAddFd(wid){const T=wkTop(wid),id='ef_'+uid();put(id,{wk:wid,t:'새 폴더',o:(T.length?Math.min(...T.map(x=>x.o||0)):10)-10});WK.open[wid]=true;WK.fopen[id]=true;renderWorks(true);setTimeout(()=>wkRenameFd(id),30);return id}
+function wkRenameFd(fid){const row=$(`#wktree [data-fd="${fid}"] .wkfdn`);if(!row)return;const d=S[fid];const i=document.createElement('input');i.className='wkrn noend';i.value=d.t||'';i.setAttribute('aria-label','폴더 이름');row.replaceWith(i);i.focus();i.select();
+  let done=false;const fin=ok=>{if(done)return;done=true;const v=i.value.trim();if(ok&&v&&v!==S[fid].t)put(fid,{...S[fid],t:v});else renderWorks(true)};
+  i.addEventListener('keydown',e=>{if(e.isComposing)return;if(e.key==='Enter'){e.preventDefault();fin(true)}else if(e.key==='Escape')fin(false)});i.addEventListener('blur',()=>fin(true))}
+function wkDelFd(fid){const d=S[fid];if(!d)return;items('ep_').filter(e=>e.f===fid).forEach(e=>{const{f,...r}=S[e.id];put(e.id,r)});del(fid);toast('폴더를 지웠어요')}
+function wkMoveEp(id,fid){const d=S[id];if(!d)return;const{f,...r}=d,C=wkIn(d.wk,fid||'').filter(x=>x.id!==id),o=(C.length?Math.max(...C.map(x=>x.o||0)):0)+10;put(id,fid?{...r,f:fid,o}:{...r,o});if(fid)WK.fopen[fid]=true}
+function wkFdMove(fid,dir){const d=S[fid];if(!d)return;const T=wkTop(d.wk),i=T.findIndex(x=>x.id===fid);if(i<0)return;T.splice(i,1);const j=dir==='top'?0:dir==='bottom'?T.length:Math.max(0,Math.min(T.length,i+dir));T.splice(j,0,d);wkReo(T)}
+function wkFdMenu(x,y,fid){const d=S[fid];showCM(x,y,[{t:'이 폴더에 화 추가',f:()=>wkOpen(wkAddEp(d.wk,'','',fid))},{t:'맨 위로',f:()=>wkFdMove(fid,'top')},{t:'위로',f:()=>wkFdMove(fid,-1)},{t:'아래로',f:()=>wkFdMove(fid,1)},{t:'이름 바꾸기',f:()=>wkRenameFd(fid)},{t:'폴더 삭제 (화는 남김)',dan:1,f:()=>wkDelFd(fid)}])}
 function wkRename(wid){const row=$(`#wktree [data-wid="${wid}"] .wkn`);if(!row)return;const w=S[wid];const i=document.createElement('input');i.className='wkrn noend';i.value=w.t||'';i.setAttribute('aria-label','작품 이름');row.replaceWith(i);i.focus();i.select();
   let done=false;const fin=ok=>{if(done)return;done=true;const v=i.value.trim();if(ok&&v&&v!==w.t)put(wid,{...S[wid],t:v});else renderWorks(true)};
   i.addEventListener('keydown',e=>{if(e.isComposing)return;if(e.key==='Enter'){e.preventDefault();fin(true)}else if(e.key==='Escape')fin(false)});i.addEventListener('blur',()=>fin(true))}
 function wkTrash(id){const d=S[id];if(!d)return;if(id===WK.sel)wkFlush();put(id,{...d,trash:Date.now()});if(WK.sel&&(id===WK.sel||(S[WK.sel]||{}).wk===id))WK.sel=null;toast('휴지통으로 옮겼어요')}
-function wkPurge(id){if(id.startsWith('wk_')){items('ep_').filter(e=>e.wk===id).forEach(e=>{BODY.del(e.id);del(e.id)})}else BODY.del(id);del(id)}
-async function wkExportWork(wid){await wkFlush();const w=S[wid],L=wkEps(wid);let out=[];for(const e of L){out.push(e.t+'\n\n'+(await BODY.get(e.id)).replace(/\s+$/,''))}wkDl(w.t||'작품',out.join('\n\n\n'));}
+function wkPurge(id){if(id.startsWith('wk_')){items('ep_').filter(e=>e.wk===id).forEach(e=>{BODY.del(e.id);del(e.id)});items('ef_').filter(f=>f.wk===id).forEach(f=>del(f.id))}else BODY.del(id);del(id)}
+async function wkExportWork(wid){await wkFlush();const w=S[wid],L=wkTreeEps(wid);let out=[];for(const e of L){out.push(e.t+'\n\n'+(await BODY.get(e.id)).replace(/\s+$/,''))}wkDl(w.t||'작품',out.join('\n\n\n'));}
 async function wkExportEp(id){await wkFlush();const e=S[id];wkDl(((S[e.wk]||{}).t?S[e.wk].t+' ':'')+e.t,await BODY.get(id))}
 let wkImpTo=null;
 function wkImport(wid){wkImpTo=wid;$('#wkfile').value='';$('#wkfile').click()}
@@ -2428,7 +2457,9 @@ function renderWorks(force){const sec=$('#works');if(!sec)return;
     const W=wkWorks();
     tree.innerHTML=W.map(w=>{const L=wkEps(w.id),op=WK.open[w.id]!==false&&(WK.open[w.id]||L.some(e=>e.id===WK.sel)||W.length===1),up=L.filter(e=>e.up).length;
       return `<div class="wkf${op?' op':''}${WK.info===w.id?' info':''}" data-wid="${esc(w.id)}"><div class="wkfh"><button type="button" class="wktg" aria-label="${op?'접기':'펼치기'}"><svg viewBox="0 0 12 12" width="10" height="10"><path d="M4 2.5 7.5 6 4 9.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="wknw"><span class="wkn">${esc(w.t||'제목 없음')}</span><small class="wkmeta"><i class="wkst st-${w.st||'on'}">${wkStN(w.st)}</i>${w.sd?w.sd.slice(2).replace(/-/g,'.')+' 시작':''}</small></span><span class="wkc">${up} / ${L.length}화</span></div>
-      <div class="wkeps">${L.map(e=>`<div class="wke${e.id===WK.sel?' on':''}" draggable="true" data-ep="${esc(e.id)}"><button type="button" class="wkflag${e.up?' up':e.ws==='done'?' dn':''}" data-flag title="${e.up?'업로드 완료':e.ws==='done'?'작성 완료':'작성 전'}" aria-label="${e.up?'업로드 완료':e.ws==='done'?'작성 완료':'작성 전'} (눌러서 바꾸기)">${wkFlagSvg}</button><span class="wket">${esc(e.t||'제목 없음')}</span><small>${fmt(e.n||0)||0}자</small></div>`).join('')}<button type="button" class="wkepadd" data-epadd>+ 화 추가</button></div></div>`}).join('')||'<p class="empty">작품이 없어요</p>';
+      <div class="wkeps">${(()=>{const row=e=>`<div class="wke${e.id===WK.sel?' on':''}" draggable="true" data-ep="${esc(e.id)}"><button type="button" class="wkflag${e.up?' up':e.ws==='done'?' dn':''}" data-flag title="${e.up?'업로드 완료':e.ws==='done'?'작성 완료':'작성 전'}" aria-label="${e.up?'업로드 완료':e.ws==='done'?'작성 완료':'작성 전'} (눌러서 바꾸기)">${wkFlagSvg}</button><span class="wket">${esc(e.t||'제목 없음')}</span><small>${fmt(e.n||0)||0}자</small></div>`;
+        return wkTop(w.id).map(x=>x.id.startsWith('ep_')?row(x):(fd=>{const FL=L.filter(e=>wkEpF(e)===fd.id),fo=WK.fopen[fd.id]!==false||FL.some(e=>e.id===WK.sel),fup=FL.filter(e=>e.up).length;
+          return `<div class="wkfd${fo?' op':''}" data-fd="${esc(fd.id)}"><div class="wkfdh" draggable="true"><button type="button" class="wktg" aria-label="${fo?'접기':'펼치기'}"><svg viewBox="0 0 12 12" width="10" height="10"><path d="M4 2.5 7.5 6 4 9.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><svg class="wkfdi" viewBox="0 0 16 16" width="14" height="14"><path d="M1.8 4.2c0-.7.5-1.2 1.2-1.2h3.3l1.5 1.6h5.2c.7 0 1.2.5 1.2 1.2v6.4c0 .7-.5 1.2-1.2 1.2H3c-.7 0-1.2-.5-1.2-1.2z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><span class="wkfdn">${esc(fd.t||'폴더')}</span><span class="wkc">${fup} / ${FL.length}화</span><button type="button" class="wkfdm" data-fdm aria-label="폴더 메뉴">⋯</button></div><div class="wkfdb">${FL.map(row).join('')}</div></div>`})(x)).join('')})()}<div class="wkaddr"><button type="button" class="wkepadd" data-epadd>+ 화 추가</button><button type="button" class="wkepadd" data-fdadd>+ 폴더 추가</button></div></div></div>`}).join('')||'<p class="empty">작품이 없어요</p>';
   }
   const tn=items('wk_').filter(d=>d.trash).length+items('ep_').filter(d=>d.trash&&!(S[d.wk]||{}).trash).length;$('#wktrash span').textContent=tn||'';$('#wktrash').setAttribute('aria-pressed',String(WK.trash));
   const main=$('#wkmain');if(WK.ideas&&!WK.trash&&!WK.info&&!WK.sel){$('#wktrash').setAttribute('aria-pressed','false');return}WK.ideas=false;$('#wkidbtn').classList.remove('on');
@@ -2449,27 +2480,38 @@ function renderWorks(force){const sec=$('#works');if(!sec)return;
     <div class="wkbar"><div class="wkcnt"><b id="wkca">0</b>자<small>공백 제외 <span id="wkcb">0</span>자</small><i class="wkpg" id="wkpg"><b></b></i><small>${fmt(wkGoal)}</small></div><span class="wksave" id="wksave"></span><button type="button" id="wksp" class="wkbtn">맞춤법</button><button type="button" id="wkln" class="wkbtn">줄 번호</button><button type="button" id="wkfind" class="wkbtn">찾기 · 바꾸기</button><button type="button" id="wkexp" class="wkbtn">txt 내보내기</button></div>
     <div class="wkfr" id="wkfr" hidden><label>찾기<input class="noend" id="fr_q" autocomplete="off"></label><span class="frn" id="fr_n"></span><button type="button" data-fr="prev" aria-label="이전">↑</button><button type="button" data-fr="next" aria-label="다음">↓</button><label>바꾸기<input id="fr_r" autocomplete="off"></label><button type="button" data-fr="one">바꾸기</button><button type="button" data-fr="all">모두 바꾸기</button><button type="button" class="x" data-fr="x" aria-label="닫기">✕</button></div>
     <textarea id="eptx" class="eptx noend" spellcheck="true" lang="ko" aria-label="본문" disabled></textarea>`;
-  BODY.get(e.id).then(v=>{if(tok!==WK.loading||WK.built!==e.id)return;const ta=$('#eptx');ta.value=v;ta.defaultValue=v;ta.disabled=false;wkUpCount();const d=e.at?new Date(e.at):null;$('#wksave').textContent=''}).catch(()=>{const ta=$('#eptx');if(ta){ta.value='';$('#wksave').textContent='불러오기 실패';$('#wksave').classList.add('bad')}})}
+  BODY.get(e.id).then(v=>{if(tok!==WK.loading||WK.built!==e.id)return;const ta=$('#eptx');ta.value=v;ta.defaultValue=v;ta.disabled=false;wkUpCount();epLnWrap(ta);wacPrep();const d=e.at?new Date(e.at):null;$('#wksave').textContent=''}).catch(()=>{const ta=$('#eptx');if(ta){ta.value='';$('#wksave').textContent='불러오기 실패';$('#wksave').classList.add('bad')}})}
 /* 이벤트: 트리 */
 $('#wkadd').addEventListener('click',wkAddWork);
 $('#wktrash').addEventListener('click',async()=>{await wkFlush();WK.trash=!WK.trash;renderWorks(true)});
 $('#wktree').addEventListener('click',e=>{const f=e.target.closest('.wkf');if(!f)return;const wid=f.dataset.wid;
   if(e.target.closest('[data-wkm]')){const r=e.target.getBoundingClientRect();showCM(r.left-120,r.bottom+4,[{t:'작품 정보',f:()=>{WK.info=wid;WK.sel=null;WK.trash=false;renderWorks(true)}},{t:'이름 바꾸기',f:()=>wkRename(wid)},{t:'화 추가',f:()=>wkOpen(wkAddEp(wid))},{t:'txt 가져오기',f:()=>wkImport(wid)},{t:'전체 txt로 내보내기',f:()=>wkExportWork(wid)},{t:'휴지통으로',dan:1,f:()=>wkTrash(wid)}]);return}
   if(e.target.closest('[data-epadd]')){wkOpen(wkAddEp(wid));return}
+  if(e.target.closest('[data-fdadd]')){wkAddFd(wid);return}
+  const fdh=e.target.closest('.wkfdh');if(fdh){const fid=fdh.parentElement.dataset.fd;if(e.target.closest('[data-fdm]')){const r=e.target.getBoundingClientRect();wkFdMenu(r.left-140,r.bottom+4,fid);return}WK.fopen[fid]=!fdh.parentElement.classList.contains('op');renderWorks(true);return}
   const ep=e.target.closest('.wke');
   if(ep){const id=ep.dataset.ep;if(e.target.closest('[data-flag]')){const d=S[id];if(d.up)put(id,{...d,up:false,ws:''});else if(d.ws==='done')put(id,{...d,up:true});else put(id,{...d,ws:'done'});return}wkOpen(id);return}
   if(e.target.closest('.wktg')){WK.open[wid]=!f.classList.contains('op');renderWorks(true);return}
   if(e.target.closest('.wkfh')){wkFlush().then(()=>{WK.info=wid;WK.sel=null;WK.trash=false;WK.open[wid]=true;renderWorks(true)})}});
-$('#wktree').addEventListener('dblclick',e=>{const n=e.target.closest('.wkn');if(n)wkRename(n.closest('.wkf').dataset.wid)});
-$('#wktree').addEventListener('contextmenu',e=>{const ep=e.target.closest('.wke');if(!ep)return;e.preventDefault();const id=ep.dataset.ep,d=S[id];
-  showCM(e.clientX,e.clientY,[{t:d.up?'업로드 취소':'업로드 표시',f:()=>put(id,{...S[id],up:!S[id].up})},{t:'txt 내보내기',f:()=>wkExportEp(id)},{t:'휴지통으로',dan:1,f:()=>wkTrash(id)}])});
+$('#wktree').addEventListener('dblclick',e=>{const fn=e.target.closest('.wkfdn');if(fn){wkRenameFd(fn.closest('.wkfd').dataset.fd);return}const n=e.target.closest('.wkn');if(n)wkRename(n.closest('.wkf').dataset.wid)});
+$('#wktree').addEventListener('contextmenu',e=>{const fdh=e.target.closest('.wkfdh');if(fdh){e.preventDefault();wkFdMenu(e.clientX,e.clientY,fdh.parentElement.dataset.fd);return}
+  const wh=e.target.closest('.wkfh');if(wh){e.preventDefault();const wid=wh.closest('.wkf').dataset.wid;showCM(e.clientX,e.clientY,[{t:'화 추가',f:()=>wkOpen(wkAddEp(wid))},{t:'폴더 추가',f:()=>wkAddFd(wid)},{t:'이름 바꾸기',f:()=>wkRename(wid)},{t:'전체 txt로 내보내기',f:()=>wkExportWork(wid)}]);return}
+  const ep=e.target.closest('.wke');if(!ep)return;e.preventDefault();const id=ep.dataset.ep,d=S[id],F=wkFds(d.wk),cx=e.clientX,cy=e.clientY;
+  const ops=[{t:d.up?'업로드 취소':'업로드 표시',f:()=>put(id,{...S[id],up:!S[id].up})}];
+  if(F.length)ops.push({t:'폴더로 이동',f:()=>setTimeout(()=>showCM(cx,cy,[...(wkEpF(d)?[{t:'폴더 밖으로',f:()=>wkMoveEp(id,'')}]:[]),...F.filter(fd=>fd.id!==wkEpF(d)).map(fd=>({t:fd.t||'폴더',f:()=>wkMoveEp(id,fd.id)}))]),0)});
+  ops.push({t:'txt 내보내기',f:()=>wkExportEp(id)},{t:'휴지통으로',dan:1,f:()=>wkTrash(id)});showCM(cx,cy,ops)});
 let wkDrag=null;
-$('#wktree').addEventListener('dragstart',e=>{const ep=e.target.closest('.wke');if(!ep)return;wkDrag=ep.dataset.ep;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',wkDrag)}catch(_){}ep.classList.add('drag')});
-$('#wktree').addEventListener('dragend',()=>{wkDrag=null;$$('#wktree .drag,#wktree .dover').forEach(x=>x.classList.remove('drag','dover'))});
-$('#wktree').addEventListener('dragover',e=>{const ep=e.target.closest('.wke');if(!ep||!wkDrag||(S[ep.dataset.ep]||{}).wk!==(S[wkDrag]||{}).wk)return;e.preventDefault();$$('#wktree .dover').forEach(x=>x.classList.remove('dover'));if(ep.dataset.ep!==wkDrag)ep.classList.add('dover')});
-$('#wktree').addEventListener('drop',e=>{const ep=e.target.closest('.wke');if(!ep||!wkDrag)return;e.preventDefault();const to=ep.dataset.ep,wid=(S[wkDrag]||{}).wk;if(to===wkDrag||(S[to]||{}).wk!==wid)return;
-  const L=wkEps(wid).filter(x=>x.id!==wkDrag),i=L.findIndex(x=>x.id===to),r=ep.getBoundingClientRect(),after=e.clientY>r.top+r.height/2;L.splice(after?i+1:i,0,S[wkDrag]);
-  L.forEach((x,k)=>{const o=(k+1)*10;if(x.o!==o)put(x.id,{...S[x.id],o})});wkDrag=null});
+$('#wktree').addEventListener('dragstart',e=>{const fh=e.target.closest('.wkfdh');const ep=e.target.closest('.wke');const el=ep||(fh&&fh.parentElement);if(!el)return;wkDrag=ep?ep.dataset.ep:el.dataset.fd;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',wkDrag)}catch(_){}(ep||fh).classList.add('drag')});
+$('#wktree').addEventListener('dragend',()=>{wkDrag=null;$$('#wktree .drag,#wktree .dover,#wktree .dinto').forEach(x=>x.classList.remove('drag','dover','dinto'))});
+function wkDropT(e){if(!wkDrag||!S[wkDrag])return null;const wid=S[wkDrag].wk,isF=wkDrag.startsWith('ef_');const fh=e.target.closest('.wkfdh'),ep=e.target.closest('.wke');
+  if(fh){const fid=fh.parentElement.dataset.fd;if(fid===wkDrag||(S[fid]||{}).wk!==wid)return null;if(!isF)return{el:fh,into:fid};return{el:fh,to:fid}}
+  if(ep){const to=ep.dataset.ep;if(to===wkDrag||(S[to]||{}).wk!==wid)return null;if(isF&&wkEpF(S[to]))return null;return{el:ep,to}}return null}
+$('#wktree').addEventListener('dragover',e=>{const t=wkDropT(e);if(!t)return;e.preventDefault();$$('#wktree .dover,#wktree .dinto').forEach(x=>x.classList.remove('dover','dinto'));t.el.classList.add(t.into?'dinto':'dover')});
+$('#wktree').addEventListener('drop',e=>{const t=wkDropT(e);if(!t)return;e.preventDefault();const mv=S[wkDrag],id=wkDrag;wkDrag=null;
+  if(t.into){wkMoveEp(id,t.into);return}
+  const tgt=S[t.to],fid=t.to.startsWith('ef_')?'':wkEpF(tgt),r=t.el.getBoundingClientRect(),after=e.clientY>r.top+r.height/2;
+  let m=mv;if(id.startsWith('ep_')&&wkEpF(mv)!==fid){const{f,...rest}=mv;m=fid?{...rest,f:fid}:rest;put(id,m)}
+  const C=wkIn(mv.wk,fid).filter(x=>x.id!==id),i=C.findIndex(x=>x.id===t.to);C.splice(after?i+1:i,0,S[id]);wkReo(C)});
 /* 이벤트: 본문 */
 $('#wkmain').addEventListener('input',e=>{if(e.target.id==='eptx'){wkSched();wkUpCount()}});
 $('#wkmain').addEventListener('change',e=>{const w=S[WK.info];if(w&&e.target.id==='wki_t'){const v=e.target.value.trim();if(v&&v!==w.t)put(w.id,{...w,t:v});else e.target.value=w.t||'';return}if(w&&e.target.id==='wki_sd'){put(w.id,{...w,sd:e.target.value});return}if(e.target.id==='ept'){const d=S[WK.built];const v=e.target.value.trim();if(d&&v&&v!==d.t)put(d.id,{...d,t:v});else if(d)e.target.value=d.t}});
@@ -2779,6 +2821,52 @@ document.addEventListener('focusout',e=>{if(e.target&&e.target.id==='eptx')epLnC
 function epSpOn(){try{return localStorage.getItem('plan-epsp')!=='0'}catch(e){return true}}
 function epSpUI(){const b=$('#wksp');if(b)b.classList.toggle('on',epSpOn());const ta=$('#eptx');if(ta&&ta.spellcheck!==epSpOn()){ta.spellcheck=epSpOn();const v=ta.value,a=ta.selectionStart,z=ta.selectionEnd;ta.value='';ta.value=v;try{ta.setSelectionRange(a,z)}catch(e){}}}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#wksp')){try{localStorage.setItem('plan-epsp',epSpOn()?'0':'1')}catch(x){}epSpUI();const ta=$('#eptx');if(ta&&!ta.disabled)ta.focus()}});
+/* 원고 자동 완성 */
+const WAC={wid:null,base:new Map(),cur:new Map(),list:[],sugg:[],sel:0,pre:'',show:false,skip:false,t:null,loading:0};
+const WAC_COMMON='그리고 그러나 하지만 그런데 그래서 그러자 그러니까 그렇게 그대로 그동안 그때 그제야 그것 그곳 그녀 그들 그래도 그러면 그렇다면 그렇지만 그러다 그러고는 다만 때문에 대신 동안 다시 다음 다른 다들 당장 당연히 대체 도대체 도무지 드디어 마침내 결국 겨우 계속 곧바로 갑자기 가만히 가장 거의 결코 괜히 굳이 금방 기껏 너무 정말 진짜 아주 매우 조금 잠깐 잠시 천천히 빠르게 분명 분명히 아마 아무래도 아무도 아무것도 아무런 어느새 어쩌면 어차피 어떻게 어디 언제 얼마나 역시 오히려 이미 이제 아직 여전히 오늘 내일 어제 지금 방금 나중에 처음 마지막 순간 표정 목소리 사무실 회사 회장 사장 부장 과장 대리 팀장 직원 실장 본부장 이사 전무 상무 대표 비서 회의 회의실 보고서 계약 계약서 서류 결재 투자 주식 매출 손실 이익 문제 상황 사람 사람들 생각 생각했다 말했다 물었다 대답했다 끄덕였다 웃었다 바라봤다 바라보았다 들어왔다 나갔다 돌아왔다 있었다 없었다 했다 했지만 하면서 하는데 그렇다 아니었다 아니다 아니라 아니면 알겠습니다 감사합니다 죄송합니다 그렇습니다 맞습니다 무슨 무엇 왜냐하면 휴대폰 전화 문자 메시지 사실 사실은 확실히 정확히 마치 차라리 적어도 오직 단지 함께 같이 서로 모두 전부 모든 여기 거기 저기 이쪽 저쪽 앞으로 뒤로 옆으로 안으로 밖으로 눈빛 얼굴 입술 손가락 어깨 시선 미소 침묵 분위기 고개 한숨 대답 질문 이유 결과 사건 기회 방법 시간 정도 자리 하나 둘째 셋째 무엇보다 이상하게 이상한 생각보다 그나마 오랜만에 오랫동안 한참 한동안 순식간에 곧장 막상 비로소 문득 슬쩍 살짝 꾹 툭 씩 피식'.split(' ').filter(w=>w.length>=2);
+const WAC_J=['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅗㅏ','ㅗㅐ','ㅗㅣ','ㅛ','ㅜ','ㅜㅓ','ㅜㅔ','ㅜㅣ','ㅠ','ㅡ','ㅡㅣ','ㅣ'],WAC_C='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',WAC_F=['','ㄱ','ㄲ','ㄱㅅ','ㄴ','ㄴㅈ','ㄴㅎ','ㄷ','ㄹ','ㄹㄱ','ㄹㅁ','ㄹㅂ','ㄹㅅ','ㄹㅌ','ㄹㅍ','ㄹㅎ','ㅁ','ㅂ','ㅂㅅ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const WAC_CJ={'ㄳ':'ㄱㅅ','ㄵ':'ㄴㅈ','ㄶ':'ㄴㅎ','ㄺ':'ㄹㄱ','ㄻ':'ㄹㅁ','ㄼ':'ㄹㅂ','ㄽ':'ㄹㅅ','ㄾ':'ㄹㅌ','ㄿ':'ㄹㅍ','ㅀ':'ㄹㅎ','ㅄ':'ㅂㅅ','ㅘ':'ㅗㅏ','ㅙ':'ㅗㅐ','ㅚ':'ㅗㅣ','ㅝ':'ㅜㅓ','ㅞ':'ㅜㅔ','ㅟ':'ㅜㅣ','ㅢ':'ㅡㅣ'};
+function wacJ(s){let o='';for(const ch of s){const c=ch.charCodeAt(0)-0xAC00;if(c>=0&&c<11172){o+=WAC_C[Math.floor(c/588)]+WAC_J[Math.floor(c%588/28)]+WAC_F[c%28]}else o+=WAC_CJ[ch]||ch.toLowerCase()}return o}
+const WAC_P=['에게서','에서는','에게는','으로는','이라고','이라는','이었다','였다','에게','한테','께서','에서','으로','까지','부터','마저','조차','처럼','보다','이나','이랑','라고','라는','은','는','이','가','을','를','에','의','도','만','과','와','로','랑'];
+function wacCount(text,m){(text.match(/[가-힣A-Za-z0-9]{2,20}/g)||[]).forEach(w=>{if(!/[가-힣A-Za-z]/.test(w))return;m.set(w,(m.get(w)||0)+1);for(const p of WAC_P){if(w.length-p.length>=2&&w.endsWith(p)){const st=w.slice(0,-p.length);m.set(st,(m.get(st)||0)+1);break}}})}
+function wacBuild(){const all=new Map(WAC.base);WAC.cur.forEach((n,w)=>all.set(w,(all.get(w)||0)+n));const own=[...all].filter(([w,n])=>n>=2).sort((a,b)=>b[1]-a[1]).map(([w])=>w);const seen=new Set(own);WAC.list=[...own,...WAC_COMMON.filter(w=>!seen.has(w))].map(w=>[w,wacJ(w)])}
+async function wacPrep(){const id=WK.built,e=S[id];if(!e||!e.wk)return;const ta=$('#eptx');WAC.cur=new Map();if(ta)wacCount(ta.value,WAC.cur);
+  if(WAC.wid!==e.wk){WAC.wid=e.wk;WAC.base=new Map();const tok=++WAC.loading;wacBuild();const L=wkEps(e.wk).filter(x=>x.id!==id).slice(-80);
+    for(const x of L){try{const v=await BODY.get(x.id);if(tok!==WAC.loading)return;wacCount(v||'',WAC.base)}catch(_){}}WAC.baseFor=id}
+  else if(WAC.baseFor&&WAC.baseFor!==id){/* 다른 화로 이동: 이전 화 내용은 base에 근사 반영 */}
+  wacBuild()}
+function wacEl(){const ta=$('#eptx');if(!ta||!ta.parentElement.classList.contains('epwrap'))return null;let p=ta.parentElement.querySelector('.wkac');if(!p){p=document.createElement('div');p.className='wkac';p.hidden=true;ta.parentElement.appendChild(p);
+  p.addEventListener('pointerdown',ev=>{const it=ev.target.closest('[data-ac]');ev.preventDefault();if(it){WAC.sel=+it.dataset.ac;wacAccept()}})}return p}
+function wacHide(){WAC.show=false;WAC.sugg=[];const p=document.querySelector('.wkac');if(p)p.hidden=true}
+function wacXY(ta,pos){const cs=getComputedStyle(ta),m=document.createElement('div');['fontFamily','fontSize','fontWeight','lineHeight','letterSpacing','paddingLeft','paddingRight','paddingTop','wordBreak','overflowWrap','tabSize'].forEach(k=>m.style[k]=cs[k]);m.style.cssText+=';position:absolute;visibility:hidden;left:-9999px;top:0;white-space:pre-wrap;box-sizing:border-box;width:'+ta.clientWidth+'px';m.textContent=ta.value.slice(0,pos);const sp=document.createElement('span');sp.textContent='\u200b';m.appendChild(sp);document.body.appendChild(m);const r={x:sp.offsetLeft,y:sp.offsetTop,lh:parseFloat(cs.lineHeight)||24};m.remove();return r}
+function wacUpdate(){const ta=$('#eptx');if(!ta||WAC.skip||document.activeElement!==ta||ta.selectionStart!==ta.selectionEnd){wacHide();return}
+  const pos=ta.selectionStart,v=ta.value,after=v.slice(pos,pos+1);if(after&&/[가-힣ㄱ-ㅣA-Za-z0-9]/.test(after)){wacHide();return}
+  const mm=v.slice(Math.max(0,pos-20),pos).match(/[가-힣ㄱ-ㅣA-Za-z0-9]+$/);if(!mm){wacHide();return}const pre=mm[0],pj=wacJ(pre);if(pj.length<2){wacHide();return}
+  const out=[];for(const [w,j] of WAC.list){if(w!==pre&&w.length>pre.length-1&&j.length>pj.length&&j.startsWith(pj)){out.push(w);if(out.length>=5)break}}
+  if(!out.length){wacHide();return}const p=wacEl();if(!p)return;WAC.sugg=out;WAC.pre=pre;if(!WAC.show)WAC.sel=0;WAC.sel=Math.min(WAC.sel,out.length-1);WAC.show=true;
+  p.innerHTML=out.map((w,i)=>`<div class="wkaci${i===WAC.sel?' on':''}" data-ac="${i}">${esc(w)}</div>`).join('');p.hidden=false;
+  const xy=wacXY(ta,pos-pre.length),W=ta.parentElement.clientWidth;let left=ta.offsetLeft+xy.x-ta.scrollLeft,top=ta.offsetTop+xy.y-ta.scrollTop+xy.lh;
+  p.style.left=Math.max(0,Math.min(left,W-p.offsetWidth-4))+'px';const H=ta.offsetTop+ta.clientHeight;if(top+p.offsetHeight>H)top=Math.max(ta.offsetTop,ta.offsetTop+xy.y-ta.scrollTop-p.offsetHeight-2);p.style.top=top+'px'}
+function wacAccept(){const ta=$('#eptx');if(!ta||!WAC.show)return false;const w=WAC.sugg[WAC.sel];if(!w)return false;const pos=ta.selectionStart,pre=WAC.pre;if(ta.value.slice(pos-pre.length,pos)!==pre){wacHide();return false}
+  WAC.skip=true;ta.focus();ta.setSelectionRange(pos-pre.length,pos);let ok=false;try{ok=document.execCommand('insertText',false,w)}catch(_){}if(!ok){ta.setRangeText(w,pos-pre.length,pos,'end');ta.dispatchEvent(new Event('input',{bubbles:true}))}
+  WAC.skip=false;wacHide();WAC.cur.set(w,(WAC.cur.get(w)||0)+1);return true}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='eptx'){if(WAC.skip)return;wacUpdate();clearTimeout(WAC.t);WAC.t=setTimeout(()=>{const ta=$('#eptx');if(!ta)return;WAC.cur=new Map();wacCount(ta.value,WAC.cur);wacBuild()},1500)}},true);
+document.addEventListener('beforeinput',e=>{if(e.target&&e.target.id==='eptx'&&WAC.show&&(e.inputType==='insertLineBreak'||e.inputType==='insertParagraph')){if(wacAccept())e.preventDefault()}},true);
+document.addEventListener('keydown',e=>{if(!e.target||e.target.id!=='eptx'||!WAC.show||e.isComposing)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();WAC.sel=(WAC.sel+(e.key==='ArrowDown'?1:-1)+WAC.sugg.length)%WAC.sugg.length;wacUpdate();return}
+  if(e.key==='Tab'){e.preventDefault();wacAccept();return}
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();wacHide();return}
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'||e.key==='Home'||e.key==='End'||e.key==='PageUp'||e.key==='PageDown')wacHide()},true);
+document.addEventListener('focusout',e=>{if(e.target&&e.target.id==='eptx')wacHide()});
+document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='eptx'&&WAC.show)wacHide()},true);
+document.addEventListener('pointerdown',e=>{if(e.target&&e.target.id==='eptx')wacHide()},true);
+
+
+/* 일정: 빈 칸 더블클릭으로 입력 */
+pg.addEventListener('dblclick',e=>{const tc=e.target.closest('.tc');if(!tc||e.target.closest('.bk,.tk,.inl,button,input,textarea,select'))return;e.preventDefault();clearTimeout(tgT);
+  const ds=tc.dataset.dd,r=tc.getBoundingClientRect(),m=Math.max(T0,Math.min(T1-30,T0+Math.floor((e.clientY-r.top)/RH)*30));
+  let m0=m,m1=m+30;if(RS&&RS.ds===ds&&RS.days.length===1&&RS.m0<=m&&RS.m1>m&&RS.m1-RS.m0>30){m0=RS.m0;m1=RS.m1}
+  RS=null;rsDraw();try{getSelection().removeAllRanges()}catch(_){}inlineNew(tc,ds,m0,m1)});
 addEventListener('hashchange',route);route();render();cardsAnchor();
 }
 </script>
