@@ -2321,7 +2321,7 @@ function renderNote(){$('#mnoteh').textContent='지금 내 상태';
   $('#nt_list').innerHTML=L.map(d=>{const w=d.date?wdOf(d.date):-1;return `<button type="button" class="mixr ntr" data-ntid="${esc(d.id)}"><span class="mixd${w===0?' sun':w===6?' sat':''}">${d.date?(+d.date.slice(5,7))+'/'+(+d.date.slice(8))+' ('+WD[w]+')':''}</span><span class="mixt">${esc(d.t||'')}</span></button>`}).join('')||'<p class="empty">내역이 없어요</p>'}
 function route(){const h=(location.hash||'#todo').slice(1),v=['dash','plan','todo','income','cards','idea','travel','works'].includes(h)?h:'todo';
   ['dash','plan','todo','income','cards','idea','travel','works'].forEach(s=>$('#'+s).hidden=s!==v);$$('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v))}
-try{history.replaceState(null,'','#todo')}catch(e){}
+
 $$('#dash .add[data-add]').forEach(b=>{const h=(b.closest('.mixsec,.mixsep')||b.closest('.box')).querySelector('h3,h4');if(!h)return;let r=h.querySelector('.h3r');if(!r){r=document.createElement('span');r.className='h3r';[...h.children].slice(1).forEach(c=>{if(!c.matches('button.cgear'))r.appendChild(c)});h.appendChild(r)}b.setAttribute('aria-label',b.textContent.replace('+','').trim());b.textContent='+';b.className='hadd';r.appendChild(b)});
 document.addEventListener('dblclick',e=>{const t=e.target;if(t.matches&&t.matches('input:not([type=checkbox]):not([type=radio]):not([type=date]):not([type=month]):not([type=time]):not([type=color]),textarea')){try{const n=t.value.length;t.setSelectionRange(n,n)}catch(_){}}else{const c=t.closest&&t.closest('[contenteditable]');if(c){const r=document.createRange();r.selectNodeContents(c);r.collapse(false);const sl=getSelection();sl.removeAllRanges();sl.addRange(r)}}});
 const MONEYX='#mj_p,[data-lf=pday],[data-lf=rate],[data-f=r],#tx_rate,#h_w,#w_goal,.tdv';
@@ -2414,7 +2414,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-goinv]')){locat
   if(e.target.closest('[data-ibuy]')){const ex=items('id_').some(x=>x.cat==='buy'&&!x.done&&x.t===d.t&&(x.tag||'')===(d.br||''));if(!ex)put('id_'+uid(),{cat:'buy',nd:'must',tag:d.br||'',t:d.t||'',done:false,o:Date.now()});const bt=e.target.closest('[data-ibuy]');bt.textContent='추가됨';bt.disabled=true;return}
   if(e.target.closest('[data-ived]'))openInv(d)});
 /* ---------- 작품 ---------- */
-var WK={ms:new Set(),anc:null,fopen:{},ideas:false,sel:null,info:null,open:{},trash:false,built:null,timer:null,dirty:false,metaAt:0,loading:0};
+var WK={ms:new Set(),anc:null,fopen:{},ideas:false,sel:(()=>{try{return localStorage.getItem('plan-wksel')||null}catch(e){return null}})(),info:null,open:{},trash:false,built:null,timer:null,dirty:false,metaAt:0,loading:0};
 const wkFlagSvg='<svg viewBox="0 0 16 16" width="15" height="15"><path d="M3.5 14.5V2.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" fill="none"/><path class="fl" d="M3.8 2.6h8.6l-2.1 3.1 2.1 3.1H3.8z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg>';
 const WKST=[['on','연재 중'],['stop','중단'],['done','연재 완료']];const wkStN=k=>(WKST.find(x=>x[0]===(k||'on'))||WKST[0])[1];
 const wkWorks=()=>items('wk_').filter(w=>!w.trash).sort((a,b)=>(b.sd||'').localeCompare(a.sd||'')||(a.o||0)-(b.o||0));
@@ -2458,7 +2458,7 @@ async function wkFlush(){clearTimeout(WK.timer);const ta=$('#eptx');if(!WK.dirty
   catch(err){WK.dirty=true;$('#wksave').textContent='저장 실패';$('#wksave').classList.add('bad')}}
 addEventListener('beforeunload',e=>{if(WK.dirty){wkFlush();e.preventDefault();e.returnValue=''}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)wkFlush()});
-async function wkOpen(id){if(WK.built&&WK.built!==id)await wkFlush();WK.sel=id;WK.info=null;WK.trash=false;const e=S[id];if(e)WK.open[e.wk]=true;renderWorks(true)}
+async function wkOpen(id){if(WK.built&&WK.built!==id)await wkFlush();WK.sel=id;try{localStorage.setItem('plan-wksel',id)}catch(_){}WK.info=null;WK.trash=false;const e=S[id];if(e)WK.open[e.wk]=true;renderWorks(true)}
 /* 렌더 */
 function wkUpCount(){const ta=$('#eptx');if(!ta)return;epLn();epSpUI();wacUI();spUI();const c=wkCnt(ta.value),p=Math.min(100,Math.round(c.a/wkGoal*100));$('#wkca').textContent=fmt(c.a)||'0';$('#wkcb').textContent=fmt(c.b)||'0';const pg=$('#wkpg b');pg.style.width=p+'%';$('#wkpg').classList.toggle('full',c.a>=wkGoal);
   const r=$(`#wktree [data-ep="${WK.built}"] small`);if(r)r.textContent=fmt(c.a)+'자'}
@@ -2948,15 +2948,16 @@ document.addEventListener('beforeinput',e=>{const ta=e.target;if(!ta||ta.id!=='e
 /* 자동 완성: 오타 자동 교정 */
 const TY_W=new Set('햇 됏 왓 봣 줫 갓 삿 랏 럿 렷 졋 켯 셧 쳣 엇 앗 엿 겟 섯 둿 웟 뤗 쟛 냇 팟 텃 쳇 셋'.split(' ').filter(x=>!['냇','팟','텃','쳇','셋'].includes(x)));
 const TY_F='다|어|지|고|던|는|을|음|습|잖|네|니|냐|죠|으|겠|구|거|기|나';
-function tyUser(){return ((S.acx||{}).pairs||[]).filter(p=>p&&p[0])}
+function tyUser(){return ((S.acx||{}).pairs||[]).map(p=>Array.isArray(p)?p:[p&&p.a,p&&p.b]).filter(p=>p&&p[0])}
+const tySave=U=>put('acx',{pairs:U.map(p=>({a:p[0],b:p[1]}))});
 function tyFix(t){let o=t;
   const U=tyUser();if(U.length){const mm=o.match(/^([^가-힣A-Za-z0-9]*)(.*?)([^가-힣A-Za-z0-9]*)$/);if(mm){const hit=U.find(p=>p[0]===mm[2]);if(hit)o=mm[1]+hit[1]+mm[3]}}
   return o}
 document.body.insertAdjacentHTML('beforeend',`<div class="dlg" id="acdlg" hidden><form id="acf"><h3>자주 틀리는 말</h3><div class="acl" id="acl"></div><div class="acadd"><input name="a" placeholder="틀린 말" autocomplete="off" aria-label="틀린 말"><span>→</span><input name="b" placeholder="고칠 말" autocomplete="off" aria-label="고칠 말"><button type="submit" class="acab">추가</button></div><div class="btns"><button type="button" class="pri" data-a="x">완료</button></div></form></div>`);
 function acRender(){const U=tyUser();$('#acl').innerHTML=U.length?U.map((p,i)=>`<div class="acr"><b>${esc(p[0])}</b><span>→</span><b>${esc(p[1])}</b><button type="button" class="acx" data-i="${i}" aria-label="삭제">×</button></div>`).join(''):'<p class="empty">등록한 말이 없어요</p>'}
 function openAc(){acRender();$('#acdlg').hidden=false;setTimeout(()=>$('#acf').a.focus(),30)}
-$('#acf').addEventListener('submit',e=>{e.preventDefault();const f=$('#acf'),a=f.a.value.trim(),b=f.b.value.trim();if(!a||!b)return;const U=tyUser().filter(p=>p[0]!==a);U.push([a,b]);put('acx',{pairs:U});f.a.value='';f.b.value='';acRender();f.a.focus()});
-$('#acdlg').addEventListener('click',e=>{const x=e.target.closest('.acx');if(x){const U=tyUser();U.splice(+x.dataset.i,1);put('acx',{pairs:U});acRender();return}if(e.target.id==='acdlg'||e.target.closest('[data-a=x]'))$('#acdlg').hidden=true});
+$('#acf').addEventListener('submit',e=>{e.preventDefault();const f=$('#acf'),a=f.a.value.trim(),b=f.b.value.trim();if(!a||!b)return;const U=tyUser().filter(p=>p[0]!==a);U.push([a,b]);tySave(U);f.a.value='';f.b.value='';acRender();f.a.focus()});
+$('#acdlg').addEventListener('click',e=>{const x=e.target.closest('.acx');if(x){const U=tyUser();U.splice(+x.dataset.i,1);tySave(U);acRender();return}if(e.target.id==='acdlg'||e.target.closest('[data-a=x]'))$('#acdlg').hidden=true});
 $('#acdlg').addEventListener('keydown',e=>{if(e.key==='Escape')$('#acdlg').hidden=true});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#wkacm'))openAc()});
 addEventListener('hashchange',route);route();render();cardsAnchor();
