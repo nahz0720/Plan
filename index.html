@@ -526,7 +526,7 @@ html body #works .eplno i.on{color:var(--ink);font-weight:700}
 @media(max-width:600px){html body #works .eplno{flex-basis:24px}html body #works .eplno i{right:4px}}
 html body #works .epwrap:not(.lnon){gap:0}
 html body #works .epwrap:not(.lnon)>.eplno{display:none}
-html body #works #wkac.on,html body #works #wksp.on,html body #works #wkln.on{background:var(--ink)!important;color:#fff!important}
+html body #works #wkspc.on,html body #works #wkac.on,html body #works #wksp.on,html body #works #wkln.on{background:var(--ink)!important;color:#fff!important}
 html body #works .wkfd{margin:1px 0}
 html body #works .wkfdh{display:flex;align-items:center;gap:6px;padding:6px 8px 6px 2px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:600}
 html body #works .wkfdh:hover{background:var(--pg)}
@@ -2449,7 +2449,7 @@ addEventListener('beforeunload',e=>{if(WK.dirty){wkFlush();e.preventDefault();e.
 document.addEventListener('visibilitychange',()=>{if(document.hidden)wkFlush()});
 async function wkOpen(id){if(WK.built&&WK.built!==id)await wkFlush();WK.sel=id;WK.info=null;WK.trash=false;const e=S[id];if(e)WK.open[e.wk]=true;renderWorks(true)}
 /* 렌더 */
-function wkUpCount(){const ta=$('#eptx');if(!ta)return;epLn();epSpUI();wacUI();const c=wkCnt(ta.value),p=Math.min(100,Math.round(c.a/wkGoal*100));$('#wkca').textContent=fmt(c.a)||'0';$('#wkcb').textContent=fmt(c.b)||'0';const pg=$('#wkpg b');pg.style.width=p+'%';$('#wkpg').classList.toggle('full',c.a>=wkGoal);
+function wkUpCount(){const ta=$('#eptx');if(!ta)return;epLn();epSpUI();wacUI();spUI();const c=wkCnt(ta.value),p=Math.min(100,Math.round(c.a/wkGoal*100));$('#wkca').textContent=fmt(c.a)||'0';$('#wkcb').textContent=fmt(c.b)||'0';const pg=$('#wkpg b');pg.style.width=p+'%';$('#wkpg').classList.toggle('full',c.a>=wkGoal);
   const r=$(`#wktree [data-ep="${WK.built}"] small`);if(r)r.textContent=fmt(c.a)+'자'}
 function renderWorks(force){const sec=$('#works');if(!sec)return;
   if(ready){const lim=Date.now()-30*864e5;[...items('wk_'),...items('ep_')].forEach(d=>{if(d.trash&&d.trash<lim)wkPurge(d.id)})}
@@ -2478,7 +2478,7 @@ function renderWorks(force){const sec=$('#works');if(!sec)return;
   if(WK.built===e.id){const t=$('#ept');if(t&&document.activeElement!==t)t.value=e.t||'';const fl=$('#wkupb');if(fl){fl.classList.toggle('up',!!e.up);fl.setAttribute('aria-pressed',String(!!e.up))}const wn=$('#wkwn');if(wn)wn.textContent=(S[e.wk]||{}).t||'';return}
   WK.built=e.id;WK.dirty=false;const tok=++WK.loading;
   main.innerHTML=`<div class="wktop"><span class="wkwn" id="wkwn">${esc((S[e.wk]||{}).t||'')}</span><input id="ept" class="ept" value="${esc(e.t||'')}" aria-label="화 제목" autocomplete="off"><button type="button" class="wkupb${e.up?' up':''}" id="wkupb" aria-pressed="${!!e.up}" aria-label="업로드 표시">${wkFlagSvg}<span>업로드</span></button></div>
-    <div class="wkbar"><div class="wkcnt"><b id="wkca">0</b>자<small>공백 제외 <span id="wkcb">0</span>자</small><i class="wkpg" id="wkpg"><b></b></i><small>${fmt(wkGoal)}</small></div><span class="wksave" id="wksave"></span><button type="button" id="wkac" class="wkbtn">자동 완성</button><button type="button" id="wksp" class="wkbtn">맞춤법</button><button type="button" id="wkln" class="wkbtn">줄 번호</button><button type="button" id="wkfind" class="wkbtn">찾기 · 바꾸기</button><button type="button" id="wkexp" class="wkbtn">txt 내보내기</button></div>
+    <div class="wkbar"><div class="wkcnt"><b id="wkca">0</b>자<small>공백 제외 <span id="wkcb">0</span>자</small><i class="wkpg" id="wkpg"><b></b></i><small>${fmt(wkGoal)}</small></div><span class="wksave" id="wksave"></span><button type="button" id="wkac" class="wkbtn">자동 완성</button><button type="button" id="wkspc" class="wkbtn">띄어쓰기</button><button type="button" id="wksp" class="wkbtn">맞춤법</button><button type="button" id="wkln" class="wkbtn">줄 번호</button><button type="button" id="wkfind" class="wkbtn">찾기 · 바꾸기</button><button type="button" id="wkexp" class="wkbtn">txt 내보내기</button></div>
     <div class="wkfr" id="wkfr" hidden><label>찾기<input class="noend" id="fr_q" autocomplete="off"></label><span class="frn" id="fr_n"></span><button type="button" data-fr="prev" aria-label="이전">↑</button><button type="button" data-fr="next" aria-label="다음">↓</button><label>바꾸기<input id="fr_r" autocomplete="off"></label><button type="button" data-fr="one">바꾸기</button><button type="button" data-fr="all">모두 바꾸기</button><button type="button" class="x" data-fr="x" aria-label="닫기">✕</button></div>
     <textarea id="eptx" class="eptx noend" spellcheck="true" lang="ko" aria-label="본문" disabled></textarea>`;
   BODY.get(e.id).then(v=>{if(tok!==WK.loading||WK.built!==e.id)return;const ta=$('#eptx');ta.value=v;ta.defaultValue=v;ta.disabled=false;wkUpCount();epLnWrap(ta);wacPrep();const d=e.at?new Date(e.at):null;$('#wksave').textContent=''}).catch(()=>{const ta=$('#eptx');if(ta){ta.value='';$('#wksave').textContent='불러오기 실패';$('#wksave').classList.add('bad')}})}
@@ -2899,6 +2899,41 @@ document.addEventListener('beforeinput',e=>{const ta=e.target;if(!ta||ta.id!=='e
   if(nx&&!/[\s)\]}」』,.!?…]/.test(nx))return;
   e.preventDefault();qpIns(ta,q+q,1)},true);
 document.addEventListener('keydown',e=>{const ta=e.target;if(!ta||ta.id!=='eptx'||e.isComposing||e.key!=='Backspace'||e.metaKey||e.altKey)return;const a=ta.selectionStart;if(a!==ta.selectionEnd)return;const v=ta.value,p=v.slice(a-1,a);if((p==='"'||p==="'")&&v.slice(a,a+1)===p){e.preventDefault();ta.setSelectionRange(a-1,a+1);qpIns(ta,'',0)}},true);
+/* 원고 띄어쓰기 자동 고침 (자주 틀리는 패턴) */
+function spOn(){try{return localStorage.getItem('plan-spfix')!=='0'}catch(e){return true}}
+function spUI(){const b=$('#wkspc');if(b)b.classList.toggle('on',spOn())}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#wkspc')){try{localStorage.setItem('plan-spfix',spOn()?'0':'1')}catch(x){}spUI();const ta=$('#eptx');if(ta&&!ta.disabled)ta.focus()}});
+const spJ=ch=>{const c=ch.charCodeAt(0)-0xAC00;return c>=0&&c<11172?c%28:-1};
+function spFix(t){let o=t;const L=(re,f)=>{o=o.replace(re,f)};
+  L(/([가-힣])수(있|없)/g,(m,a,b)=>spJ(a)===8?a+' 수 '+b:m);
+  L(/([가-힣])수(밖에|도|가|는)(?![가-힣])/g,(m,a,b)=>spJ(a)===8?a+' 수'+b:m);
+  L(/([가-힣])것(?![가-힣]*것)/g,(m,a,i,s)=>{if(!(spJ(a)===8||spJ(a)===4))return m;const pre=s.slice(0,i+1);if(/(^|[^가-힣])(그|이|저|요|아무|무|온갖)$/.test(pre))return m;return a+' 것'});
+  L(/것(같|처럼\s)/g,(m,a)=>'것 '+a);
+  L(/([가-힣])때(?=$|[^가-힣]|는|도|마다|까지|부터|면|에|의|만|가|를|였|이었)/g,(m,a,i,s)=>{if(spJ(a)!==8)return m;return a+' 때'});
+  L(/([가-힣])거(야|다|라|예요|에요|지|면|든|니|냐|였|잖)/g,(m,a,b)=>spJ(a)===8?a+' 거'+b:m);
+  L(/는중(?=$|[^가-힣]|에|이)/g,'는 중');
+  L(/([가-힣])지(않|못하|말)/g,(m,a,b)=>a+'지 '+b);
+  L(/([가-힣])고(있|싶)/g,(m,a,b)=>a+'고 '+b);
+  L(/([가-힣])게(되|됐|돼|된|될|만들|했|한다|하)/g,(m,a,b)=>a+'게 '+b);
+  L(/지도(모르|모른|모를|몰)/g,(m,a)=>'지도 '+a);
+  L(/([?!.])(?=[가-힣])/g,'$1 ');
+  return o}
+document.addEventListener('input',e=>{const ta=e.target;if(!ta||ta.id!=='eptx'||!spOn()||e.isComposing||WAC.skip)return;
+  const it=e.inputType,d=e.data;if(!((it==='insertText'&&d&&/^[\s.,?!…]$/.test(d))||it==='insertLineBreak'||it==='insertParagraph'))return;
+  const p=ta.selectionStart;if(p!==ta.selectionEnd)return;const v=ta.value,end=(it==='insertText'&&/^[.,?!…]$/.test(d))?p:p-1;
+  let st=end;while(st>0&&!/\s/.test(v[st-1]))st--;const tok=v.slice(st,end);if(!tok||!/[가-힣]/.test(tok))return;
+  let nt=spFix(tok);if(it==='insertText'&&/^[.,?!…]$/.test(d)){/* 문장부호 앞 빈칸 */}
+  if(nt===tok)return;WAC.skip=true;ta.setSelectionRange(st,end);let ok=false;try{ok=document.execCommand('insertText',false,nt)}catch(_){}if(!ok)ta.setRangeText(nt,st,end,'end');const np=p+(nt.length-tok.length);ta.setSelectionRange(np,np);WAC.skip=false;if(!ok)ta.dispatchEvent(new Event('input',{bubbles:true}))});
+document.addEventListener('beforeinput',e=>{const ta=e.target;if(!ta||ta.id!=='eptx'||!spOn()||e.isComposing||e.inputType!=='insertText')return;const d=e.data,a=ta.selectionStart;if(a!==ta.selectionEnd)return;const v=ta.value;
+  if(d===' '&&v[a-1]===' '){e.preventDefault();return}
+  if(d&&/^[.,?!]$/.test(d)&&v[a-1]===' '&&a>1&&/[가-힣A-Za-z0-9"']/.test(v[a-2])){e.preventDefault();ta.setSelectionRange(a-1,a);try{document.execCommand('insertText',false,d)}catch(_){ta.setRangeText(d,a-1,a,'end')}}},true);
+
+/* 따옴표 안에서 Enter: 닫고 줄바꿈 */
+document.addEventListener('beforeinput',e=>{const ta=e.target;if(!ta||ta.id!=='eptx'||e.defaultPrevented||e.isComposing||(e.inputType!=='insertLineBreak'&&e.inputType!=='insertParagraph'))return;
+  const a=ta.selectionStart;if(a!==ta.selectionEnd)return;const v=ta.value,ls=v.lastIndexOf('\n',a-1)+1,le=(v.indexOf('\n',a)+1||v.length+1)-1,line=v.slice(ls,le),c=a-ls;
+  for(const q of ['"',"'"]){const before=line.slice(0,c),n=(before.match(q==='"'?/"/g:/(^|[^가-힣A-Za-z0-9])'|'(?=[^가-힣A-Za-z0-9]|$)/g)||[]).length;
+    if(q==='"'&&n%2===1){e.preventDefault();if(v[a]==='"'){ta.setSelectionRange(a+1,a+1);qpIns(ta,'\n',0)}else qpIns(ta,'"\n',0);return}
+    if(q==="'"&&v[a]==="'"&&before.lastIndexOf("'")>=0&&n%2===1){e.preventDefault();ta.setSelectionRange(a+1,a+1);qpIns(ta,'\n',0);return}}},true);
 addEventListener('hashchange',route);route();render();cardsAnchor();
 }
 </script>
