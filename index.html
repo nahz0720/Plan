@@ -611,6 +611,7 @@ html body #rtpop .rtm{font-size:12px;color:var(--mut);margin:2px 0 8px}html body
 html body #rtpop .rti{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;cursor:pointer}html body #rtpop .rti .rtck{width:26px;height:26px;border-radius:8px;border:1px dashed var(--mut);display:inline-flex;align-items:center;justify-content:center;font-size:14px;color:var(--mut)}html body #rtpop .rti.on .rtck{border:0;background:var(--ink);color:#fff}html body #rtpop .rti:not(.on) .rtt{opacity:.5}html body #rtpop .rti .rtt{display:flex;flex-direction:column;gap:2px;min-width:0}html body #rtpop .rti .rtt b{font-size:14px;font-weight:500}html body #rtpop .rti .rtt small{font-size:11px;color:var(--mut)}html body #rtpop .tmore{min-height:0!important;width:30px;height:30px;padding:0!important;border:0!important;background:none!important;color:var(--mut);font-size:16px}
 html body #todo .hmore{width:34px!important;height:34px!important;min-height:0!important;padding:0!important;border-radius:50%!important;border:1px solid var(--ink)!important;background:var(--card)!important;font-size:15px;line-height:1;color:var(--ink)}
 html body #todo .hrep{display:inline-flex!important;align-items:center;justify-content:center}html body #tdrepl[hidden],html body #tdrep[hidden]{display:none!important}
+html body #tdf .tdemp .emadd{grid-column:1/-1;display:flex;gap:6px;margin-bottom:4px}html body #tdf .tdemp .emadd input{flex:1;min-width:0;margin:0!important;min-height:36px!important;font-size:14px}html body #tdf .tdemp .emadd button{flex:none;font-size:12px!important;padding:0 12px!important;border:1px solid var(--ink)!important;background:var(--card)!important;border-radius:999px!important}html body #tdf .tdemp .emu{background:var(--pg)!important}
 #pg .msel{outline:2px solid var(--blue)!important;outline-offset:-2px;box-shadow:inset 0 0 0 3px #ffffffaa}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:#111;color:var(--lime);border-radius:999px;padding:10px 18px;font-size:12px;pointer-events:none}.toast[hidden]{display:none}
 .impbar #impx{background:none;color:#fff;min-height:32px;padding:0 8px}
@@ -3056,9 +3057,13 @@ function tdBands(){const band=t=>{if(!t)return 3;const h=+t.slice(0,2);return h<
 const TDEM='☕ 💊 💪 🏃 🧘 📚 ✍️ 💻 📧 📞 🛒 🧹 🧺 🍳 🥗 💧 🛁 😴 🐶 🎨 🎬 🎮 🎵 📝 💰 🏦 📦 🚗 ✈️ 🏥 🦷 💇 🎂 🎁 ❤️ ⭐ 🔥 📌'.split(' ');
 function tdEmPaint(){const b=$('#tdemb');b.textContent=TE.em||'＋';b.classList.toggle('has',!!TE.em);$('#tdemp').hidden=true}
 function tdRecPaint(show){const R=((S.tdrec||{}).L||[]).filter(x=>x&&x.t);$('#tdrec').innerHTML=show&&R.length?'<small>최근</small>'+R.map((x,i)=>`<button type="button" data-rec="${i}">${x.em?esc(x.em)+' ':''}${esc(x.t)}</button>`).join(''):''}
-$('#tdemp').innerHTML=TDEM.map(e=>`<button type="button" data-em="${e}">${e}</button>`).join('')+'<button type="button" data-em="" class="emx">없음</button>';
+function tdEmGrid(){const U=((S.tdemj||{}).L||[]).filter(Boolean);$('#tdemp').innerHTML=`<div class="emadd"><input id="emin" placeholder="이모지 입력 (⌃⌘Space)" aria-label="이모지 직접 입력" autocomplete="off"><button type="button" id="emaddb">추가</button></div>`+U.map(e=>`<button type="button" data-em="${esc(e)}" class="emu" title="우클릭: 목록에서 빼기">${esc(e)}</button>`).join('')+TDEM.filter(e=>!U.includes(e)).map(e=>`<button type="button" data-em="${e}">${e}</button>`).join('')+'<button type="button" data-em="" class="emx">없음</button>'}
+tdEmGrid();
+function emAdd(){const i=$('#emin');const v=[...(i.value||'').trim()].slice(0,4).join('');if(!v)return;const U=((S.tdemj||{}).L||[]).filter(x=>x&&x!==v);U.unshift(v);put('tdemj',{L:U.slice(0,24)});TE.em=v;tdEmGrid();tdEmPaint();$('#tdtin').focus()}
+$('#tdemp').addEventListener('keydown',e=>{if(e.target.id==='emin'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();e.stopPropagation();emAdd()}});
+$('#tdemp').addEventListener('contextmenu',e=>{const b=e.target.closest('.emu');if(!b)return;e.preventDefault();const U=((S.tdemj||{}).L||[]).filter(x=>x!==b.dataset.em);put('tdemj',{L:U});tdEmGrid();$('#tdemp').hidden=false});
 $('#tdemb').addEventListener('click',()=>{$('#tdemp').hidden=!$('#tdemp').hidden});
-$('#tdemp').addEventListener('click',e=>{const b=e.target.closest('[data-em]');if(!b)return;TE.em=b.dataset.em;tdEmPaint();$('#tdtin').focus()});
+$('#tdemp').addEventListener('click',e=>{if(e.target.closest('#emaddb')){emAdd();return}const b=e.target.closest('[data-em]');if(!b)return;TE.em=b.dataset.em;tdEmPaint();$('#tdtin').focus()});
 $('#tdrec').addEventListener('click',e=>{const b=e.target.closest('[data-rec]');if(!b)return;const x=((S.tdrec||{}).L||[])[+b.dataset.rec];if(!x)return;TF.t.value=x.t;TE.em=x.em||'';tdEmPaint();$('#tdtin').focus()});
 
 function stashOf(ym){const td=today(),endM=ym+'-'+pad(dim(ym)),end=endM<td?endM:td;let bal=0,inn=0,out=0;const f=(date,a,isIn)=>{if(!date||date>end)return;bal+=isIn?a:-a;if(date.startsWith(ym)){if(isIn)inn+=a;else out+=a}};
@@ -3079,10 +3084,10 @@ queueMicrotask(()=>[$('#rtplist')].forEach(sec=>sec.addEventListener('click',e=>
   clearTimeout(T);delete b.dataset.armed;b.textContent='전체 삭제';const d=TL(tsel),keep=(d.items||[]).filter(x=>x.box!=='mg'),ids=new Set([...(d.items||[]).filter(x=>x.box==='mg').map(x=>x.id),...routinesOf(tsel).filter(r=>r.box==='mg').map(r=>r.id)]),fk=o=>Object.fromEntries(Object.entries(o||{}).filter(([k])=>!ids.has(k.split(':')[0])));put('tl_'+tsel,{...d,items:keep,done:fk(d.done),vals:fk(d.vals),act:fk(d.act)})})}
 
 /* 반복 일정 팝업 */
-document.body.insertAdjacentHTML('beforeend',`<div class="dlg" id="rtpop" hidden><div class="cpanel"><h3 id="rtpt">반복 일정</h3><p class="rtm">눌러서 그날 목록에 올리거나 내려요</p><div id="rtplist"></div><div class="btns"><button type="button" data-rtp="add">새 반복 일정</button><button type="button" class="pri" data-rtp="x">완료</button></div></div></div>`);
+document.body.insertAdjacentHTML('beforeend',`<div class="dlg" id="rtpop" hidden><div class="cpanel"><h3 id="rtpt">반복 일정</h3><p class="rtm">눌러서 그날 목록에 올리거나 내려요</p><div id="rtplist"></div><div class="btns"><button type="button" data-rtp="add">새 반복 일정</button><button type="button" data-rtp="all">전체 등록</button><button type="button" class="pri" data-rtp="x">완료</button></div></div></div>`);
 var RTBOX='';
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rtopen]');if(!b)return;RTBOX=b.dataset.rtopen;$('#rtpt').textContent=(+tsel.slice(5,7))+'/'+(+tsel.slice(8))+' '+(RTBOX==='mg'?'관리':'할 일')+' 반복 일정';$('#rtpop').hidden=false;renderRtList()});
-$('#rtpop').addEventListener('click',e=>{const a=e.target.closest('[data-rtp]');if(a){$('#rtpop').hidden=true;if(a.dataset.rtp==='add'){openTd(null,false,RTBOX,true);try{setRP('daily');tdRepVis()}catch(_){}}return}if(e.target.id==='rtpop')$('#rtpop').hidden=true});
+$('#rtpop').addEventListener('click',e=>{const a=e.target.closest('[data-rtp]');if(a&&a.dataset.rtp==='all'){const d=TL(tsel),ac={...(d.act||{})};routinesOf(tsel).filter(r=>(r.box==='mg'?'mg':'')===RTBOX).forEach(r=>ac[r.id]=true);put('tl_'+tsel,{...d,act:ac});return}if(a){$('#rtpop').hidden=true;if(a.dataset.rtp==='add'){openTd(null,false,RTBOX,true);try{setRP('daily');tdRepVis()}catch(_){}}return}if(e.target.id==='rtpop')$('#rtpop').hidden=true});
 $('#rtpop').addEventListener('keydown',e=>{if(e.key==='Escape')$('#rtpop').hidden=true});
 
 /* 반복 일정 삭제 · 박스 ⋯ 메뉴 */
