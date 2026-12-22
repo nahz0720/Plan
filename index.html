@@ -149,7 +149,7 @@ form.tx>label.amtw{flex:0 0 12em!important}form.tx>#ratew{flex:0 0 8em}
 .h3r>span{font-size:11px;color:var(--mut);font-weight:400;letter-spacing:0}
 input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]):not(.idt):not(.tkin):not(.inl):not(.cell):not(#lk_em):not(#lk_pw),select:not(#msel),textarea:not(.tkin):not(.inl){background-color:var(--card)!important;border:1px solid var(--ink)!important;box-shadow:none!important}
 #dash .remb #f_carry{background-color:transparent!important;border-color:#fff!important}
-#pg .tk.done,#pg .uk.done,#pg .bk.done{opacity:.4!important;filter:grayscale(1)}#pg .tk.done .tt,#pg .uk.done .tt,#pg .bk.done .bt{text-decoration:line-through}
+#pg .tk.done,#pg .uk.done{opacity:.4!important;filter:grayscale(1)}#pg .bk.done{opacity:1!important;filter:none!important}#pg .bk.done>*{opacity:.45}#pg .tk.done .tt,#pg .uk.done .tt,#pg .bk.done .bt{text-decoration:line-through}
 .hwg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}@media(max-width:520px){.hwg{grid-template-columns:1fr}}
 .mjc{display:grid;grid-template-columns:auto auto;column-gap:14px;row-gap:2px;align-items:baseline;border-left:1px solid var(--line);padding:4px 4px 4px 24px;min-width:220px}@media(max-width:520px){.mjc{border-left:0;border-top:1px solid var(--line);padding:14px 0 0}}
 .mjk{grid-column:1/-1;font-size:11px;color:var(--mut)}.mjn{font-size:28px;font-weight:300;letter-spacing:-.03em;color:var(--ink);grid-row:2/4}.mjd{font-size:13px;color:var(--ink)}.mjx{font-size:12px;color:var(--acc);font-weight:600}
@@ -618,6 +618,7 @@ html body #dash .stt td.wbad{white-space:normal!important;width:100%;text-align:
 html body #dash .stt .wbad i{max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
 @media(max-width:600px){html body #dash .stt td.wbad{text-align:left}html body #dash .stt .wbad i{font-size:10px;padding:1px 6px}}
 @media(max-width:800px){html body #dash .trio>.box.remb{order:-1}html body #dash .trio>.box.remb::before{display:none}html body #dash .trio>.box:first-child::before{content:'';position:absolute;top:0;left:18px;right:18px;border-top:1px solid var(--line)}}
+html body .cpk [data-cp="#ffffff"]{box-shadow:inset 0 0 0 1px #c9cbd3!important}
 #pg .msel{outline:2px solid var(--blue)!important;outline-offset:-2px;box-shadow:inset 0 0 0 3px #ffffffaa}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:#111;color:var(--lime);border-radius:999px;padding:10px 18px;font-size:12px;pointer-events:none}.toast[hidden]{display:none}
 .impbar #impx{background:none;color:#fff;min-height:32px;padding:0 8px}
@@ -2401,7 +2402,7 @@ document.addEventListener('input',e=>{if(e.isComposing)return;if(isMoney(e.targe
   const toEnd=el=>{try{if(el.isContentEditable){const r=document.createRange();r.selectNodeContents(el);r.collapse(false);const sl=getSelection();sl.removeAllRanges();sl.addRange(r)}else{const n=el.value.length;el.setSelectionRange(n,n)}}catch(_){}};
   document.addEventListener('focusin',e=>{const t=e.target;if(!(okT(t)||t.isContentEditable))return;fresh=t;setTimeout(()=>{if(document.activeElement===t)toEnd(t)},0)});
   document.addEventListener('mouseup',e=>{const t=document.activeElement;if(fresh&&t===fresh&&(t.contains(e.target)||t===e.target)){const s=getSelection();if(t.isContentEditable?s.isCollapsed:t.selectionStart===t.selectionEnd)toEnd(t)}fresh=null},true);}
-{const PAL=['#f2fac2','#d3f7e4','#cfeffc','#d6dcff','#e6dbff','#ffd9e8','#d8f23a','#8ee8b4','#86d9f5','#8d9dff','#b8a1ff','#ff9fc6','#1f3bf5','#ff8a3d','#ff5a5f','#3a3c46','#c9cbd3','#ecedf1'];
+{const PAL=['#f2fac2','#d3f7e4','#cfeffc','#d6dcff','#e6dbff','#ffd9e8','#d8f23a','#8ee8b4','#86d9f5','#8d9dff','#b8a1ff','#ff9fc6','#1f3bf5','#ff8a3d','#ff5a5f','#3a3c46','#c9cbd3','#ecedf1','#ffffff','#111111','#ffe08a','#ffc7a1','#c7f0d8','#f0e6d8'];
   let CP=null;const norm=v=>{v=String(v||'').trim();if(!v.startsWith('#'))v='#'+v;if(/^#[\da-f]{3}$/i.test(v))v='#'+[...v.slice(1)].map(c=>c+c).join('');return /^#[\da-f]{6}$/i.test(v)?v.toLowerCase():null};
   const close=()=>{if(CP){CP.el.remove();CP=null}};
   const paint=()=>{const c=CP.v;CP.el.querySelector('.cpv').style.background=c;const t=CP.el.querySelector('.cphx');if(document.activeElement!==t)t.value=c.toUpperCase();CP.el.querySelector('.cpn input').value=c;CP.el.querySelectorAll('[data-cp]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cp===c)))};
