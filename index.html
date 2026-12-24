@@ -1999,7 +1999,7 @@ function renderPlan(){
   ps.forEach(p=>{const a=Math.max(0,dd(pstart,p.from)),b=Math.min(NDAY-1,dd(pstart,p.to));let l=lanes.findIndex(e=>e<a);if(l<0){l=lanes.length;lanes.push(b)}else lanes[l]=b;
     bars+=`<button type="button" class="bar2${patC(p.pat)}" data-pid="${esc(p.id)}" style="grid-column:${a+1}/${b+2};grid-row:${l+1};${ruleCol(p.t||'')||p.col||(p.c&&p.c!=='et')?'background:'+tcol(p)+';color:'+inkOn(tcol(p)):''}">${esc(p.t)}</button>`});
   $('#pplist').innerHTML=pchips(ps);
-  {const UL={};days.forEach(ds=>UL[ds]=upLay(ds));const UN=Math.max(1,...days.map(ds=>UL[ds].length))+1;h+=row('업로드',ds=>Array.from({length:UN},(_,k)=>{const x=UL[ds][k];return `<div class="usl${x?'':' uslE'}" data-sl="${k}">${x?x.h:`<button type="button" class="addt" data-up="1" data-sl="${k}" aria-label="업로드 추가">+</button>`}</div>`}).join(''))}
+  {const UL={};days.forEach(ds=>UL[ds]=upLay(ds,'up'));const UN=Math.max(1,...days.map(ds=>UL[ds].length))+1;h+=row('업로드',ds=>Array.from({length:UN},(_,k)=>{const x=UL[ds][k];return `<div class="usl${x?'':' uslE'}" data-rk="up" data-sl="${k}">${x?x.h:`<button type="button" class="addt" data-up="1" data-rk="up" data-sl="${k}" aria-label="업로드 추가">+</button>`}</div>`}).join(''))}
   const H=(T1-T0)/30*RH;let tl='';for(let m=T0;m<T1;m+=30)tl+=`<span style="top:${(m-T0)/30*RH+1}px;${m%60?'opacity:.6':''}">${tm(m)}</span>`;
   h+=`<div class="lb tl" style="height:${H}px">${tl}</div>`;
   const nowM=new Date().getHours()*60+new Date().getMinutes();
@@ -2007,7 +2007,7 @@ function renderPlan(){
     return `<div class="tc${cls(ds)}" data-dd="${ds}" style="height:${H}px">${wkBg(ds)}${st.map(b=>{const s=Math.max(T0,toM(b.s)),e=Math.min(T1,toM(b.e));return e>s?`<i class="stay" style="top:${(s-T0)/30*RH}px;height:${(e-s)/30*RH}px;${b.scol&&b.scol!=='transparent'?'background-color:'+b.scol:''}"></i>`:''}).join('')}${bl.map((b,i)=>{const s=Math.max(T0,toM(b.s)),e=Math.min(T1,toM(b.e));if(e<=s)return'';
       return `<div role="button" tabindex="0" class="bk${b.bd?' bd':''}${tcol(b)==='transparent'?' tr0':''}${patC(b.pat)}${b.done?' done':''}${selBlock&&selBlock.ds===ds&&selBlock.id===b.id?' on':''}" data-bid="${esc(b.id)}" data-rt="${b.rt?1:''}" style="--cc:${tcol(b)};${inkOn(tcol(b))&&tcol(b)!=='transparent'?'color:'+inkOn(tcol(b))+';':''}top:${(s-T0)/30*RH}px;height:${(e-s)/30*RH}px;left:0;width:100%"><span class="bt">${esc(b.t)}${b.m?`<small>${esc(b.m)}</small>`:''}</span></div>`}).join('')}${selAnch&&selCell?(()=>{const[d0,d1]=[selAnch.ds,selCell.ds].sort();if(ds<d0||ds>d1)return'';const m0=Math.min(selAnch.m,selCell.m),m1=Math.max(selAnch.m,selCell.m)+30;return `<i class="cur rng" style="top:${(m0-T0)/30*RH}px;height:${(m1-m0)/30*RH}px"></i>`})():selCell&&selCell.ds===ds&&!selBlock?`<i class="cur" style="top:${(selCell.m-T0)/30*RH}px"></i>`:''}${ds===td&&nowM>=T0&&nowM<T1?`<i class="now" style="top:${(nowM-T0)/30*RH}px"></i>`:''}</div>`}).join('');
   
-  h+=row('할일',ds=>tasksOf(ds).filter(t=>!t.up).map(t=>`<div class="tk${t.bd?' bd':''}${t.done?' done':''}${patC(t.pat)}${tcol(t)==='transparent'?' tr0':''}" style="--cc:${tcol(t)};${inkOn(tcol(t))?"color:"+inkOn(tcol(t)):""}" data-tid="${esc(t.id)}" data-rt="${t.rt?1:''}"><span class="tt">${esc(t.t)}</span></div>`).join('')+`<button type="button" class="addt" aria-label="할일 추가">+</button>`,'tkrow');
+  {const TL2={};days.forEach(ds=>TL2[ds]=upLay(ds,'tk'));const TN=Math.max(1,...days.map(ds=>TL2[ds].length))+1;h+=row('할일',ds=>Array.from({length:TN},(_,k)=>{const x=TL2[ds][k];return `<div class="usl${x?'':' uslE'}" data-rk="tk" data-sl="${k}">${x?x.h:`<button type="button" class="addt" data-rk="tk" data-sl="${k}" aria-label="할일 추가">+</button>`}</div>`}).join(''),'tkrow')}
   pg.innerHTML=h;applyMsel();
 }
 const pg=$('#pg');
@@ -3200,25 +3200,26 @@ $('#mmok').addEventListener('click',()=>{const v=$('#mmin').value.trim();let L=M
 $('#mmdel').addEventListener('click',()=>{put('memo',{L:MML().filter(x=>x.id!==MME)});closeMemo()});
 $('#mmin').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();$('#mmok').click()}if(e.key==='Escape')closeMemo()});
 
-/* 업로드 칸: 원하는 칸에 그대로 넣기 */
-function upAll(ds){return [...tasksOf(ds).filter(t=>t.up).map(t=>({id:t.id,h:tkChip(t)})),...upCellL(ds)]}
-function upLay(ds){const L=upAll(ds),u=D(ds).usl||{},arr=[];const fix=L.filter(x=>Number.isInteger(u[x.id])).sort((a,b)=>u[a.id]-u[b.id]),free=L.filter(x=>!Number.isInteger(u[x.id]));
+/* 업로드·할일 칸: 원하는 칸에 그대로 넣기 */
+const SLK=rk=>rk==='tk'?'tsl':'usl';
+function upAll(ds,rk){return rk==='tk'?tasksOf(ds).filter(t=>!t.up).map(t=>({id:t.id,h:tkChip(t)})):[...tasksOf(ds).filter(t=>t.up).map(t=>({id:t.id,h:tkChip(t)})),...upCellL(ds)]}
+function upLay(ds,rk){const L=upAll(ds,rk),u=D(ds)[SLK(rk)]||{},arr=[];const fix=L.filter(x=>Number.isInteger(u[x.id])).sort((a,b)=>u[a.id]-u[b.id]),free=L.filter(x=>!Number.isInteger(u[x.id]));
   fix.forEach(x=>{let k=u[x.id];while(arr[k])k++;arr[k]=x});free.forEach(x=>{let k=0;while(arr[k])k++;arr[k]=x});return arr}
-function upFreeze(ds){const u={};upLay(ds).forEach((x,k)=>{if(x)u[x.id]=k});return u}
-function upPlace(ds,id,sl,from){const u=upFreeze(ds),occ=Object.keys(u).find(k=>u[k]===sl&&k!==id);if(occ){if(Number.isInteger(from))u[occ]=from;else{const used=new Set(Object.values(u));let k=sl+1;while(used.has(k))k++;u[occ]=k}}u[id]=sl;return u}
+function upFreeze(ds,rk){const u={};upLay(ds,rk).forEach((x,k)=>{if(x)u[x.id]=k});return u}
+function upPlace(ds,id,sl,from,rk){const u=upFreeze(ds,rk),occ=Object.keys(u).find(k=>u[k]===sl&&k!==id);if(occ){if(Number.isInteger(from))u[occ]=from;else{const used=new Set(Object.values(u));let k=sl+1;while(used.has(k))k++;u[occ]=k}}u[id]=sl;return u}
 var upPend=null;
-{const _put=put;put=function(k,v,...a){if(upPend&&k==='d_'+upPend.ds&&v&&Array.isArray(v.tasks)){const nw=v.tasks.find(x=>x.up&&!upPend.ids.has(x.id));if(nw){const p=upPend;upPend=null;const u=upPlace(p.ds,'__new',p.sl,null);delete u.__new;u[nw.id]=p.sl;v={...v,usl:u}}}return _put.call(this,k,v,...a)}}
-pg.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.addt[data-sl]');if(!b){return}const ds=b.closest('[data-dd]').dataset.dd;upPend={ds,sl:+b.dataset.sl,ids:new Set((D(ds).tasks||[]).map(x=>x.id))}},true);
-addEventListener('pointermove',e=>{$$('#pg .usl.slhi').forEach(x=>x.classList.remove('slhi'));if(!cd||!cd.on)return;const t=document.elementFromPoint(e.clientX,e.clientY),sl=t&&t.closest&&t.closest('#pg .usl');if(sl){sl.classList.add('slhi');$$('#pg .insb,#pg .insa').forEach(x=>x.classList.remove('insb','insa'))}});
-addEventListener('pointerup',e=>{$$('#pg .usl.slhi').forEach(x=>x.classList.remove('slhi'));if(!cd||!cd.on)return;const t=document.elementFromPoint(e.clientX,e.clientY),slE=t&&t.closest&&t.closest('#pg .usl');if(!slE)return;if(MS.size>1&&MS.has(msKey(cd.c)))return;
+{const _put=put;put=function(k,v,...a){if(upPend&&k==='d_'+upPend.ds&&v&&Array.isArray(v.tasks)){const p=upPend,nw=v.tasks.find(x=>!!x.up===(p.rk!=='tk')&&!p.ids.has(x.id));if(nw){upPend=null;const u=upPlace(p.ds,'__new',p.sl,null,p.rk);delete u.__new;u[nw.id]=p.sl;v={...v,[SLK(p.rk)]:u}}}return _put.call(this,k,v,...a)}}
+pg.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.addt[data-sl]');if(!b){return}const ds=b.closest('[data-dd]').dataset.dd;upPend={ds,sl:+b.dataset.sl,rk:b.dataset.rk||'up',ids:new Set((D(ds).tasks||[]).map(x=>x.id))}},true);
+addEventListener('pointermove',e=>{$$('#pg .usl.slhi').forEach(x=>x.classList.remove('slhi'));if(!cd||!cd.on)return;const t=document.elementFromPoint(e.clientX,e.clientY),sl=t&&t.closest&&t.closest('#pg .usl');if(sl&&!(sl.dataset.rk==='tk'&&cd.c.classList.contains('uk'))){sl.classList.add('slhi');$$('#pg .insb,#pg .insa').forEach(x=>x.classList.remove('insb','insa'))}});
+addEventListener('pointerup',e=>{$$('#pg .usl.slhi').forEach(x=>x.classList.remove('slhi'));if(!cd||!cd.on)return;const t=document.elementFromPoint(e.clientX,e.clientY),slE=t&&t.closest&&t.closest('#pg .usl');if(!slE)return;if(MS.size>1&&MS.has(msKey(cd.c)))return;const rk=slE.dataset.rk||'up';if(rk==='tk'&&cd.c.classList.contains('uk'))return;
   const m=cd;cd=null;lastDrag=Date.now();noClick=true;setTimeout(()=>noClick=false,400);m.g.remove();m.c.style.opacity='';$$('#pg .cdt,#pg .insb,#pg .insa').forEach(x=>x.classList.remove('cdt','insb','insa'));if(m.sl){m.sl.el.remove()}
-  const nd=slE.closest('[data-dd]').dataset.dd,sl=+slE.dataset.sl,dup=m.alt||e.altKey,srcSl=m.c.closest('.usl'),from=srcSl&&m.ds===nd?+srcSl.dataset.sl:null;
-  if(m.c.classList.contains('uk')){const d=S[m.c.dataset.igid];if(!d)return;let id=d.id;if(dup){id='ig_'+uid();put(id,{...d,id,date:nd,m:nd.slice(0,7),done:false,o:Date.now()})}else if(nd!==m.ds)put(d.id,{...d,date:nd,m:nd.slice(0,7)});const u=upPlace(nd,id,sl,dup?null:from);put('d_'+nd,{...D(nd),usl:u});if(nd!==m.ds||dup)toast(dup?'복사됨':'옮김');return}
-  const tk=tasksOf(m.ds).find(x=>x.id===m.c.dataset.tid);if(!tk)return;
-  if(nd===m.ds&&!dup&&tk.up){put('d_'+nd,{...D(nd),usl:upPlace(nd,tk.id,sl,from)});return}
-  const it={id:'i'+uid(),t:tk.t,col:tk.col||colOf(tk),pat:tk.pat||'',up:true};
+  const nd=slE.closest('[data-dd]').dataset.dd,sl=+slE.dataset.sl,dup=m.alt||e.altKey,srcSl=m.c.closest('.usl'),from=srcSl&&m.ds===nd&&(srcSl.dataset.rk||'up')===rk?+srcSl.dataset.sl:null;
+  if(m.c.classList.contains('uk')){const d=S[m.c.dataset.igid];if(!d)return;let id=d.id;if(dup){id='ig_'+uid();put(id,{...d,id,date:nd,m:nd.slice(0,7),done:false,o:Date.now()})}else if(nd!==m.ds)put(d.id,{...d,date:nd,m:nd.slice(0,7)});const u=upPlace(nd,id,sl,dup?null:from,'up');put('d_'+nd,{...D(nd),usl:u});if(nd!==m.ds||dup)toast(dup?'복사됨':'옮김');return}
+  const tk=tasksOf(m.ds).find(x=>x.id===m.c.dataset.tid);if(!tk)return;const wantUp=rk!=='tk';
+  if(nd===m.ds&&!dup&&!!tk.up===wantUp){put('d_'+nd,{...D(nd),[SLK(rk)]:upPlace(nd,tk.id,sl,from,rk)});return}
+  const it={id:'i'+uid(),t:tk.t,col:tk.col||colOf(tk),pat:tk.pat||'',up:wantUp};
   if(!dup){if(tk.rt){const r=S[tk.id];put(tk.id,{...r,skip:[...(r.skip||[]),m.ds]})}else{const d=D(m.ds);put('d_'+m.ds,{...d,tasks:(d.tasks||[]).filter(x=>x.id!==tk.id)})}}
-  const u=upPlace(nd,'__new',sl,null);delete u.__new;u[it.id]=sl;const d=D(nd);put('d_'+nd,{...d,tasks:[...(d.tasks||[]),it],usl:u});toast(dup?'복사됨':'옮김')},true);
+  const u=upPlace(nd,'__new',sl,null,rk);delete u.__new;u[it.id]=sl;const d=D(nd);put('d_'+nd,{...d,tasks:[...(d.tasks||[]),it],[SLK(rk)]:u});toast(dup?'복사됨':'옮김')},true);
 $('#tdfrom').addEventListener('input',tdFromH);
 
 /* 메모 탭 */
