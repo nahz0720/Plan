@@ -834,7 +834,7 @@ form.tx label.rep span{display:flex;align-items:center;gap:6px;min-height:38px;c
 .ptop .mnav button{background:var(--soft)}
 .ptop .mnav span{min-width:9em}
 .pscroll{overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:58px;border:1px solid var(--line);border-radius:12px}
-.pg{display:grid;grid-template-columns:58px repeat(14,minmax(105px,1fr));min-width:calc(58px + 14*105px)}
+.pg{display:grid;grid-template-columns:58px repeat(28,minmax(105px,1fr));min-width:calc(58px + 28*105px)}
 .pg>div{border-bottom:1px solid var(--line);border-left:1px solid var(--line);padding:3px;font-size:10px;scroll-snap-align:start}
 .pg .lb{position:sticky;left:0;z-index:2;background:var(--soft);border-left:0;font-weight:700;font-size:9px;display:flex;align-items:center;justify-content:center;text-align:center;scroll-snap-align:none}
 .pg .wb{border-left:2px solid light-dark(#9a9db0,#555870)}
@@ -846,7 +846,7 @@ form.tx label.rep span{display:flex;align-items:center;gap:6px;min-height:38px;c
 .pg input.ho{color:var(--neg);text-align:center}
 .pg input.an{text-align:center;font-weight:500}
 .pg textarea{resize:vertical;min-height:64px;font-family:inherit}
-.pdr{grid-column:2/-1;display:grid!important;grid-template-columns:repeat(14,minmax(105px,1fr));grid-auto-rows:28px;gap:3px 0;padding:4px 0!important;min-height:38px;cursor:pointer;background:linear-gradient(to left,var(--line) 1px,transparent 1px) 0 0/calc(100% / 14) 100% repeat-x}
+.pdr{grid-column:2/-1;display:grid!important;grid-template-columns:repeat(28,minmax(105px,1fr));grid-auto-rows:28px;gap:3px 0;padding:4px 0!important;min-height:38px;cursor:pointer;background:linear-gradient(to left,var(--line) 1px,transparent 1px) 0 0/calc(100% / 28) 100% repeat-x}
 .bar2{position:relative;z-index:1;margin:0 3px;border-radius:5px;background:#5c5f6b;color:#fff;font-size:10px;padding:0 8px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border:0;min-height:0}
 .tk{display:flex;align-items:stretch;border-radius:5px;margin-bottom:2px;background:var(--cc,#eee);color:#14110f;min-height:22px}
 .tk button{background:none;min-height:22px;padding:0 3px;border-radius:6px;color:inherit;font-size:10px;text-align:left}
@@ -901,7 +901,7 @@ form.tx label.rep span{display:flex;align-items:center;gap:6px;min-height:38px;c
 <section id="plan" hidden><div class="wrap">
   <div class="ptop">
     <div class="plist" id="pplist"></div>
-    <div class="mnav"><button type="button" class="addp" id="crbtn">조건</button><button type="button" class="addp" data-adda="1">+ 기념일</button><button type="button" class="addp" data-addp="1">+ 기간</button><button data-pw="-7" aria-label="이전 주">◀</button><span id="plabel"></span><button data-pw="7" aria-label="다음 주">▶</button><button data-pw="0" class="pwtoday" style="padding:0 12px">오늘</button></div>
+    <div class="mnav"><button type="button" class="addp" id="crbtn">조건</button><button type="button" class="addp" data-adda="1">+ 기념일</button><button type="button" class="addp" data-addp="1">+ 기간</button><button data-pw="-7" aria-label="이전 4주">◀</button><span id="plabel"></span><button data-pw="7" aria-label="다음 4주">▶</button><button data-pw="0" class="pwtoday" style="padding:0 12px">오늘</button></div>
   </div>
   <div class="clipbar" id="clipbar" hidden><span id="cliptxt"></span><button type="button" id="clipoff">완료</button></div>
   <div class="pscroll" id="pscroll"><div class="pg" id="pg"></div></div>
@@ -1095,7 +1095,7 @@ form.tx button{background:var(--lime);color:#111;border-radius:999px;font-weight
 .pscroll{background:light-dark(#fff,#0d0e18)}
 </style>
 <style>
-.pg{grid-template-columns:76px repeat(14,minmax(105px,1fr))!important;min-width:calc(76px + 14*105px)!important}.pscroll{scroll-padding-left:76px!important}
+.pg{grid-template-columns:76px repeat(28,minmax(105px,1fr))!important;min-width:calc(76px + 28*105px)!important}.pscroll{scroll-padding-left:76px!important}
 .pg .lb{white-space:nowrap}
 .pg .hd.we.wb:not(.today){color:var(--blue)}
 .pg .hd.phol.phol:not(.today){color:var(--neg)}
@@ -1870,7 +1870,7 @@ const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const addD=(ds,n)=>{const[y,m,d]=ds.split('-').map(Number);return fmtD(new Date(y,m-1,d+n))};
 const wdOf=ds=>{const[y,m,d]=ds.split('-').map(Number);return new Date(y,m-1,d).getDay()};
 const dd=(a,b)=>{const p=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};return Math.round((p(b)-p(a))/864e5)};
-const D=ds=>S['d_'+ds]||{};const NDAY=14;
+const D=ds=>S['d_'+ds]||{};const NDAY=28;
 let pstart=today();
 const rts=(ds,kind)=>items('rt_').filter(r=>r.kind===kind&&(r.wd||[]).includes(wdOf(ds))&&(!r.from||ds>=r.from)&&!(r.skip||[]).includes(ds));
 const tasksOf=ds=>{const L=[...rts(ds,'task').map(r=>({...r,rt:1,done:!!(D(ds).done||{})[r.id]})),...(D(ds).tasks||[])],o=D(ds).tord;if(!o)return L;const ix=x=>{const i=o.indexOf(x.id);return i<0?1e4:i};return L.sort((a,b)=>ix(a)-ix(b))};
@@ -1906,7 +1906,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!ADLG.hidden)ADLG.hidden=tru
 function lineCls(ds){if(!!HOL[ds]!==!!HOL[addD(ds,-1)])return ' hs';if(items('pd_').some(p=>p.hol&&p.from&&p.to&&(p.from===ds||addD(p.to,1)===ds)))return ' hs';const d=+ds.slice(8),C=cfg();return CARDS.some(c=>C[c.k]&&+C[c.k].s===d)?' cs':''}
 document.addEventListener('click',e=>{if(e.target.closest('[data-addp]'))openP('period',today())});
 document.addEventListener('click',e=>{const t=e.target;if(t.matches&&t.matches('input[type=month]')&&t.showPicker){try{t.showPicker()}catch(_){}}});
-const pchips=ps=>ps.map(p=>{const c=p.vac?'#f6cedf':colOf(p)==='transparent'?'':colOf(p);const md=s=>(+s.slice(5,7))+'/'+(+s.slice(8));return `<button type="button" class="pc2${patC(p.pat)}${c?'':' tr0'}" data-pid="${esc(p.id)}" style="${c?'background:'+c+';color:'+inkOn(c):''}">${p.hol&&!p.vac?'<i class="hdot"></i>':''}${p.vac?'⛱️ ':''}${esc(p.t)}<small>${md(p.from)}${p.to!==p.from?' ~ '+md(p.to):''}</small></button>`}).join('');
+const pchips=ps=>ps.map(p=>{const c=p.vac?'#f6cedf':tcol(p)==='transparent'?'':tcol(p);const md=s=>(+s.slice(5,7))+'/'+(+s.slice(8));return `<button type="button" class="pc2${patC(p.pat)}${c?'':' tr0'}" data-pid="${esc(p.id)}" style="${c?'background:'+c+';color:'+inkOn(c):''}">${p.hol&&!p.vac?'<i class="hdot"></i>':''}${p.vac?'⛱️ ':''}${esc(p.t)}<small>${md(p.from)}${p.to!==p.from?' ~ '+md(p.to):''}</small></button>`}).join('');
 document.addEventListener('click',e=>{const b=e.target.closest('.plist [data-pid],#tdann [data-pid]');if(b&&S[b.dataset.pid]){const p=S[b.dataset.pid];if(p.vac)openA(p);else openP('period',null,p)}});
 /* 업로드 일정 */
 const upCell=ds=>items('ig_').filter(d=>d.date===ds).sort((a,b)=>(a.o||0)-(b.o||0)).map(d=>`<div class="uk${d.bd?' bd':''}${d.done?' done':''}"${rst(d.t)} data-igid="${esc(d.id)}"><span class="tt">${esc(d.t||'')}</span></div>`).join('');
@@ -1934,7 +1934,7 @@ function renderPlan(){
   const ps=items('pd_').filter(p=>p.from&&p.to&&p.from<=days[NDAY-1]&&p.to>=days[0]).sort((a,b)=>a.from.localeCompare(b.from));
   const lanes=[];let bars='';
   ps.forEach(p=>{const a=Math.max(0,dd(pstart,p.from)),b=Math.min(NDAY-1,dd(pstart,p.to));let l=lanes.findIndex(e=>e<a);if(l<0){l=lanes.length;lanes.push(b)}else lanes[l]=b;
-    bars+=`<button type="button" class="bar2${patC(p.pat)}" data-pid="${esc(p.id)}" style="grid-column:${a+1}/${b+2};grid-row:${l+1};${p.col||(p.c&&p.c!=='et')?'background:'+colOf(p)+';color:'+inkOn(colOf(p)):''}">${esc(p.t)}</button>`});
+    bars+=`<button type="button" class="bar2${patC(p.pat)}" data-pid="${esc(p.id)}" style="grid-column:${a+1}/${b+2};grid-row:${l+1};${ruleCol(p.t||'')||p.col||(p.c&&p.c!=='et')?'background:'+tcol(p)+';color:'+inkOn(tcol(p)):''}">${esc(p.t)}</button>`});
   $('#pplist').innerHTML=pchips(ps);
   h+=row('업로드',ds=>tasksOf(ds).filter(t=>t.up).map(tkChip).join('')+upCell(ds)+'<button type="button" class="addt" data-up="1" aria-label="업로드 추가">+</button>');
   const H=(T1-T0)/30*RH;let tl='';for(let m=T0;m<T1;m+=30)tl+=`<span style="top:${(m-T0)/30*RH+1}px;${m%60?'opacity:.6':''}">${tm(m)}</span>`;
@@ -2113,7 +2113,7 @@ addEventListener('keydown',e=>{if($('#plan').hidden||!DLG.hidden||e.target.close
   if(!mod&&!e.shiftKey&&k==='enter'){const el=MS.size===1?[...$$('#pg .bk,#pg .tk,#pg .uk')].find(x=>MS.has(msKey(x))):selBlock?$(`#pg [data-dd="${selBlock.ds}"] .bk[data-bid="${selBlock.id}"]`):null;if(el){e.preventDefault();el.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));return}}
   if(selCell&&!selBlock&&!mod&&k==='enter'){e.preventDefault();const tc=$(`#pg .tc[data-dd="${selCell.ds}"]`);if(tc)inlineNew(tc,selCell.ds,selCell.m,selCell.m+30);return}
   if(k==='escape'){selCell=selBlock=selAnch=null;MS.clear();WSEL.clear();renderPlan()}});
-document.querySelector('.ptop').addEventListener('click',e=>{const b=e.target.closest('[data-pw]');if(!b)return;const n=+b.dataset.pw;pstart=n?addD(pstart,n*2):today();renderPlan()});
+document.querySelector('.ptop').addEventListener('click',e=>{const b=e.target.closest('[data-pw]');if(!b)return;const n=+b.dataset.pw;pstart=n?addD(pstart,n*4):today();renderPlan()});
 /* 편집 창 */
 const PF=$('#pf'),DLG=$('#dlg');let E={};
 function drawSw(){const cur=E.col||'#ffe08a',none=cur==='transparent';$('#psw').innerHTML=`<label title="색 고르기" ${none?'':'data-on'} style="${none?'':'background:'+cur}"><input type="color" id="pcol" value="${/^#[\da-f]{6}$/i.test(cur)?cur:'#ffe08a'}" aria-label="색 고르기"></label><button type="button" class="none" data-col="transparent" aria-pressed="${none}">색 없음</button>`}
@@ -2289,7 +2289,7 @@ function renderTodo(){const[y,m]=tmon.split('-').map(Number),n=dim(tmon),first=(
   
   {const dy=TL(tsel).diary||{};$('#dttl').textContent=(tsel===td?'오늘':(+tsel.slice(5,7))+'/'+(+tsel.slice(8)))+' 일기';$('#dedit').textContent=dy.t||dy.w?'수정':'입력';$('#dview').innerHTML=dy.t||dy.w?(dy.w?`<div class="dwi">${dy.w}</div>`:'')+(dy.t?`<p class="dtx">${esc(dy.t)}</p>`:''):'<p class="empty">아직 일기가 없어요</p>'}
   {const ea=TL(tsel).eat||[];$('#eatttl').textContent=(tsel===td?'오늘':(+tsel.slice(5,7))+'/'+(+tsel.slice(8)))+' 먹은 것';$('#eedit').textContent=ea.length?'수정':'입력';$('#eatlist').innerHTML=ea.length?eatGrp(ea,(t,i)=>`<span class="eatc${eB(t)?' bad':''}" data-ev="${i}">${esc(eT(t))}</span>`):'<p class="empty">먹은 것 기록이 없어요</p>';$('#eatlist2').innerHTML=eatGrp(ea,(t,i)=>`<span class="eatc${eB(t)?' bad':''}" data-eb="${i}" role="button" aria-pressed="${eB(t)}">${esc(eT(t))}<button type="button" data-ei="${i}" aria-label="${esc(eT(t))} 삭제">✕</button></span>`);$('#edt').textContent=(+tsel.slice(5,7))+'월 '+(+tsel.slice(8))+'일 '+WD[wdOf(tsel)]+'요일 먹은 것'}
-  {const A=annOf(tsel),wo=workOf(tsel),V=items('pd_').filter(p=>p.vac&&p.from<=tsel&&p.to>=tsel),HH=holOf(tsel);$('#tdann').innerHTML=(HH?`<span class="achip">${esc(HH)}</span>`:'')+A.map(a=>`<button type="button" class="achip" data-anid="${esc(a.id)}">${a.kind==='bday'?'🎂 ':''}${esc(a.t)}</button>`).join('')+(wo&&wo.type==='off'?`<span class="achip">⛱️ 휴가${wo.h?' '+wo.h+'H':''}</span>`:'')+V.map(p=>`<button type="button" class="achip" data-anid="${esc(p.id)}">⛱️ ${esc(p.t)}</button>`).join('')+items('pd_').filter(p=>!p.vac&&p.from&&p.to&&p.from<=tsel&&p.to>=tsel).map(p=>{const c=colOf(p)==='transparent'?'':colOf(p),md=x=>(+x.slice(5,7))+'/'+(+x.slice(8));return `<button type="button" class="pc2${c?'':' tr0'}" data-pid="${esc(p.id)}" style="${c?'background:'+c+';color:'+inkOn(c):''}">${p.hol?'<i class="hdot"></i>':''}${esc(p.t)}<small>${md(p.from)}${p.to!==p.from?' ~ '+md(p.to):''}</small></button>`}).join('');$('#tdann').hidden=!$('#tdann').innerHTML}
+  {const A=annOf(tsel),wo=workOf(tsel),V=items('pd_').filter(p=>p.vac&&p.from<=tsel&&p.to>=tsel),HH=holOf(tsel);$('#tdann').innerHTML=(HH?`<span class="achip">${esc(HH)}</span>`:'')+A.map(a=>`<button type="button" class="achip" data-anid="${esc(a.id)}">${a.kind==='bday'?'🎂 ':''}${esc(a.t)}</button>`).join('')+(wo&&wo.type==='off'?`<span class="achip">⛱️ 휴가${wo.h?' '+wo.h+'H':''}</span>`:'')+V.map(p=>`<button type="button" class="achip" data-anid="${esc(p.id)}">⛱️ ${esc(p.t)}</button>`).join('')+items('pd_').filter(p=>!p.vac&&p.from&&p.to&&p.from<=tsel&&p.to>=tsel).map(p=>{const c=tcol(p)==='transparent'?'':tcol(p),md=x=>(+x.slice(5,7))+'/'+(+x.slice(8));return `<button type="button" class="pc2${c?'':' tr0'}" data-pid="${esc(p.id)}" style="${c?'background:'+c+';color:'+inkOn(c):''}">${p.hol?'<i class="hdot"></i>':''}${esc(p.t)}<small>${md(p.from)}${p.to!==p.from?' ~ '+md(p.to):''}</small></button>`}).join('');$('#tdann').hidden=!$('#tdann').innerHTML}
   renderMJ();renderHW();tdDoneUI();tdAlertVis();applyTdOrder();try{tdBands()}catch(_){}try{renderRtList()}catch(_){}}
 const TDC=['mgcard','tdcard','hcard','dcard','eatcard'];
 function applyTdOrder(){if(cdg)return;const o=((S.ui||{}).td)||TDC,L=[...o.filter(x=>TDC.includes(x)),...TDC.filter(x=>!o.includes(x))];L.forEach((id,i)=>{const el=document.getElementById(id);if(el)el.style.setProperty('order',String(i+1),'important')})}
