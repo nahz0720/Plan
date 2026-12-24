@@ -625,7 +625,7 @@ html body #dash .carryed{flex-direction:column;gap:8px}html body #dash .carryed 
 html body #dash .remb #f_miss,html body #dash .remb .carryed #f_carry{background-color:var(--card)!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;border-color:var(--ink)!important;text-align:right}html body #dash .remb .carryed #carryauto{color:var(--ink)!important;border:1px solid var(--ink)!important;background:var(--card)!important;padding:0 12px!important;font-size:12px!important}
 html body #hwdlg .mjiv{display:flex;align-items:center;gap:6px;flex-wrap:wrap;grid-column:1/-1}html body #hwdlg .mjivl{font-size:12px;color:var(--mut)}html body #hwdlg .mjiv .seg{flex:none}html body #hwdlg .mjiv .seg button{min-width:52px}html body #hwdlg #mj_ivn{width:64px!important;min-width:0;text-align:center}
 html body #hwdlg .mjnt{display:flex;align-items:center;gap:6px;font-size:13px;grid-column:1/-1}
-html body #todo .tdalert .mjb{border-color:var(--blue)!important;color:var(--blue)!important}html body #todo .tdalert .mjb.late{border-color:var(--neg)!important;color:var(--neg)!important}
+html body #todo .tdalert .mjb.mjb{background:var(--lime)!important;border-color:var(--lime)!important;color:#111!important}
 #pg .msel{outline:2px solid var(--blue)!important;outline-offset:-2px;box-shadow:inset 0 0 0 3px #ffffffaa}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:#111;color:var(--lime);border-radius:999px;padding:10px 18px;font-size:12px;pointer-events:none}.toast[hidden]{display:none}
 .impbar #impx{background:none;color:#fff;min-height:32px;padding:0 8px}
@@ -3116,7 +3116,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 function tdRepVis(){const on=!!(TE&&TE.rtm);$('#tdrepl').hidden=!on;$('#tdrep').hidden=!on;if(!on){try{setRP('')}catch(_){}$('#tdwdw').hidden=true}}
 
 /* 마운자로 투약일 알림 */
-function mjBadge(){const m=MJ();if(m.on===false)return'';const nx=mjNext();if(!nx)return'';const td=today(),d=dd(td,nx);if(d>1)return'';const t=d===1?'내일 마운자로 투약일':d===0?'오늘 마운자로 투약일':`마운자로 투약 ${-d}일 지남`;return `<button type="button" class="invbadge mjb${d<0?' late':''}" data-gomj>💉 ${t}</button>`}
+function mjBadge(){const m=MJ();if(m.on===false)return'';const nx=mjNext();if(!nx)return'';const td=today(),d=dd(td,nx);if(d>1)return'';const t=d===1?'내일 마운자로 투약일':d===0?'오늘 마운자로 투약일':`마운자로 투약 ${-d}일 지남`;return `<button type="button" class="invbadge mjb${d<0?' late':''}" data-gomj>${t}</button>`}
 function mjNotify(force){const m=MJ();if(m.on===false||!m.nt)return;const nx=mjNext();if(!nx)return;const td=today(),d=dd(td,nx);if(d>0)return;let k='';try{k=localStorage.getItem('plan-mjnt')}catch(_){}if(k===td&&!force)return;try{localStorage.setItem('plan-mjnt',td)}catch(_){}
   const body=d===0?'오늘 투약하는 날이에요':`투약일이 ${-d}일 지났어요`;try{if('Notification' in window&&Notification.permission==='granted'){if(navigator.serviceWorker&&navigator.serviceWorker.controller&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(r=>r.showNotification('마운자로',{body})).catch(()=>new Notification('마운자로',{body}));else new Notification('마운자로',{body})}}catch(_){}}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-gomj]')){location.hash='#todo';tsel=today();tmon=tsel.slice(0,7);renderTodo();setTimeout(()=>{const b=$('#hwedit');if(b)b.click()},50)}});
