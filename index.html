@@ -680,6 +680,7 @@ html body #adlg .adrow{display:flex!important;align-items:flex-end;gap:10px}html
 html body #todo #hcard .mjline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}html body #todo #hcard .hwinb{align-self:flex-start;margin-top:2px}
 html body #todo #hcard .mjline{gap:18px!important}html body #todo #hcard .mjline .mjn+.mjtake{margin-left:6px}
 html body #todo #hcard .mjline .mjn+.mjtake{margin-left:26px!important}
+html body #rtask .cpanel{width:min(100%,360px)}html body #rtask .rtaskb{display:grid;gap:8px;margin:12px 0 6px}html body #rtask .rtaskb button{min-height:46px;width:100%}
 #pg .msel{outline:2px solid var(--blue)!important;outline-offset:-2px;box-shadow:inset 0 0 0 3px #ffffffaa}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:#111;color:var(--lime);border-radius:999px;padding:10px 18px;font-size:12px;pointer-events:none}.toast[hidden]{display:none}
 .impbar #impx{background:none;color:#fff;min-height:32px;padding:0 8px}
@@ -2425,7 +2426,7 @@ function tdFromH(){const f=$('#tdfrom'),h=$('#tdfromh');if(!f||!h)return;const v
 $('#tdrep').addEventListener('click',e=>{const b=e.target.closest('[data-rp]');if(b)setRP(b.dataset.rp)});
 function openTd(it,isR,box,rtm){{const f=$('#tdfrom');if(f)f.value=''}TE={fromHere:false,it,isR,rtm:!!(isR||rtm),em:(it&&it.em)||'',box:box!=null?box:((it&&it.box)||'')};try{tdEmPaint();tdRecPaint(!it)}catch(_){}$('#tdft').textContent=(+tsel.slice(5,7))+'/'+(+tsel.slice(8))+(TE.box==='mg'?' 관리':' 할 일');TF.t.value=it?it.t||'':'';TF.tm.value=it?it.time||'':'';paintTdTp();
   const wd=it&&it.wd&&it.wd.length&&it.wd.length<7?it.wd:[wdOf(tsel)];$$('#tdwd [data-w]').forEach(b=>b.setAttribute('aria-pressed',String(wd.includes(+b.dataset.w))));setRP(isR&&it?repOf(it):'');setKD((it&&it.kind)||'chk');TF.un.value=(it&&it.unit)||'';TF.st.value=((it&&it.steps)||[]).join('\n');tdRepVis();
-  $('#tdbtns').innerHTML=`<button type="submit" class="pri">저장</button><button type="button" data-a="x">취소</button>`+(it?(isR?`<button type="button" class="dan" data-a="skip">삭제</button><button type="button" class="dan" data-a="del">이 날부터 삭제</button>`:`<button type="button" class="dan" data-a="del">삭제</button>`):'');TDLG.hidden=false;setTimeout(()=>TF.t.focus(),50)}
+  $('#tdbtns').innerHTML=`<button type="submit" class="pri">저장</button><button type="button" data-a="x">취소</button>`+(it?(isR?`<button type="button" class="dan" data-a="skip">삭제</button>`:`<button type="button" class="dan" data-a="del">삭제</button>`):'');TDLG.hidden=false;setTimeout(()=>TF.t.focus(),50)}
 TF.addEventListener('submit',e=>{e.preventDefault();const t=TF.t.value.trim();if(!t){TF.t.focus();return}const time=normT(TF.tm.value),rp=TE.rp||'',it=TE.it,steps=TE.kd==='grp'?TF.st.value.split('\n').map(s=>s.trim()).filter(Boolean):[];
   if(rp){const wd=$$('#tdwd [data-w]').filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>+b.dataset.w);const o=TE.isR&&it?(S[it.id]||{}):{};
     if(it&&!TE.isR){const d=TL(tsel);put('tl_'+tsel,{...d,items:(d.items||[]).filter(x=>x.id!==it.id)})}
@@ -3156,7 +3157,7 @@ function renderRtList(){const d=TL(tsel),ac=d.act||{},dn=d.done||{},vl=d.vals||{
   const A=routinesOf(tsel).map(r=>{const o=ov[r.id]||{};return{r,t:o.t!=null?o.t:r.t,time:o.time!=null?o.time:(r.time||''),em:o.em!=null?o.em:(r.em||''),on:ac[r.id]===true||!!dn[r.id]||!!vl[r.id]||Object.keys(dn).some(k=>k.startsWith(r.id+':')&&dn[k])}}).sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99')||(a.r.o||0)-(b.r.o||0));
   [$('#rtplist')].filter(el=>el&&!$('#rtpop').hidden).forEach(el=>{const bx=RTBOX,L=A.filter(x=>(x.r.box==='mg'?'mg':'')===bx);el.innerHTML=L.length?L.map(x=>`<div class="rti${x.on?' on':''}" data-rid="${esc(x.r.id)}"><span class="rtck" aria-hidden="true">${x.on?'✓':'+'}</span><span class="rtt"><b>${x.em?esc(x.em)+' ':''}${esc(x.t||'')}</b><small>${repLabel(x.r)}${x.time?' · '+x.time:''}</small></span><button type="button" class="tmore" data-rtm aria-label="더보기">⋯</button></div>`).join(''):'<p class="empty">반복 일정이 없어요</p>'})}
 queueMicrotask(()=>[$('#rtplist')].forEach(sec=>sec.addEventListener('click',e=>{const row=e.target.closest('[data-rid]');if(!row)return;const id=row.dataset.rid;
-  if(e.target.closest('[data-rtm]')){const rc=e.target.getBoundingClientRect();showCM(Math.max(8,rc.left-120),rc.bottom+4,[{t:'이 날부터 수정',f:()=>{const r=S[id];$('#rtpop').hidden=true;if(r){openTd({...r,...((TL(tsel).ov||{})[id]||{})},true);TE.it=r;TE.fromHere=true;$('#tdft').textContent+=' · 이 날부터 수정'}}},{t:'삭제',dan:1,f:()=>setTimeout(()=>showCM(Math.max(8,rc.left-160),rc.bottom+4,[{t:'미완료 할 일만 삭제',dan:1,f:()=>rtDelOpen(id)},{t:'전체 삭제 (지난 기록 포함)',dan:1,f:()=>rtDelAll(id)}]),0)}]);return}
+  if(e.target.closest('[data-rtm]')){const rc=e.target.getBoundingClientRect();showCM(Math.max(8,rc.left-120),rc.bottom+4,[{t:'수정',f:()=>{const r=S[id];$('#rtpop').hidden=true;if(r){openTd(r,true);TE.it=r}}},{t:'삭제',dan:1,f:()=>rtAsk('반복 일정 삭제',[{t:'오늘부터 삭제',dan:1,f:()=>{rtDelFrom(id,today());toast('오늘부터 삭제')}},{t:'미완료된 것만 삭제',dan:1,f:()=>rtDelOpen(id)}])}]);return}
   if(row.classList.contains('on'))tdDeact(id);else{const d=TL(tsel);put('tl_'+tsel,{...d,act:{...(d.act||{}),[id]:true}})}})));
 
 /* 관리 박스 전체 삭제 */
@@ -3262,6 +3263,17 @@ $('#mjdx').addEventListener('click',()=>{$('#mjdlg').hidden=true});$('#mjdlg').a
 $('#hwview').addEventListener('click',e=>{if(e.target.closest('[data-hwopen]')){e.stopPropagation();$('#hwedit').click();return}
   if(e.target.closest('[data-mjset]')){e.stopPropagation();renderMJ();$('#mjdlg').hidden=false;return}
   if(e.target.closest('[data-mjtake]')){e.stopPropagation();const m=MJ(),L=new Set(m.list||[]);if(L.has(tsel))L.delete(tsel);else L.add(tsel);put('mj',{...m,list:[...L].sort()});return}},true);
+
+/* 반복 일정: 삭제·수정 시 선택 팝업 */
+document.body.insertAdjacentHTML('beforeend',`<div class="dlg" id="rtask" hidden><div class="cpanel"><h3 id="rtaskt"></h3><div class="rtaskb" id="rtaskb"></div><div class="btns"><button type="button" id="rtaskx">취소</button></div></div></div>`);
+let RTA=[];function rtAsk(t,ops){RTA=ops;$('#rtaskt').textContent=t;$('#rtaskb').innerHTML=ops.map((o,i)=>`<button type="button" class="${o.dan?'dan':'pri'}" data-rta="${i}">${esc(o.t)}</button>`).join('');$('#rtask').hidden=false}
+$('#rtaskx').addEventListener('click',()=>{$('#rtask').hidden=true});$('#rtask').addEventListener('click',e=>{if(e.target.id==='rtask'){$('#rtask').hidden=true;return}const b=e.target.closest('[data-rta]');if(!b)return;$('#rtask').hidden=true;const o=RTA[+b.dataset.rta];if(o)o.f()});
+function rtDelFrom(id,ds){const d=TL(ds),ac={...(d.act||{})},dn={...(d.done||{})},vl={...(d.vals||{})};delete ac[id];delete vl[id];Object.keys(dn).forEach(k=>{if(k===id||k.startsWith(id+':'))delete dn[k]});put('tl_'+ds,{...d,act:ac,done:dn,vals:vl});endRt(id,ds)}
+TF.addEventListener('submit',e=>{if(!(TE&&TE.isR&&TE.it&&TE.rp)||TE.rtOk)return;e.preventDefault();e.stopImmediatePropagation();if(!TF.t.value.trim()){TF.t.focus();return}const old={...(S[TE.it.id]||{})};
+  rtAsk('반복 일정 수정',[{t:'오늘부터 적용',f:()=>{const keep=tsel;TE.rtOk=true;TE.fromHere=true;tsel=today();try{TF.requestSubmit()}finally{tsel=keep;TE&&(TE.rtOk=false)}renderTodo()}},
+    {t:'미완료된 것부터 적용',f:()=>{TE.rtOk=true;TE.fromHere=false;const id=old.id;try{TF.requestSubmit()}finally{TE&&(TE.rtOk=false)}
+      const isD=d=>{const dn=d.done||{},vl=d.vals||{};return !!dn[id]||!!vl[id]||Object.keys(dn).some(k=>k.startsWith(id+':')&&dn[k])};
+      items('tl_').forEach(d=>{if(!isD(d))return;const ov={...(d.ov||{})};ov[id]={t:old.t,time:old.time||'',em:old.em||'',...(ov[id]||{})};put(d.id,{...d,ov})})}}])},true);
 addEventListener('hashchange',route);route();render();cardsAnchor();
 }
 </script>
