@@ -682,6 +682,7 @@ html body #todo #hcard .mjline{gap:18px!important}html body #todo #hcard .mjline
 html body #todo #hcard .mjline .mjn+.mjtake{margin-left:26px!important}
 html body #rtask .cpanel{width:min(100%,360px)}html body #rtask .rtaskb{display:grid;gap:8px;margin:12px 0 6px}html body #rtask .rtaskb button{min-height:46px;width:100%}
 html body #txlist .tag.lnk{color:var(--pos,#00a870)!important;border:1px solid currentColor!important;background:transparent!important}
+html body #inf label[hidden]{display:none!important}
 #pg .msel{outline:2px solid var(--blue)!important;outline-offset:-2px;box-shadow:inset 0 0 0 3px #ffffffaa}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:#111;color:var(--lime);border-radius:999px;padding:10px 18px;font-size:12px;pointer-events:none}.toast[hidden]{display:none}
 .impbar #impx{background:none;color:#fff;min-height:32px;padding:0 8px}
@@ -1505,7 +1506,7 @@ const KICO2={stash:'<path d="M19 10c0-3.3-3.1-6-7-6S5 6.7 5 10c0 2 1.1 3.7 2.8 4
 const kico=(k,c)=>`<i class="kico" style="background:${c};color:${k==='cash'?'#000':'#fff'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${KICO[k]||KICO2[k]||''}</svg></i>`;
 function syncInk(){}
 const dim=ym=>{const[y,m]=ym.split('-').map(Number);return new Date(y,m,0).getDate()};
-function incRows(ym){const td=today(),rows=items('in_').filter(d=>d.date&&(d.nx?addM(d.date.slice(0,7),1):d.date.slice(0,7))===ym).map(d=>({...d,exp:d.date>td}));
+function incRows(ym){const td=today(),rows=items('in_').filter(d=>d.date?(d.nx?addM(d.date.slice(0,7),1):d.date.slice(0,7))===ym:(!isRcv(d)&&ym===td.slice(0,7))).map(d=>({...d,date:d.date||'',exp:!!d.date&&d.date>td}));
   items('ri_').forEach(r=>{const rm=r.nx?addM(ym,-1):ym;if(!r.from||r.from>rm||(r.skip||[]).includes(rm)||rows.some(d=>d.src===r.id))return;
     rows.push({id:r.id,virt:1,exp:1,nx:!!r.nx,kind:r.kind,sub:r.sub,desc:r.desc,place:r.place,amt:r.amt||0,stash:!!r.stash,sa:r.sa||0,date:rm+'-'+pad(Math.min(r.day||1,dim(rm)))})});return rows}
 const stA=d=>d.stash?Math.min(d.amt||0,d.sa>0?d.sa:(d.amt||0)):0;
@@ -1771,12 +1772,12 @@ function inEditEnd(){INE=null;RIE=null;$$('#rilist .editing').forEach(x=>x.class
 function inEdit(d){INE=d.id;IF.date.value=d.date;const big=(d.sub||'').split('/')[0];if(I2.some(c=>c[0]===big)){$('#in_big').value=big;fillISub(d.sub)}IF.place.value=d.place||'';IF.desc.value=d.desc||'';IF.amt.value=fmt(d.amt);IF.rep.checked=false;IF.rep.closest('label').hidden=true;$('#stashw').hidden=false;IF.stash.checked=!!d.stash;IF.sa.value=d.sa?fmt(d.sa):'';saUp();IF.nx.checked=!!d.nx;
   IF.querySelector('button[type=submit]').textContent='수정';$('#incancel').hidden=false;$$('#inlist .editing').forEach(x=>x.classList.remove('editing'));const row=$(`#inlist [data-id="${CSS.escape(d.id)}"]`);if(row)row.classList.add('editing');IF.scrollIntoView({behavior:'smooth',block:'start'})}
 $('#incancel').addEventListener('click',inEditEnd);
-$('#inlist').addEventListener('click',e=>{{const rb=e.target.closest('[data-rcv],[data-rcvx]');if(rb){const r=rb.closest('.tr[data-id]'),d=r&&S[r.dataset.id];if(d)put(d.id,{...d,rcv:rb.hasAttribute('data-rcv')});return}}if(e.target.closest('.stars,[data-del],[data-ok]'))return;const r=e.target.closest('.tr[data-id]');if(!r||r.dataset.virt)return;const d=S[r.dataset.id];if(d&&d.id.startsWith('in_'))inEdit(d)});
+$('#inlist').addEventListener('click',e=>{{const rb=e.target.closest('[data-rcv],[data-rcvx]');if(rb){const r=rb.closest('.tr[data-id]'),d=r&&S[r.dataset.id];if(d){const on=rb.hasAttribute('data-rcv');put(d.id,{...d,rcv:on,date:on?(d.date||today()):(isSettle(d.sub)?'':d.date)})}return}}if(e.target.closest('.stars,[data-del],[data-ok]'))return;const r=e.target.closest('.tr[data-id]');if(!r||r.dataset.virt)return;const d=S[r.dataset.id];if(d&&d.id.startsWith('in_'))inEdit(d)});
 IF.addEventListener('submit',e=>{e.preventDefault();const amt=num(IF.amt.value);if(!amt){IF.amt.focus();return}
   if(RIE){const r=S[RIE];if(r)put(RIE,{...r,nx:IF.nx.checked,kind:kindOf(IF.sub.value),sub:IF.sub.value,stash:IF.stash.checked,sa:IF.stash.checked?num(IF.sa.value):0,place:IF.place.value.trim(),desc:IF.desc.value.trim(),amt,day:+IF.date.value.slice(8)});IF.rep.checked=false;inEditEnd();render();toast('고정 수익 수정됨');return}
-  if(INE){const o=S[INE];if(o)put(INE,{...o,nx:IF.nx.checked,date:IF.date.value,kind:kindOf(IF.sub.value),sub:IF.sub.value,stash:IF.stash.checked,sa:IF.stash.checked?num(IF.sa.value):0,place:IF.place.value.trim(),desc:IF.desc.value.trim(),amt});cur=IF.nx.checked?addM(IF.date.value.slice(0,7),1):IF.date.value.slice(0,7);inEditEnd();render();toast('수정됨');return}
+  if(INE){const o=S[INE];if(o)put(INE,{...o,nx:IF.nx.checked,date:isSettle(IF.sub.value)&&!isRcv(o)?'':(IF.date.value||o.date||today()),kind:kindOf(IF.sub.value),sub:IF.sub.value,stash:IF.stash.checked,sa:IF.stash.checked?num(IF.sa.value):0,place:IF.place.value.trim(),desc:IF.desc.value.trim(),amt});cur=IF.nx.checked?addM(IF.date.value.slice(0,7),1):IF.date.value.slice(0,7);inEditEnd();render();toast('수정됨');return}
   const ym=IF.date.value.slice(0,7);if(IF.rep.checked){put('ri_'+uid(),{nx:IF.nx.checked,kind:kindOf(IF.sub.value),sub:IF.sub.value,stash:IF.stash.checked,sa:IF.stash.checked?num(IF.sa.value):0,place:IF.place.value.trim(),desc:IF.desc.value.trim(),amt,day:+IF.date.value.slice(8),from:ym,o:Date.now()});IF.rep.checked=false}
-  else{put('in_'+uid(),{rcv:false,nx:IF.nx.checked,date:IF.date.value,kind:kindOf(IF.sub.value),sub:IF.sub.value,stash:IF.stash.checked,sa:IF.stash.checked?num(IF.sa.value):0,place:IF.place.value.trim(),desc:IF.desc.value.trim(),amt,o:Date.now()});render()}IF.desc.value='';IF.place.value='';IF.amt.value='';IF.sa.value='';IF.desc.focus()});
+  else{put('in_'+uid(),{rcv:false,nx:IF.nx.checked,date:isSettle(IF.sub.value)?'':IF.date.value,kind:kindOf(IF.sub.value),sub:IF.sub.value,stash:IF.stash.checked,sa:IF.stash.checked?num(IF.sa.value):0,place:IF.place.value.trim(),desc:IF.desc.value.trim(),amt,o:Date.now()});render()}IF.desc.value='';IF.place.value='';IF.amt.value='';IF.sa.value='';IF.desc.focus()});
 IF.amt.addEventListener('blur',()=>{const v=num(IF.amt.value);IF.amt.value=v?fmt(v):''});
 $('#inchips').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;(INS.has(b.dataset.k)?INS.delete(b.dataset.k):INS.add(b.dataset.k));renderIncome()});
 function renderIncome(){const I=incOf(cur);
@@ -3282,9 +3283,13 @@ const txLinkSub=s=>{s=s||'';if(/결제대행/.test(s))return '정산/결제대�
 const txLinkId=id=>'in_tx_'+String(id).replace(/^tx_/,'');
 {const _put=put,_del=del;
   put=function(k,v,...a){const r=_put.call(this,k,v,...a);try{if(typeof k==='string'&&k.startsWith('tx_')&&v){const lid=txLinkId(k),ls=txLinkSub(v.sub),ex=S[lid];
-      if(ls){const n={id:lid,date:v.date,amt:v.amt||0,desc:v.desc||v.place||'',place:'',sub:ls,kind:'cash',txSrc:k,rcv:ex?!!ex.rcv:false,o:ex?ex.o:Date.now()};if(!ex||ex.date!==n.date||ex.amt!==n.amt||ex.desc!==n.desc||ex.sub!==n.sub)_put(lid,n)}
+      if(ls){const n={id:lid,date:ex&&ex.rcv?ex.date:'',amt:v.amt||0,desc:v.desc||v.place||'',place:'',sub:ls,kind:'cash',txSrc:k,rcv:ex?!!ex.rcv:false,o:ex?ex.o:Date.now()};if(!ex||ex.date!==n.date||ex.amt!==n.amt||ex.desc!==n.desc||ex.sub!==n.sub)_put(lid,n)}
       else if(ex&&ex.txSrc===k)_del(lid)}}catch(_){}return r};
   del=function(k,...a){const r=_del.call(this,k,...a);try{if(typeof k==='string'&&k.startsWith('tx_')){const lid=txLinkId(k);if(S[lid]&&S[lid].txSrc===k)_del(lid)}}catch(_){}return r}}
+
+/* 정산 수익은 날짜 입력 숨김 */
+function inDateVis(){const l=IF.date&&IF.date.closest('label');if(l)l.hidden=isSettle(IF.sub.value)&&!(INE&&S[INE]&&isRcv(S[INE]))}
+IF.addEventListener('change',inDateVis);IF.addEventListener('input',e=>{if(e.target===IF.sub)inDateVis()});setInterval(()=>{if(location.hash==='#income')inDateVis()},800);
 addEventListener('hashchange',route);route();render();cardsAnchor();
 }
 </script>
