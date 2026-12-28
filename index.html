@@ -733,6 +733,7 @@ html body #todo #tdcard>h3,html body #todo #mgcard>h3{display:flex!important;ali
 html body #pg .hd.today.sun,html body #pg .hd.today.phol,html body #pg .hd.today.hol{color:var(--neg,#ff2d55)!important}html body #pg .hd.today.we:not(.sun):not(.phol):not(.wb){color:#111}
 html body #dash .f output{padding-right:0!important}
 html body #dash .wgrid th.sun,html body #dash .wgrid th.sun *{color:var(--neg,#ff2d55)!important}html body #dash .wgrid th.sat{color:var(--blue,#1d4ed8)!important}
+html body #todo #tdcard .twc .twl.st{text-decoration:line-through;color:var(--mut)}html body #todo #tdcard .twc .twl{min-height:1.45em}
 #pg .msel{outline:2px solid var(--blue)!important;outline-offset:-2px;box-shadow:inset 0 0 0 3px #ffffffaa}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:#111;color:var(--lime);border-radius:999px;padding:10px 18px;font-size:12px;pointer-events:none}.toast[hidden]{display:none}
 .impbar #impx{background:none;color:#fff;min-height:32px;padding:0 8px}
@@ -3371,11 +3372,35 @@ function renderTW(){const w=$('#twwrap');if(!w)return;const on=!!(S.twui||{}).on
   const mon=mpMon(tsel),doc=S['tw_'+mon]||{},D7=Array.from({length:7},(_,i)=>addD(mon,i)),td=today();
   $('#twwk').textContent=`${+mon.slice(5,7)}/${+mon.slice(8)} ~ ${+D7[6].slice(5,7)}/${+D7[6].slice(8)}`;
   const g=$('#twgrid');if(document.activeElement&&g.contains(document.activeElement))return;
-  g.innerHTML=D7.map(ds=>{const w=wdOf(ds),v=((doc.d||{})[ds]||{}).x||'';return `<div class="mpday${ds===td?' td':''}"><div class="mpdh twdh${wkC(ds,w)}">${WD[w]} <small>${+ds.slice(8)}</small></div><div class="mpc twc" contenteditable="plaintext-only" spellcheck="false" data-twd="${ds}">${esc(v)}</div></div>`}).join('');
+  g.innerHTML=D7.map(ds=>{const w=wdOf(ds),v=((doc.d||{})[ds]||{}).x||'';return `<div class="mpday${ds===td?' td':''}"><div class="mpdh twdh${wkC(ds,w)}">${WD[w]} <small>${+ds.slice(8)}</small></div><div class="mpc twc" contenteditable="true" spellcheck="false" data-twd="${ds}">${twHtml(v)}</div></div>`}).join('');
   const tdb=g.querySelector('.mpday.td');if(tdb&&g.scrollWidth>g.clientWidth)g.scrollLeft=Math.max(0,tdb.offsetLeft-g.offsetLeft-4)}
 $('#twbtn').addEventListener('click',()=>{put('twui',{on:!(S.twui||{}).on});setTimeout(renderTW,0)});
-$('#twgrid').addEventListener('focusout',e=>{const c=e.target.closest&&e.target.closest('[data-twd]');if(!c)return;const ds=c.dataset.twd,mon=mpMon(ds),doc=S['tw_'+mon]||{},d={...(doc.d||{})},v=c.innerText.replace(/\n+$/,'').trim();if(((d[ds]||{}).x||'')===v)return;d[ds]={x:v};put('tw_'+mon,{...doc,d})});
+$('#twgrid').addEventListener('focusout',e=>{const c=e.target.closest&&e.target.closest('[data-twd]');if(!c)return;const ds=c.dataset.twd,mon=mpMon(ds),doc=S['tw_'+mon]||{},d={...(doc.d||{})},v=twRead(c);if(!v)c.innerHTML='';if(((d[ds]||{}).x||'')===v)return;d[ds]={x:v};put('tw_'+mon,{...doc,d})});
 $('#twgrid').addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('[data-twd]');if(!c)return;if(e.key==='Escape')c.blur();if(e.key==='Tab'){e.preventDefault();const all=$$('#twgrid [data-twd]'),i=all.indexOf(c),n=all[i+(e.shiftKey?-1:1)],nd=n&&n.dataset.twd;c.blur();if(nd)setTimeout(()=>{const t=$(`#twgrid [data-twd="${nd}"]`);if(t)t.focus()},0)}});
+
+/* 이번 주 할 일: 줄 단위 취소선 (Cmd/Ctrl+Shift+X), 저장은 줄 앞 ~~ */
+function twHtml(v){if(!v)return'';return v.split('\n').map(l=>{const st=l.startsWith('~~'),t=st?l.slice(2):l;return `<div class="twl${st?' st':''}">${t?esc(t):'<br>'}</div>`}).join('')}
+function twRead(c){const L=[];let cur=null;
+  c.childNodes.forEach(n=>{if(n.nodeType===3||(n.nodeType===1&&!/^(DIV|P|BR)$/.test(n.nodeName))){if(!cur){cur={t:'',s:false};L.push(cur)}cur.t+=n.textContent}
+    else if(n.nodeName==='BR'){if(!cur)L.push({t:'',s:false});cur=null}
+    else{const s=n.classList.contains('st');n.innerText.replace(/\n$/,'').split('\n').forEach(t=>L.push({t,s}));cur=null}});
+  while(L.length&&!L.at(-1).t.trim())L.pop();while(L.length&&!L[0].t.trim())L.shift();
+  return L.map(l=>(l.s&&l.t.trim()?'~~':'')+l.t.replace(/\s+$/,'')).join('\n')}
+function twNorm(c){const sel=getSelection(),an=sel.anchorNode,ao=sel.anchorOffset;let wrap=null,moved=false;
+  [...c.childNodes].forEach(n=>{if(n.nodeType===1&&/^(DIV|P)$/.test(n.nodeName)){if(!n.classList.contains('twl'))n.classList.add('twl');wrap=null;return}
+    if(n.nodeName==='BR'&&wrap){wrap.appendChild(n);wrap=null;moved=true;return}
+    if(!wrap){wrap=document.createElement('div');wrap.className='twl';c.insertBefore(wrap,n)}wrap.appendChild(n);moved=true});
+  if(moved&&an&&c.contains(an))try{sel.collapse(an,ao)}catch(_){}}
+function twLineOf(c,n){while(n&&n.parentNode!==c)n=n.parentNode;return n&&n.nodeType===1?n:null}
+$('#twgrid').addEventListener('focusin',e=>{const c=e.target.closest&&e.target.closest('[data-twd]');if(!c||c.firstChild)return;c.innerHTML='<div class="twl"><br></div>';const r=document.createRange();r.setStart(c.firstChild,0);r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r)});
+$('#twgrid').addEventListener('input',e=>{const c=e.target.closest&&e.target.closest('[data-twd]');if(!c)return;twNorm(c);
+  if(e.inputType==='insertParagraph'){const ln=twLineOf(c,getSelection().anchorNode);if(ln&&!ln.textContent.trim())ln.classList.remove('st')}});
+$('#twgrid').addEventListener('paste',e=>{const c=e.target.closest&&e.target.closest('[data-twd]');if(!c)return;e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,t)});
+$('#twgrid').addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('[data-twd]');if(!c)return;
+  if((e.metaKey||e.ctrlKey)&&e.shiftKey&&e.code==='KeyX'){e.preventDefault();twNorm(c);const sel=getSelection();if(!sel.rangeCount)return;const r=sel.getRangeAt(0);
+    let L=[...c.children].filter(d=>r.intersectsNode(d));if(!L.length){const ln=twLineOf(c,sel.anchorNode);if(ln)L=[ln]}
+    if(!L.length)return;const on=!L.every(d=>d.classList.contains('st'));L.forEach(d=>d.classList.toggle('st',on))}
+  if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&/^Key[BIU]$/.test(e.code))e.preventDefault()});
 
 /* 수익: 비상금 카테고리면 세부 카테고리 잠금 */
 function inSubLock(){const b=$('#in_big'),sb=IF.sub;if(!b||!sb)return;const on=b.value==='비상금';sb.disabled=false;sb.classList.remove('locked');sb.classList.toggle('subhide',on);const lw=sb.closest('label');if(lw)lw.classList.toggle('subhide',on)}
