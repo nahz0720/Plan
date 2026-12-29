@@ -1246,6 +1246,8 @@ html body .chead>#cset{border-radius:50%!important}
 /* 사용처·내용: 평소엔 오른쪽 정렬, 입력할 때는 왼쪽에서 시작 */
 html body form#txf#txf#txf#txf#txf#txf.tx label>input[name=place],html body form#txf#txf#txf#txf#txf#txf.tx label>input[name=desc],html body form#inf#inf#inf#inf#inf#inf.tx label>input[name=place],html body form#inf#inf#inf#inf#inf#inf.tx label>input[name=desc],html body form#svf#svf#svf#svf#svf#svf.tx label>input[name=place],html body form#svf#svf#svf#svf#svf#svf.tx label>input[name=desc]{text-align:right!important;text-align-last:right!important}
 html body form#txf#txf#txf#txf#txf#txf.tx label>input[name=place]:focus,html body form#txf#txf#txf#txf#txf#txf.tx label>input[name=desc]:focus,html body form#inf#inf#inf#inf#inf#inf.tx label>input[name=place]:focus,html body form#inf#inf#inf#inf#inf#inf.tx label>input[name=desc]:focus,html body form#svf#svf#svf#svf#svf#svf.tx label>input[name=place]:focus,html body form#svf#svf#svf#svf#svf#svf.tx label>input[name=desc]:focus{text-align:left!important;text-align-last:left!important}
+html body #tdrec{display:none!important}
+html body .chead .mnav .mlabel.mlgo{cursor:pointer;text-decoration:underline;text-decoration-color:var(--lime);text-decoration-thickness:4px;text-underline-offset:3px}
 #pg .msel{outline:2px solid var(--blue)!important;outline-offset:-2px;box-shadow:inset 0 0 0 3px #ffffffaa}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:#111;color:var(--lime);border-radius:999px;padding:10px 18px;font-size:12px;pointer-events:none}.toast[hidden]{display:none}
 .impbar #impx{background:none;color:#fff;min-height:32px;padding:0 8px}
@@ -4261,6 +4263,10 @@ window.calcExpr=function(v){const t=String(v||'').replace(/[,원\s]/g,'').replac
  const _r=render;render=function(...a){const r=_r.apply(this,a);try{fix()}catch(_){}return r};setTimeout(()=>{try{fix()}catch(_){}},0)}
 /* 탭 이동·첫 화면에서 주소(#) 때문에 화면이 내려가 제목이 메뉴 뒤로 숨는 것 막기 */
 {const top=()=>{try{scrollTo(0,0)}catch(_){}};addEventListener('hashchange',()=>{top();setTimeout(top,0)});setTimeout(top,0);setTimeout(top,150)}
+/* 장부: 다른 달을 볼 때 날짜를 누르면 이번 달로 */
+{const mark=()=>{const now=cur===today().slice(0,7);$$('.chead .mnav .mlabel').forEach(l=>{l.classList.toggle('mlgo',!now);l.title=now?'':'눌러서 이번 달로';l.setAttribute('role',now?'':'button')})};
+ document.addEventListener('click',e=>{const l=e.target.closest('.chead .mnav .mlabel.mlgo');if(!l)return;cur=today().slice(0,7);render()});
+ const _r=render;render=function(...a){const r=_r.apply(this,a);try{mark()}catch(_){}return r};setTimeout(()=>{try{mark()}catch(_){}},0)}
 /* 비상금 잔액보다 많이 꺼내지 않기 */
 function stashAvail(back){const td=today(),st=stashOf(td.slice(0,7)),man=items('tx_').filter(t=>t.sv&&!t.svin&&t.date&&t.date<=td).reduce((a,t)=>a+(t.amt||0),0);let fo=0;items('in_').forEach(d=>{if(isFundIn(d.sub)&&(!isRcv(d)||!d.date||d.date>td))fo+=d.amt||0});return Math.max(0,st.bal-man-fo+(back||0))}
 function stashWarn(av){$('#rcvinfo_t').textContent='비상금이 부족해요';$('#rcvinfo_d').innerHTML=`지금 꺼낼 수 있는 비상금은 <b>${won(av)}</b>이에요.<br>이보다 큰 금액은 넣을 수 없어요.<br><small>총 저축 게이지의 부업·외주 금액에서 아직 처리 안 된 가져오기(받을 돈·예정)를 뺀 금액이에요.</small>`;$('#rcvinfo').hidden=false}
