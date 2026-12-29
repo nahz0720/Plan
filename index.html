@@ -1146,6 +1146,58 @@ html body #dash .wrap>#dgoal.glyr{margin:20px 0 14px!important}
 html body #dash#dash .wrap>#dgoal+#groups{margin-top:14px!important}
 html body #dash#dash#dash#dash .trio>.box #d_stash,html body #dash#dash#dash#dash .trio>.box .topspend{display:none!important}
 html body #dash#dash#dash .remb #t_svinc,html body #dash#dash#dash .remb .carryl.cz{display:none!important}
+html body .rfsum,html body #save#save#save .svr .rfb{display:none!important}
+html body #save#save#save .svr .rfok{cursor:pointer}
+html body #save#save#save#save .tr.svr{grid-template-columns:62px minmax(0,1fr) auto auto!important;column-gap:10px}
+html body #save#save .svlist h3 .xfall{margin-left:10px;margin-right:auto;height:26px;padding:0 12px;border-radius:999px;border:1px solid var(--ink);background:#fff;color:var(--ink);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}html body #save#save .svlist h3 .xfall:hover{background:var(--ink);color:#fff}
+html body #save#save#save .svr .rfgo.xfun{border-color:#c9cbd2!important;color:var(--mut)!important;background:#fff!important}html body #save#save#save .svr .rfgo.xfun:hover{border-color:var(--ink)!important;color:var(--ink)!important}
+html body #save#save .svlist h3 .xfsum{margin-left:8px;margin-right:auto;font-size:10px;font-weight:700;line-height:1.5;color:#fff;background:#111;border:0;border-radius:999px;padding:1px 7px;white-space:nowrap}html body #save#save .svlist h3 .xfsum b{font-weight:700;color:#fff}
+html body #save#save#save .svr .rfgo.xfun,html body #save#save#save .svr .rfgo.xfun:hover,html body #save#save#save .svr .rfgo.xfun:focus{border:1px solid #d5d7dd!important;background:#fff!important;color:#b0b2b9!important;box-shadow:none!important;outline:0!important;cursor:default}
+html body #save#save#save .svr .okb.xfb{justify-self:end;height:30px;min-height:30px;padding:0 13px;margin:0;border-radius:999px;font-size:12px;white-space:nowrap;cursor:pointer}html body #save#save#save .svr .okb.xfb:not(.undo){font-weight:700}
+/* 현황: 남은 금액 왼쪽 | 오른쪽 위 수익·지출, 아래 총 저축 */
+html body #dash#dash#dash#dash .trio{display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr)!important;grid-template-areas:"rem inc out" "rem sv sv"!important;grid-auto-flow:row!important}
+html body #dash#dash#dash#dash .trio>.box:nth-child(1){grid-area:inc!important}
+html body #dash#dash#dash#dash .trio>.box:nth-child(2){grid-area:out!important}
+html body #dash#dash#dash#dash .trio>.box.svb{grid-area:sv!important}
+html body #dash#dash#dash#dash .trio>.box.remb{grid-area:rem!important;grid-column:auto!important;display:flex!important;flex-direction:column!important;gap:14px}
+html body #dash#dash#dash#dash .trio>.box.remb>*{width:auto!important;max-width:none!important}
+html body #dash#dash#dash#dash .trio>.box.remb .rem3{border-left:0!important;padding-left:0!important;margin-left:0!important;border-top:1px solid var(--line);padding-top:12px!important;margin-top:auto}
+@media (max-width:860px){html body #dash#dash#dash#dash .trio{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-areas:"rem rem" "inc out" "sv sv"!important}}
+html body #dash#dash#dash#dash .trio>.box{border:0!important;box-shadow:none!important}
+html body #dash#dash#dash#dash .trio>.box.remb{border-right:1px solid var(--line)!important}
+html body #dash#dash#dash#dash .trio>.box:nth-child(2){border-left:1px solid var(--line)!important}
+html body #dash#dash#dash#dash .trio>.box.svb{border-top:1px solid var(--line)!important}
+html body #dash#dash#dash#dash .trio>.box.remb::after,html body #dash#dash#dash#dash .trio>.box.remb::before{display:none!important}
+@media (max-width:860px){html body #dash#dash#dash#dash .trio>.box.remb{border-right:0!important;border-bottom:1px solid var(--line)!important}}
+html body #dash#dash#dash#dash .trio{padding:18px 18px!important;row-gap:0!important;column-gap:0!important}
+html body #dash#dash#dash#dash .trio>.box{padding:8px 22px!important;margin:0!important;border-radius:0!important}
+html body #dash#dash#dash#dash .trio>.box.remb{padding-left:4px!important}
+html body #dash#dash#dash#dash .trio>.box:nth-child(2),html body #dash#dash#dash#dash .trio>.box.svb{padding-right:4px!important}
+html body #dash#dash#dash#dash .trio>.box:nth-child(1),html body #dash#dash#dash#dash .trio>.box:nth-child(2){padding-bottom:20px!important}
+html body #dash#dash#dash#dash .trio>.box.svb{padding-top:20px!important}
+@media (max-width:860px){html body #dash#dash#dash#dash .trio>.box{padding:14px 4px!important}html body #dash#dash#dash#dash .trio>.box:nth-child(1){padding-right:14px!important}html body #dash#dash#dash#dash .trio>.box:nth-child(2){padding-left:14px!important}}
+@media (max-width:860px){html body #dash#dash#dash#dash .trio{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"rem" "inc" "out" "sv"!important;padding:6px 16px!important}
+html body #dash#dash#dash#dash .trio>.box,html body #dash#dash#dash#dash .trio>.box:nth-child(1),html body #dash#dash#dash#dash .trio>.box:nth-child(2),html body #dash#dash#dash#dash .trio>.box.svb{padding:16px 0!important;border:0!important;border-top:1px solid var(--line)!important}
+html body #dash#dash#dash#dash .trio>.box.remb{border-top:0!important}}
+html body #dash#dash#dash .wrap>#dgoal:not(.glyr){background:#fff!important;border:1px solid var(--ink)!important;color:#111!important}html body #dash#dash#dash .wrap>#dgoal:not(.glyr) .empty,html body #dash#dash#dash .wrap>#dgoal:not(.glyr) small{color:#3a3b2a!important}html body #dash#dash#dash .wrap>#dgoal:not(.glyr) .h3r button,html body #dash#dash#dash .wrap>#dgoal:not(.glyr) .cgear{background:transparent!important;border-color:#111!important;color:#111!important}
+html body #dash#dash#dash .wrap>#dgoal:not(.glyr){border:0!important;box-shadow:0 0 0 1.5px var(--ink) inset!important}html body #dash#dash#dash #dgoal .glcnt{display:none!important}
+html body #dash#dash#dash .svb #sg_body .svgl,html body #save#save#save .svgl{display:flex!important;align-items:center!important;justify-content:flex-end!important;text-align:right!important;margin:4px 0 8px!important;gap:6px}html body #dash#dash#dash .svb .svgl .sgdd,html body #save#save#save .svgl .sgdd{order:2;margin:0!important}html body #dash#dash#dash .svb #sg_body .sgbar,html body #save#save#save .sgbar{margin-bottom:18px!important}html body #dash#dash#dash .svb .svgl .sgleft,html body #save#save#save .svgl .sgleft{order:1;font-size:12px!important}html body #dash#dash#dash .svb .svgl .sgleft b,html body #save#save#save .svgl .sgleft b{font-size:13px!important}html body #dash#dash#dash .svb #sg_body .svgl+.f,html body #dash#dash#dash .svb #sg_body .sgbar+.f{border-top:0!important}
+html body #dash#dash#dash#dash .trio>.box.remb .rem3{border-top:0!important;padding-top:0!important}
+html body #dash#dash#dash #dgoal .glit .glfrom{margin-left:-4px!important}
+/* 현황 총 저축: C안 (게이지 아래 같은 색 이름·금액 한 줄) */
+html body #dash#dash#dash#dash .trio>.box.svb{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;column-gap:16px!important;align-content:start}
+html body #dash#dash#dash#dash .trio>.box.svb>*{grid-column:1/-1}
+html body #dash#dash#dash#dash .trio>.box.svb>#t_sv,html body #dash#dash#dash#dash .trio>.box.svb>#c_sv{grid-column:1}
+html body #dash#dash#dash#dash .trio>.box.svb>#sg_body{display:contents!important}
+html body #dash#dash#dash#dash .trio>.box.svb #sg_body>.svgl{grid-column:2;grid-row:2/span 2;align-self:end;margin:0 0 2px!important}
+html body #dash#dash#dash#dash .trio>.box.svb #sg_body>.sgbar{grid-column:1/-1;height:12px!important;margin:14px 0 12px!important}
+html body #dash#dash#dash#dash .trio>.box.svb #sg_body>.svleg{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 22px}
+html body #dash#dash#dash#dash .trio>.box.svb .svleg>.f{display:inline-flex!important;align-items:center;gap:6px;border:0!important;padding:0!important;margin:0!important;font-size:12px;width:auto!important;grid-template-columns:none!important}
+html body #dash#dash#dash#dash .trio>.box.svb .svleg>.f>span{display:inline-flex;align-items:center;color:var(--ink)}
+html body #dash#dash#dash#dash .trio>.box.svb .svleg>.f>output{font-weight:700;font-size:12px}
+html body #dash#dash#dash#dash .trio>.box.svb>h3{grid-row:1!important;order:0!important}html body #dash#dash#dash#dash .trio>.box.svb>#t_sv{grid-row:2!important;order:0!important}html body #dash#dash#dash#dash .trio>.box.svb>#c_sv{grid-row:3!important;order:0!important}html body #dash#dash#dash#dash .trio>.box.svb #sg_body>.svgl{order:0!important}html body #dash#dash#dash#dash .trio>.box.svb #sg_body>.sgbar{grid-row:4!important;order:0!important}html body #dash#dash#dash#dash .trio>.box.svb #sg_body>.svleg{grid-row:5!important;order:0!important}
+@media (max-width:860px){html body #dash#dash#dash#dash .trio>.box.svb>#c_sv{white-space:nowrap;text-align:left!important;justify-self:start!important}html body #dash#dash#dash#dash .trio>.box.svb>h3{display:flex!important}html body #dash#dash#dash#dash .trio>.box.svb #sg_body>.svgl{grid-column:1/-1!important;grid-row:4!important;justify-content:flex-start!important;margin:12px 0 0!important}html body #dash#dash#dash#dash .trio>.box.svb #sg_body>.sgbar{grid-row:5!important;margin-top:8px!important}html body #dash#dash#dash#dash .trio>.box.svb #sg_body>.svleg{grid-row:6!important;gap:6px 14px}}
+html body #dash #d_sp .f.fsub{border-top:0!important;padding-left:12px!important;font-size:12px;color:var(--mut)}html body #dash #d_sp .f.fsub output{font-weight:500;color:var(--mut)}
 #pg .msel{outline:2px solid var(--blue)!important;outline-offset:-2px;box-shadow:inset 0 0 0 3px #ffffffaa}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:#111;color:var(--lime);border-radius:999px;padding:10px 18px;font-size:12px;pointer-events:none}.toast[hidden]{display:none}
 .impbar #impx{background:none;color:#fff;min-height:32px;padding:0 8px}
@@ -2009,7 +2061,7 @@ const pxM=x=>{const cm=today().slice(0,7);return (x.m||cm)<cm?cm:x.m};
 const pxDue=ym=>items('px_').filter(x=>pxM(x)===ym).reduce((a,x)=>a+(x.amt||0),0);
 function calc(ym,depth=0){const m=M(ym),I=incOf(ym),s=SCH[ym]||{};
   const inc=I.n?I.sal+I.out+I.cash:(m.inc||0)+(m.cin||0),spend=spendOf(ym),remain=inc+(I.fin||0)-spend;
-  const cm=today().slice(0,7);let carry=m.carry;if(carry==null){const p=addM(ym,-1);carry=(depth<36&&(S['m_'+p]||SCH[p]||incRows(p).length||pxDue(p)))?(()=>{const pc=calc(p,depth+1);return pc.final-(p===cm?pc.px:0)})():0}
+  const cm=today().slice(0,7);let carry=m.carry;if(carry==null){const p=addM(ym,-1);carry=(depth<36&&(S['m_'+p]||SCH[p]||incRows(p).length||pxDue(p)))?(()=>{const pc=calc(p,depth+1);if(p!==cm)return pc.final;const pi=incOf(p);return pc.final+(pi.pend||0)+(pi.settle||0)-pc.px})():0}
   const miss=+m.miss||0,px=pxDue(ym);return{inc,spend,remain,carry,miss,px,final:remain+carry-miss-(ym>cm?px:0),loan:s.c_loan||0,save:s.c_save||0,life:s.c_life||0}}
 
 /* ---------- 대시보드 ---------- */
@@ -2051,7 +2103,7 @@ function renderDash(){renderNext();
   {const rw=(s._tx||[]).filter(x=>!x.t.fund),g={lb:0,inv:0,sub:0,etc:0,save:0,card:0,cash:0},gc={},bc={};
   rw.forEach(x=>{const t=x.t,a=x.a,cs=!t.card||t.card==='cash'||t.card==='acct';const sb=t.sub||'';if(subCat(sb)==='loan'||t.cat==='loan'||sb==='금융/보험')g.lb+=a;else if(t.sv||(x.fx&&/^금융\/(저축|청약)$/.test(sb)))g.save+=a;else if(x.fx&&sb==='금융/투자')g.inv+=a;else if(x.fx&&sb.startsWith('정기결제/'))g.sub+=a;else if(x.fx)g.etc+=a;else if(cs)g.cash+=a;else{g.card+=a;gc[t.card]=(gc[t.card]||0)+a}
     const b=(t.sub||'').includes('/')?t.sub.split('/')[0]:'기타';bc[b]=(bc[b]||0)+a});
-  $('#d_sp').innerHTML=[['고정 지출 (대출, 보험)',g.lb],['고정 지출 (정기결제)',g.sub],['고정 지출 (생활, 세금, 통신)',g.etc]].map(([n,v])=>line('',n,v)).join('')+Object.entries(gc).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(([k,v])=>{const c=PAY.find(p=>p.k===k)||{n:k,c:'#888'};return `<div class="f"><span>${cdot(c)}${esc(c.n)}</span><output>${won(v)}</output></div>`}).join('')+line('','현금 (단발성)',g.cash)+(()=>{const v=pxDue(cur);return v?`<div class="f"><span><i class="fdbadge fut">나갈 돈</i></span><output>${won(v)}</output></div>`:''})()+(()=>{const c=rw.filter(x=>!x.fx&&!x.t.sv&&subCat(x.t.sub)!=='loan'&&x.t.cat!=='loan'&&x.a>0).sort((a,b)=>b.a-a.a)[0];return c?`<div class="f topspend"><span>가장 큰 결제 · ${esc([c.t.place,c.t.desc].filter(Boolean).join(' ')||'지출')}</span><output>${won(c.a)}</output></div>`:''})();
+  $('#d_sp').innerHTML=[['고정 지출 (대출, 보험)',g.lb],['고정 지출 (정기결제)',g.sub],['고정 지출 (생활, 세금, 통신)',g.etc]].map(([n,v])=>line('',n,v)).join('')+line('','카드 지출',g.card)+Object.entries(gc).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(([k,v])=>{const c=PAY.find(p=>p.k===k)||{n:k,c:'#888'};return `<div class="f fsub"><span>${cdot(c)}${esc(c.n)}</span><output>${won(v)}</output></div>`}).join('')+line('','현금 지출 (일회성)',g.cash)+(()=>{const v=pxDue(cur);return v?`<div class="f"><span><i class="fdbadge fut">나갈 돈</i></span><output>${won(v)}</output></div>`:''})()+(()=>{const c=rw.filter(x=>!x.fx&&!x.t.sv&&subCat(x.t.sub)!=='loan'&&x.t.cat!=='loan'&&x.a>0).sort((a,b)=>b.a-a.a)[0];return c?`<div class="f topspend"><span>가장 큰 결제 · ${esc([c.t.place,c.t.desc].filter(Boolean).join(' ')||'지출')}</span><output>${won(c.a)}</output></div>`:''})();
   const bl=Object.entries(bc).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),mx=bl.length?bl[0][1]:1;
   $('#d_pay').innerHTML=bl.length?`<div class="catsh"><span>카테고리별</span><button type="button" class="nxgo" data-catmore>${catOpen?'접기':'자세히'}</button></div>`+(catOpen?'':'<!--')+bl.map(([n,v])=>`<div class="catr"><span>${esc(n)}</span><i><b style="width:${Math.max(2,Math.round(v/mx*100))}%"></b></i><output>${won(v)}</output></div>`).join('')+(catOpen?'':'-->'):''}
   
@@ -3888,7 +3940,7 @@ function svOut(ym){const L=[];items('tx_').forEach(t=>{if(t.fund&&(t.date||'').s
   items('in_').forEach(d=>{if(isFundIn(d.sub)&&(d.date||'').startsWith(ym))L.push({d:d.date,k:d.fmSrc?'비상금으로 구매':'생활비로 꺼내기',n:d.desc||d.place||'',a:d.amt||0,del:d.fmSrc?null:d.id,pend:!isRcv(d)})});
   items('rx_').forEach(r=>{if(!r.fund||!r.from||r.from>ym||(r.to&&ym>r.to)||(r.skip||[]).includes(ym))return;L.push({d:rxDate(r,ym),k:'고정 지출 · 비상금',n:r.place||'',a:fundPart(r,rxAmt(r,ym)),rk:r.id+'|'+ym})});
   return L.sort((a,b)=>(b.d||'').localeCompare(a.d||''))}
-function svGauge(withTotal){const td=today(),p=svParts(),G=S.svgoal||{},g=+G.a||0,dt=G.d||'';const P=[['side','부업·외주',p.side,'#d8f23a'],['man','매달 저축',p.man,'#1f3bf5'],['reg','적금·청약',p.reg,'#14110f'],['inv','투자',p.inv,'#00c48c']];
+function svGauge(withTotal){const td=today(),p=svParts(),G=S.svgoal||{},g=+G.a||0,dt=G.d||'';const P=[['side','부업·외주',p.side,'#d8f23a'],['man','저축',p.man,'#1f3bf5'],['reg','적금·청약',p.reg,'#14110f'],['inv','투자',p.inv,'#00c48c']];
   const base=g||Math.max(1,P.reduce((a,x)=>a+Math.max(0,x[2]),0));let acc=0;const seg=P.map(x=>{const w=Math.max(0,Math.min(100-acc,Math.max(0,x[2])/base*100));acc+=w;return w?`<i style="width:${w}%;background:${x[3]}"></i>`:''}).join('');
   let dd0='';if(g&&dt){const n=Math.round((new Date(dt)-new Date(td))/864e5);dd0=n>0?'D-'+n:n===0?'D-DAY':'D+'+(-n)}const left=g?Math.max(0,g-Math.max(0,p.tot)):0;
   return `${withTotal?`<div class="svgt"><span class="sgl">총 저축</span><b class="sgv${p.tot<0?' neg':''}">${won(p.tot)}</b>`+`<button type="button" class="cgear" data-sgk="svgoal" aria-label="저축 목표 설정"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>`+`</div>`:''}<span class="sgbar sgstack">${seg}</span><div class="svgl">${g?`<span class="sgleft">${left?`목표까지 <b>${won(left)}</b> 남음`:'<b>목표 달성!</b>'}</span>`:'<span class="sgsub">⚙에서 목표를 정해 보세요</span>'}${dd0?`<span class="sgdd">${dd0}</span>`:''}</div>`+P.map(x=>`<div class="f"><span><i class="dot" style="background:${x[3]}"></i>${x[1]}</span><output class="${x[2]<0?'neg':''}">${won(x[2])}</output></div>`).join('')}
@@ -3967,7 +4019,7 @@ function renderGoals(){const td=today(),cm=td.slice(0,7);
     $$('#glgrid .glrowx').forEach((r,k)=>{if(sl[k]!=null)r.scrollLeft=sl[k]});if(keep){const n=$(`[data-glin="${keep}"]`);if(n)n.focus()}
     if(GLSC!==GLY){GLSC=GLY;setTimeout(glAnchor,0)}}
   const box=(el,ym,ttl)=>{if(!el)return;const L=glList(ym);el.hidden=!L.length;if(!L.length)return;const dn=L.filter(x=>x.done).length;el.innerHTML=`<h3><span>${ttl}</span><span class="glcnt">${dn}/${L.length}</span></h3><div class="glrow">${L.map(x=>glItem(x,ym)).join('')}</div>`};
-  box($('#dgoal'),cur,(+cur.slice(5))+'월 목표');box($('#tgoal'),(typeof tsel==='string'?tsel:td).slice(0,7),(+(typeof tsel==='string'?tsel:td).slice(5,7))+'월 목표')}
+  if(window.__dgp)window.__dgp();else box($('#dgoal'),cur,(+cur.slice(5))+'월 목표');box($('#tgoal'),(typeof tsel==='string'?tsel:td).slice(0,7),(+(typeof tsel==='string'?tsel:td).slice(5,7))+'월 목표')}
 function glAnchor(){const n=$('#glgrid .glnow');if(!n||$('#goal').hidden)return;const r=n.parentElement;r.scrollLeft=Math.max(0,n.offsetLeft-r.offsetLeft-8);n.closest('.glhalf').scrollIntoView({block:'nearest',behavior:'smooth'})}
 addEventListener('hashchange',()=>{if(location.hash==='#goal'||location.hash==='#life')setTimeout(glAnchor,60)});
 function glAdd(ym,inp){const t=(inp.value||'').trim();if(!t){inp.focus();return}glPut(ym,[...glList(ym),{id:uid(),t}]);inp.value='';setTimeout(()=>{renderGoals();const n=$(`[data-glin="${ym}"]`);if(n)n.focus()},0)}
@@ -4098,6 +4150,7 @@ document.body.insertAdjacentHTML('beforeend',`<div class="frmpop rfpop" id="rfpo
   if(yr){const y=cur.slice(0,4),tm=today().slice(0,7);let tot=0,dn=0;const cols=[];for(let i=1;i<=12;i++){const ym=y+'-'+pad(i),L=glList(ym);tot+=L.length;dn+=L.filter(x=>x.done).length;cols.push(`<div class="yrc${L.length?' has':''}${ym===tm?' yrnow':''}"><span class="yrm">${i}월</span><div class="yri">${L.map(x=>glItem(x,ym)).join('')}</div></div>`)}
    el.innerHTML=`<h3><span>${y}년 목표</span><span class="glcnt">${tot?dn+'/'+tot:''}</span></h3><div class="yrgrid">${cols.join('')}</div>`;return}
   const L=glList(cur),dn=L.filter(x=>x.done).length;el.innerHTML=`<h3><span>${+cur.slice(5)}월 목표</span><span class="h3r"><span class="glcnt">${L.length?dn+'/'+L.length:''}</span><button type="button" class="cgear" data-glset aria-label="목표 설정">${GEAR}</button></span></h3>${L.length?`<div class="glrow">${L.map(x=>glItem(x,cur)).join('')}</div>`:'<p class="empty">⚙에서 이번 달 목표를 정해 보세요</p>'}`};
+ window.__dgp=paint;
  const _r=render;render=function(...a){const r=_r.apply(this,a);try{paint()}catch(_){}return r};setTimeout(()=>{try{paint()}catch(_){}},0);
  document.body.insertAdjacentHTML('beforeend',`<div class="frmpop glpop" id="glpop" hidden><div class="frmpanel" role="dialog" aria-modal="true" aria-label="목표 설정"><div class="frmhd"><b id="glpopt"></b><button type="button" class="frmx" aria-label="닫기">✕</button></div><div class="glpb" id="glpb"></div><div class="glpadd"><input id="glpin" placeholder="새 목표 입력 후 Enter" autocomplete="off" enterkeyhint="done"><button type="button" id="glpok">추가</button></div><div class="cpbtns"><button type="button" class="cpok" id="glpdone">완료</button></div></div></div>`);
  const P=$('#glpop');let YM=null;
@@ -4133,6 +4186,23 @@ window.calcExpr=function(v){const t=String(v||'').replace(/[,원\s]/g,'').replac
  const _r=render;render=function(...a){const r=_r.apply(this,a);setTimeout(mig,200);return r}}
 /* 남은 금액: 전월 이월은 0원이 아닐 때만 */
 {const _r=render;render=function(...a){const r=_r.apply(this,a);try{const t=($('#t_carry')||{}).textContent||'',z=!(num(t.replace(/[^0-9]/g,''))>0);const l=$('#dash .carryl');if(l)l.classList.toggle('cz',z)}catch(_){}return r}}
+/* 비상금으로 낸 돈: 나갈 통장으로 이체했는지 표시 */
+{const xk=k=>'xf_'+String(k).replace(/[|\/]/g,'_');
+ const done=x=>{if(!x||!x.rk)return false;if(items('xf_').some(d=>d.id===xk(x.rk)))return true;const f=rfFilled()[x.rk]||0;return f>0&&f>=(x.a||0)};
+ rfOwe=function(x){return x&&x.rk?Math.max(1,x.a||0):0};
+ rfTag=function(x){return ''};
+ rfBtn=function(x){return done(x)?`<button type="button" class="okb undo xfb" data-xfu="${esc(x.rk)}" title="누르면 이체 전으로 돌아가요">이체 완료</button>`:`<button type="button" class="okb xfb" data-xf="${esc(x.rk)}" data-xfa="${x.a||0}">이체</button>`};
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-xf],[data-xfu]');if(!b)return;e.preventDefault();e.stopPropagation();
+  if(b.dataset.xf!=null){put(xk(b.dataset.xf),{d:today(),o:Date.now()});toast('이체 완료')}else{del(xk(b.dataset.xfu));toast('이체 취소')}setTimeout(()=>render(),0)},true)
+ /* 이체할 돈 합계: 꺼낸 돈 제목 옆 */
+ const paintAll=()=>{const L=$('#svout_l');if(!L)return;const h=L.parentElement&&L.parentElement.querySelector('h3');if(!h)return;let b=h.querySelector('.xfsum');const B=[...L.querySelectorAll('[data-xf]')],n=B.length,sum=B.reduce((a,x)=>a+(+x.dataset.xfa||0),0);
+  if(!n){if(b)b.remove();return}if(!b){b=document.createElement('span');b.className='xfsum';h.firstElementChild?h.firstElementChild.after(b):h.appendChild(b)}b.innerHTML=`이체할 돈 <b>${won(sum)}</b>`};
+ {const _r=render;render=function(...a){const r=_r.apply(this,a);try{paintAll()}catch(_){}return r};setTimeout(()=>{try{paintAll()}catch(_){}},0)}}
+/* 저축: 목표까지 남은 돈 + D-day를 게이지 위로 */
+{const mv=()=>document.querySelectorAll('.svgl').forEach(g=>{const b=g.parentElement&&g.parentElement.querySelector(':scope>.sgbar');if(b&&g.previousElementSibling===b)b.before(g)});const _r=render;render=function(...a){const r=_r.apply(this,a);try{mv()}catch(_){}return r};setTimeout(()=>{try{mv()}catch(_){}},0)}
+/* 현황 총 저축: 상세 목록을 한 줄 범례로 묶기 */
+{const wrap=()=>{const b=$('#dash #sg_body');if(!b)return;const F=[...b.querySelectorAll(':scope>.f')];if(!F.length)return;let L=b.querySelector(':scope>.svleg');if(!L){L=document.createElement('div');L.className='svleg'}b.appendChild(L);F.forEach(f=>L.appendChild(f));L.querySelectorAll('output').forEach(o=>{o.textContent=o.textContent.replace(/원$/,'')})};
+ const _r=render;render=function(...a){const r=_r.apply(this,a);try{wrap()}catch(_){}return r};setTimeout(()=>{try{wrap()}catch(_){}},0)}
 /* 비상금 잔액보다 많이 꺼내지 않기 */
 function stashAvail(back){const td=today(),st=stashOf(td.slice(0,7)),man=items('tx_').filter(t=>t.sv&&!t.svin&&t.date&&t.date<=td).reduce((a,t)=>a+(t.amt||0),0);let fo=0;items('in_').forEach(d=>{if(isFundIn(d.sub)&&(!isRcv(d)||!d.date||d.date>td))fo+=d.amt||0});return Math.max(0,st.bal-man-fo+(back||0))}
 function stashWarn(av){$('#rcvinfo_t').textContent='비상금이 부족해요';$('#rcvinfo_d').innerHTML=`지금 꺼낼 수 있는 비상금은 <b>${won(av)}</b>이에요.<br>이보다 큰 금액은 넣을 수 없어요.<br><small>총 저축 게이지의 부업·외주 금액에서 아직 처리 안 된 가져오기(받을 돈·예정)를 뺀 금액이에요.</small>`;$('#rcvinfo').hidden=false}
