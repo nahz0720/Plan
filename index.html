@@ -799,6 +799,34 @@ html body #board .bdmeta small{display:flex;align-items:center;gap:6px}html body
 html body #board .bdx.bde{right:42px}html body #board .bdtin{width:100%;border:1px solid var(--ink);border-radius:8px;padding:4px 8px;font-size:13px}
 html body #board#board .bdc .bdx{position:absolute;top:8px;right:8px;width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;max-height:28px;padding:0!important;border-radius:50%!important;border:1px solid var(--line,#e4e5ea)!important;background:#fff!important;color:var(--mut)!important;font-size:12px!important;line-height:1;display:inline-flex!important;align-items:center;justify-content:center;box-shadow:none!important}html body #board#board .bdc .bdx.bde{right:42px}
 html body #glgrid#glgrid .glit .x{width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;max-height:20px;padding:0!important;border-radius:50%!important;border:1px solid var(--line)!important;background:none!important;color:var(--mut)!important;font-size:9px!important;line-height:1;display:inline-flex!important;align-items:center;justify-content:center;flex:none;box-shadow:none!important}
+html body #dash#dash .trio{grid-template-columns:minmax(0,1fr)!important}
+@media(min-width:801px){html body #dash#dash .trio{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html body #dash#dash .trio>.box.remb{grid-column:1/-1;grid-row:1;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);column-gap:40px;align-content:start}
+html body #dash#dash .trio>.box.remb>*{grid-column:1}
+html body #dash#dash .trio>.box.remb>.rem3{grid-column:2;grid-row:1/span 8;margin-top:0;border-top:0;padding-top:4px;padding-left:32px;border-left:1px solid var(--line)}
+html body #dash#dash .trio>.box.remb::after{content:'';position:absolute;left:20px;right:20px;bottom:0;border-bottom:1px solid var(--line)}
+html body #dash#dash .trio>.box.remb+.box::before,html body #dash#dash .trio>.box:first-child::before{display:none}
+html body #dash#dash .trio>.box:nth-child(2)::before{content:'';position:absolute;left:0;top:20px;bottom:20px;border-left:1px solid var(--line);border-top:0}}
+html body #dash#dash .remb .bignum{font-size:44px}
+html body #dash#dash .trio>.box.dfold #d_inc,html body #dash#dash .trio>.box.dfold #d_stash,html body #dash#dash .trio>.box.dfold #d_sp,html body #dash#dash .trio>.box.dfold #d_pay,html body #dash#dash .trio>.box.dfold #sg_body{display:none!important}
+html body #dash#dash .trio>.box:not(.remb) .bignum{font-size:28px!important}
+html body #dash#dash .dtog{display:inline-flex;align-items:center;gap:4px;margin-top:10px;padding:0;border:0;background:none;font-size:12px;color:var(--mut);cursor:pointer}
+html body #dash#dash .dtog i{font-style:normal;display:inline-block;transition:transform .15s}
+html body #dash#dash .box:not(.dfold) .dtog i{transform:rotate(180deg)}
+html body #dash#dash .trio>.box:not(.remb) .mcmp:empty{display:none}
+@media(max-width:800px){html body #dash#dash .trio>.box:not(.remb){display:flex;flex-wrap:wrap;align-items:center;padding-top:16px;padding-bottom:16px}
+html body #dash#dash .trio>.box:not(.remb)>*{order:3;width:100%}
+html body #dash#dash .trio>.box:not(.remb)>h3{order:0;flex:1;width:auto;margin:0}
+html body #dash#dash .trio>.box:not(.remb)>.bignum{order:1;width:auto;font-size:22px!important;margin:0}
+html body #dash#dash .trio>.box:not(.remb)>.dtog{order:2;width:auto;margin:0 0 0 10px}
+html body #dash#dash .trio>.box:not(.remb)>.dtog span{display:none}
+html body #dash#dash .trio>.box:not(.remb)>.mcmp{text-align:right;margin-top:2px}
+html body #dash#dash .trio>.box:not(.remb):not(.dfold)>#d_inc,html body #dash#dash .trio>.box:not(.remb):not(.dfold)>#d_sp,html body #dash#dash .trio>.box:not(.remb):not(.dfold)>#sg_body{margin-top:10px}}
+html body #dash#dash table.ytab.stt th,html body #dash#dash table.ytab.stt td{text-align:center!important}
+html body #dash#dash table.ytab.stt td:has(>i){text-align:center!important}
+html body #dash#dash table.ytab.stt td>i{float:none!important;margin-left:2px;margin-right:2px}
+html body #dash#dash .trio>.box.remb,html body #dash#dash .trio>.box.remb.dng{background:transparent!important}
+html body #dash#dash .trio>.box.remb::before{display:none!important}
 #pg .msel{outline:2px solid var(--blue)!important;outline-offset:-2px;box-shadow:inset 0 0 0 3px #ffffffaa}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:#111;color:var(--lime);border-radius:999px;padding:10px 18px;font-size:12px;pointer-events:none}.toast[hidden]{display:none}
 .impbar #impx{background:none;color:#fff;min-height:32px;padding:0 8px}
@@ -3647,6 +3675,10 @@ $('#bdgrid').addEventListener('click',e=>{const x=e.target.closest('[data-bddel]
 
 /* 달을 옮기면 입력 날짜도 그 달로 */
 {let lastCur=null;const _r=render;render=function(...a){const r=_r.apply(this,a);try{if(lastCur!==null&&cur!==lastCur){const d=cur===today().slice(0,7)?today():cur+'-01';['txf','inf','svf'].forEach(id=>{const f=document.getElementById(id);if(!f||!f.date)return;if(id==='txf'&&typeof TXE!=='undefined'&&TXE)return;if(f.date.value&&f.date.value.slice(0,7)===cur)return;f.date.value=d;f.date.dispatchEvent(new Event('input',{bubbles:true}))})}lastCur=cur}catch(_){}return r}}
+/* 현황: 수익·지출·저축 세부는 접기 */
+{const DK='dash_open';const get=()=>{try{return JSON.parse(localStorage.getItem(DK)||'{}')}catch(_){return{}}};
+const setup=()=>{[['h_inc','inc'],['h_sp','sp'],['h_sv','sv']].forEach(([h,k])=>{const t=document.getElementById(h);const box=t&&t.closest('.box');if(!box)return;let b=box.querySelector(':scope>.dtog');if(!b){b=document.createElement('button');b.type='button';b.className='dtog';b.innerHTML='<span>자세히</span><i>▾</i>';box.appendChild(b);b.addEventListener('click',e=>{e.stopPropagation();const o=get();o[k]=!o[k];try{localStorage.setItem(DK,JSON.stringify(o))}catch(_){}box.classList.toggle('dfold',!o[k]);b.querySelector('span').textContent=o[k]?'접기':'자세히'})}else if(box.lastElementChild!==b)box.appendChild(b);const open=!!get()[k];box.classList.toggle('dfold',!open);b.querySelector('span').textContent=open?'접기':'자세히'})};
+const _r=render;render=function(...a){const r=_r.apply(this,a);try{setup()}catch(_){}return r};setTimeout(()=>{try{setup()}catch(_){}},0)}
 /* 비상금 잔액보다 많이 꺼내지 않기 */
 function stashAvail(back){const td=today(),st=stashOf(td.slice(0,7)),man=items('tx_').filter(t=>t.sv&&!t.svin&&t.date&&t.date<=td).reduce((a,t)=>a+(t.amt||0),0);let fo=0;items('in_').forEach(d=>{if(isFundIn(d.sub)&&(!isRcv(d)||!d.date||d.date>td))fo+=d.amt||0});return Math.max(0,st.bal-man-fo+(back||0))}
 function stashWarn(av){$('#rcvinfo_t').textContent='비상금이 부족해요';$('#rcvinfo_d').innerHTML=`지금 꺼낼 수 있는 비상금은 <b>${won(av)}</b>이에요.<br>이보다 큰 금액은 넣을 수 없어요.<br><small>총 저축 게이지의 부업·외주 금액에서 아직 처리 안 된 가져오기(받을 돈·예정)를 뺀 금액이에요.</small>`;$('#rcvinfo').hidden=false}
