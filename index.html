@@ -1207,6 +1207,34 @@ html body .chead .mnav>button,html body .chead>.gear,html body .chead #cset{widt
 html body #todo#todo #mmadd.hadd{width:34px!important;height:34px!important;min-height:34px!important}
 html body #bdf.bdadd>button{border:1px solid #111!important;box-sizing:border-box!important}
 html body .wrap>nav>a{height:32px!important;min-height:32px!important;box-sizing:border-box!important;display:inline-flex!important;align-items:center!important}
+/* 월|년 가운데 맞춤, 폰에서 날짜 잘림 방지 */
+html body #dash#dash#dash .vseg{display:inline-flex!important;align-items:center!important;padding:2px!important;gap:0!important}
+html body #dash#dash#dash .vseg>button{flex:1 1 0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0 12px!important;min-width:34px!important;height:34px!important;text-align:center!important;line-height:1!important}
+@media (max-width:600px){html body #dash#dash#dash .vseg>button{padding:0!important;width:36px!important;flex:0 0 36px!important}html body #dash#dash#dash #msel{padding:4px 26px 4px 12px!important;background-position:right 8px center!important;min-width:0!important;width:auto!important}html body #dash#dash#dash #vnow{padding:0 10px!important}}
+/* 저축 목록: 금액 줄 맞춤, 긴 설명은 말줄임 */
+html body #save#save#save#save #svin_l .tr.svr{grid-template-columns:52px minmax(0,1fr) auto 28px!important}
+html body #save#save#save#save #svout_l .tr.svr{grid-template-columns:52px minmax(0,1fr) auto 84px!important}
+html body #save#save#save#save .tr.svr>:nth-child(4){justify-self:end}
+html body #save#save#save#save .tr.svr>span:nth-child(2){display:flex;align-items:center;flex-wrap:nowrap;min-width:0;overflow:hidden;white-space:nowrap}html body #save#save#save#save .tr.svr>span:nth-child(2)>*{flex:none}html body #save#save#save#save .tr.svr>span:nth-child(2)>.dsc{flex:0 1 auto}
+html body #save#save#save#save .tr.svr .plc{flex:none}
+html body #save#save#save#save .tr.svr .dsc{min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:600px){html body #save#save#save#save #svin_l .tr.svr{grid-template-columns:42px minmax(0,1fr) auto 28px!important;column-gap:8px!important}html body #save#save#save#save #svout_l .tr.svr{grid-template-columns:42px minmax(0,1fr) auto 78px!important;column-gap:8px!important}}
+/* 장부 폰 화면: 일정 탭과 같은 배치 (1줄 추가·설정, 2줄 ‹ 날짜 › 이번 달) */
+html body .chead .mthis{display:none}
+@media (max-width:600px){
+html body :is(#income,#cards,#save,#money):is(#income,#cards,#save,#money):is(#income,#cards,#save,#money) .chead{flex-wrap:wrap!important;align-items:center!important;gap:8px!important}
+html body :is(#income,#cards,#save,#money):is(#income,#cards,#save,#money):is(#income,#cards,#save,#money) .chead>#moneynav{flex:0 0 100%!important}
+html body :is(#income,#cards,#save,#money):is(#income,#cards,#save,#money):is(#income,#cards,#save,#money) .chead .frmadd{order:2;height:36px!important;min-height:36px!important;width:auto!important;padding:0 16px!important;border-radius:999px!important;border:1px solid #111!important;background:var(--lime)!important;color:#111!important;font-size:12px!important;font-weight:700!important;margin:0!important}
+html body :is(#income,#cards,#save,#money):is(#income,#cards,#save,#money):is(#income,#cards,#save,#money) .chead>#cset{order:3;width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;border:1px solid #111!important;padding:0!important;margin:0!important}
+html body :is(#income,#cards,#save,#money):is(#income,#cards,#save,#money):is(#income,#cards,#save,#money) .chead .mnav{order:4;display:flex!important;align-items:center!important;gap:6px!important;flex:0 0 100%!important;width:100%!important;margin:0!important}
+html body :is(#income,#cards,#save,#money):is(#income,#cards,#save,#money):is(#income,#cards,#save,#money) .chead .mnav>button{width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;border:1px solid #111!important;background:#fff!important;padding:0!important;margin:0!important}
+html body :is(#income,#cards,#save,#money):is(#income,#cards,#save,#money):is(#income,#cards,#save,#money) .chead .mnav>.mlabel{flex:1!important;text-align:center!important;font-size:14px!important;font-weight:600!important}
+html body :is(#income,#cards,#save,#money):is(#income,#cards,#save,#money):is(#income,#cards,#save,#money) .chead .mnav>.mthis{display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;padding:0 12px!important;border-radius:999px!important;background:var(--lime)!important;color:#111!important;font-size:12px!important;white-space:nowrap}
+html body :is(#income,#cards,#save,#money):is(#income,#cards,#save,#money):is(#income,#cards,#save,#money) .chead .mnav>.mthis.isnow{background:#fff!important;color:var(--mut)!important;border-color:#e2e3e8!important}
+}
+html body :is(#income,#cards,#save,#money):is(#income,#cards,#save,#money):is(#income,#cards,#save,#money) .chead .mnav>.mthis::before,html body :is(#income,#cards,#save,#money):is(#income,#cards,#save,#money):is(#income,#cards,#save,#money) .chead .mnav>.mthis::after{display:none!important;content:none!important}
+html body .chead>#cset{border-radius:50%!important}
+@media (max-width:600px){html body :is(#income,#cards,#save,#money):is(#income,#cards,#save,#money):is(#income,#cards,#save,#money) .chead .frmadd{flex:0 0 auto!important;width:auto!important;max-width:none!important}}
 #pg .msel{outline:2px solid var(--blue)!important;outline-offset:-2px;box-shadow:inset 0 0 0 3px #ffffffaa}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:#111;color:var(--lime);border-radius:999px;padding:10px 18px;font-size:12px;pointer-events:none}.toast[hidden]{display:none}
 .impbar #impx{background:none;color:#fff;min-height:32px;padding:0 8px}
@@ -4212,6 +4240,12 @@ window.calcExpr=function(v){const t=String(v||'').replace(/[,원\s]/g,'').replac
 /* 현황 총 저축: 상세 목록을 한 줄 범례로 묶기 */
 {const wrap=()=>{const b=$('#dash #sg_body');if(!b)return;const F=[...b.querySelectorAll(':scope>.f')];if(!F.length)return;let L=b.querySelector(':scope>.svleg');if(!L){L=document.createElement('div');L.className='svleg'}b.appendChild(L);F.forEach(f=>L.appendChild(f));L.querySelectorAll('output').forEach(o=>{o.textContent=o.textContent.replace(/원$/,'')})};
  const _r=render;render=function(...a){const r=_r.apply(this,a);try{wrap()}catch(_){}return r};setTimeout(()=>{try{wrap()}catch(_){}},0)}
+/* 장부: ⚙를 추가 버튼 옆으로, 폰에서 '이번 달' 버튼 */
+{const fix=()=>{$$('.chead').forEach(h=>{const g=h.querySelector('.mnav>#cset'),ad=h.querySelector(':scope>.frmadd');if(g&&ad)ad.after(g);const m=h.querySelector('.mnav');if(m&&m.querySelector('[data-mv]')){let t=m.querySelector('.mthis');if(!t){t=document.createElement('button');t.type='button';t.className='mthis';t.textContent='이번 달';m.appendChild(t)}t.classList.toggle('isnow',cur===today().slice(0,7))}})};
+ document.addEventListener('click',e=>{if(!e.target.closest('.mthis'))return;cur=today().slice(0,7);render()});
+ const _r=render;render=function(...a){const r=_r.apply(this,a);try{fix()}catch(_){}return r};setTimeout(()=>{try{fix()}catch(_){}},0)}
+/* 탭 이동·첫 화면에서 주소(#) 때문에 화면이 내려가 제목이 메뉴 뒤로 숨는 것 막기 */
+{const top=()=>{try{scrollTo(0,0)}catch(_){}};addEventListener('hashchange',()=>{top();setTimeout(top,0)});setTimeout(top,0);setTimeout(top,150)}
 /* 비상금 잔액보다 많이 꺼내지 않기 */
 function stashAvail(back){const td=today(),st=stashOf(td.slice(0,7)),man=items('tx_').filter(t=>t.sv&&!t.svin&&t.date&&t.date<=td).reduce((a,t)=>a+(t.amt||0),0);let fo=0;items('in_').forEach(d=>{if(isFundIn(d.sub)&&(!isRcv(d)||!d.date||d.date>td))fo+=d.amt||0});return Math.max(0,st.bal-man-fo+(back||0))}
 function stashWarn(av){$('#rcvinfo_t').textContent='비상금이 부족해요';$('#rcvinfo_d').innerHTML=`지금 꺼낼 수 있는 비상금은 <b>${won(av)}</b>이에요.<br>이보다 큰 금액은 넣을 수 없어요.<br><small>총 저축 게이지의 부업·외주 금액에서 아직 처리 안 된 가져오기(받을 돈·예정)를 뺀 금액이에요.</small>`;$('#rcvinfo').hidden=false}
