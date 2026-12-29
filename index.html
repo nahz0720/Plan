@@ -1021,7 +1021,7 @@ html body #cards>.wrap>.plcb{margin:0 0 14px!important;background:#fff;border-ra
 @media(min-width:801px){html body #cards .plcb #plclist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}html body #cards .plcb #plclist>.plcmore,html body #cards .plcb #plclist>.empty{grid-column:1/-1}}
 html body #dash#dash .trio .dtog{display:none!important}
 html body #dash#dash#dash .trio>.box.dfold #d_inc,html body #dash#dash#dash .trio>.box.dfold #d_stash,html body #dash#dash#dash .trio>.box.dfold #d_sp,html body #dash#dash#dash .trio>.box.dfold #sg_body{display:block!important}html body #dash#dash#dash .trio>.box #d_pay{display:none!important}
-@media(min-width:1000px){html body #dash .wrap:has(>#dgoal:not([hidden])){display:grid!important;grid-template-columns:260px minmax(0,1fr);column-gap:16px;align-items:start}
+@media(min-width:1000px){html body #dash .wrap:has(>#dgoal:not([hidden])).__off{display:grid!important}
 html body #dash .wrap:has(>#dgoal:not([hidden]))>*{grid-column:1/-1}
 html body #dash .wrap:has(>#dgoal:not([hidden]))>#dgoal{grid-column:1;grid-row:1;margin:0!important;align-self:stretch}
 html body #dash .wrap:has(>#dgoal:not([hidden]))>#groups{grid-column:2;grid-row:1;margin:0!important}
@@ -1130,6 +1130,22 @@ html body #save#save .svr .rfgo{justify-self:end;height:28px!important;min-heigh
 html body #save#save .svr .rfgo:hover{background:var(--ink)!important;color:#fff!important}
 html body #dash .carrypop .cer:has(#f_miss),html body #dash #t_miss{display:none!important}
 html body form#txf#txf#txf#txf#txf.tx label>input[name=place],html body form#txf#txf#txf#txf#txf.tx label>input[name=desc],html body form#inf#inf#inf#inf#inf.tx label>input[name=place],html body form#inf#inf#inf#inf#inf.tx label>input[name=desc],html body form#svf#svf#svf#svf#svf.tx label>input[name=place],html body form#svf#svf#svf#svf#svf.tx label>input[name=desc]{text-align:left!important;text-align-last:left!important;padding-left:10px!important}
+html body #dash .wrap>#dgoal:not(.glyr){display:flex!important;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:20px 0 14px!important;padding:14px 18px!important}
+html body #dash .wrap>#dgoal:not(.glyr)>h3{order:0;margin:0!important;display:flex;align-items:center;gap:8px;flex:none}
+html body #dash .wrap>#dgoal:not(.glyr)>h3 .h3r{order:2}
+html body #dash .wrap>#dgoal:not(.glyr)>.glrow{order:1;flex:1 1 auto;display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:6px 18px!important;min-width:0}
+html body #dash .wrap>#dgoal:not(.glyr)>.empty{flex:1;margin:0!important}
+html body #dash .wrap>#dgoal:not(.glyr) .glit{min-height:30px}
+html body #dash .wrap>#dgoal:not(.glyr)>h3{width:100%;justify-content:space-between}
+@media(min-width:801px){html body #dash .wrap>#dgoal:not(.glyr){display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;column-gap:20px}
+html body #dash .wrap>#dgoal:not(.glyr)>h3{display:contents}
+html body #dash .wrap>#dgoal:not(.glyr)>h3>span:first-child{grid-column:1;grid-row:1;font-size:15px;font-weight:700}
+html body #dash .wrap>#dgoal:not(.glyr)>h3>.h3r{grid-column:3;grid-row:1}
+html body #dash .wrap>#dgoal:not(.glyr)>.glrow,html body #dash .wrap>#dgoal:not(.glyr)>.empty{grid-column:2;grid-row:1}}
+html body #dash .wrap>#dgoal.glyr{margin:20px 0 14px!important}
+html body #dash#dash .wrap>#dgoal+#groups{margin-top:14px!important}
+html body #dash#dash#dash#dash .trio>.box #d_stash,html body #dash#dash#dash#dash .trio>.box .topspend{display:none!important}
+html body #dash#dash#dash .remb #t_svinc,html body #dash#dash#dash .remb .carryl.cz{display:none!important}
 #pg .msel{outline:2px solid var(--blue)!important;outline-offset:-2px;box-shadow:inset 0 0 0 3px #ffffffaa}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:#111;color:var(--lime);border-radius:999px;padding:10px 18px;font-size:12px;pointer-events:none}.toast[hidden]{display:none}
 .impbar #impx{background:none;color:#fff;min-height:32px;padding:0 8px}
@@ -2951,7 +2967,7 @@ function renderNote(){$('#mnoteh').textContent='일기';
   $('#nt_list').innerHTML=R.map(({ds,dy})=>{const w=wdOf(ds),f=(dy.t||'').split('\n').map(x=>x.trim()).find(Boolean)||'';return `<button type="button" class="mixr ntr ntdy" data-dyds="${ds}"><span class="mixd${wkC(ds,w)}">${(+ds.slice(5,7))+'/'+(+ds.slice(8))+' ('+WD[w]+')'}</span><span class="mixt">${dy.w?`<i class="ntw">${dy.w}</i>`:''}${esc(f)}</span></button>`}).join('')||'<p class="empty">일기가 없어요</p>'}}
 const LIFE=['goal','idea','travel'];
 const MONEY=['income','cards','save'];const SUBG={life:{L:['idea','travel'],def:'idea',k:'plan-life',tabs:[['idea','살림'],['travel','여행']]},money:{L:MONEY,def:'cards',k:'plan-money',tabs:[['income','수익'],['cards','지출'],['save','저축']]}};
-function route(){let h=(location.hash||'#todo').slice(1);if(SUBG[h]){const g=SUBG[h];let l=g.def;try{l=localStorage.getItem(g.k)||g.def}catch(_){}h=g.L.includes(l)?l:g.def}
+function route(){let lastPg='';try{lastPg=localStorage.getItem('plan-last')||''}catch(_){}let h=(location.hash||lastPg||'#todo').slice(1);if(!location.hash&&lastPg){try{history.replaceState(null,'',lastPg)}catch(_){}}try{localStorage.setItem('plan-last','#'+h)}catch(_){}if(SUBG[h]){const g=SUBG[h];let l=g.def;try{l=localStorage.getItem(g.k)||g.def}catch(_){}h=g.L.includes(l)?l:g.def}
   for(const g of Object.values(SUBG))if(g.L.includes(h))try{localStorage.setItem(g.k,h)}catch(_){}
   const ALL=['dash','plan','todo','income','cards','save','idea','travel','works','memo','goal','board'];const v=ALL.includes(h)?h:'todo';
   ALL.forEach(s=>$('#'+s).hidden=s!==v);const grp=Object.keys(SUBG).find(k=>SUBG[k].L.includes(v));
@@ -4115,6 +4131,8 @@ window.calcExpr=function(v){const t=String(v||'').replace(/[,원\s]/g,'').replac
 /* 예전 '누락된 돈' → 지출 목록 '누락'으로 자동 이동 */
 {let busy=false;const mig=()=>{if(busy)return;busy=true;try{const td=today();items('m_').forEach(d=>{const ym=d.id.slice(2);if(!/^\d{4}-\d{2}$/.test(ym)||!(+d.miss>0))return;const dt=ym===td.slice(0,7)?td:(ym<td.slice(0,7)?ym+'-'+pad(dim(ym)):ym+'-01');put('tx_'+uid(),{date:dt,card:'cash',cat:subCat('기타/누락'),sub:'기타/누락',place:'누락',desc:'실제 잔액 맞추기',amt:+d.miss,inst:1,mig:'miss',o:Date.now()});const{miss,...rest}=d;delete rest.id;put(d.id,rest)})}catch(_){}finally{busy=false}};
  const _r=render;render=function(...a){const r=_r.apply(this,a);setTimeout(mig,200);return r}}
+/* 남은 금액: 전월 이월은 0원이 아닐 때만 */
+{const _r=render;render=function(...a){const r=_r.apply(this,a);try{const t=($('#t_carry')||{}).textContent||'',z=!(num(t.replace(/[^0-9]/g,''))>0);const l=$('#dash .carryl');if(l)l.classList.toggle('cz',z)}catch(_){}return r}}
 /* 비상금 잔액보다 많이 꺼내지 않기 */
 function stashAvail(back){const td=today(),st=stashOf(td.slice(0,7)),man=items('tx_').filter(t=>t.sv&&!t.svin&&t.date&&t.date<=td).reduce((a,t)=>a+(t.amt||0),0);let fo=0;items('in_').forEach(d=>{if(isFundIn(d.sub)&&(!isRcv(d)||!d.date||d.date>td))fo+=d.amt||0});return Math.max(0,st.bal-man-fo+(back||0))}
 function stashWarn(av){$('#rcvinfo_t').textContent='비상금이 부족해요';$('#rcvinfo_d').innerHTML=`지금 꺼낼 수 있는 비상금은 <b>${won(av)}</b>이에요.<br>이보다 큰 금액은 넣을 수 없어요.<br><small>총 저축 게이지의 부업·외주 금액에서 아직 처리 안 된 가져오기(받을 돈·예정)를 뺀 금액이에요.</small>`;$('#rcvinfo').hidden=false}
