@@ -1469,6 +1469,7 @@ html body #todo #mgcard .mpwrap>.mphd{display:none!important}
 html body #todo #tdcard>h3 #tdadd{background:#fff}
 html body #plan .mnav .bkmode{display:inline-flex;margin-right:6px}html body #plan .mnav .bkmode button{min-height:32px;height:32px;padding:0 12px;font-size:12px;white-space:nowrap}
 html body #pg .bk.bkmg .bt{white-space:normal}
+html body #frtd .frg{flex:none;font-size:10px;padding:1px 7px;border-radius:999px;background:var(--pg,#f2f3f5);color:var(--ink);white-space:nowrap}html body #frtd .frg.g-up{background:#d9fbe9}html body #frtd .frg.g-ev{background:#fff2c7}html body #frtd .frg.g-meal{background:#ffe3d1}
 html body #w_grid th.wgo{cursor:pointer}html body #w_grid th.wgo:hover{text-decoration:underline}
 html body #dash .stt td.wbad:not(#z1){text-align:center!important}html body #dash#dash .stt td.wbad .wbt{text-align:center!important}html body #dash#dash .stt :is(td.wwt,td.wsp):not(#z1){color:var(--ink)!important}html body #dash .stt td.wbad .wbt{font-size:12px;color:var(--ink);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}html body #dash .stt td.wbad .wbb{color:var(--neg);font-weight:400}html body #dash .stt td.wbad em{font-style:normal;color:var(--mut);white-space:nowrap}
 html body #todo .tdside>.tdfrrow{order:100!important;display:flex;justify-content:flex-end}html body #todo .tdfrb:not(#z1){display:inline-flex;align-items:center;gap:6px;height:36px;min-height:36px!important;padding:0 16px!important;border-radius:999px!important;border:1px solid var(--ink)!important;background:var(--card,#fff)!important;color:var(--ink)!important;font-size:13px;cursor:pointer}html body #todo .tdfrb:hover{background:var(--lime)!important}
@@ -4945,18 +4946,23 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  clearTimeout(T);const W=items('wk_').filter(d=>d.trash),E=items('ep_').filter(d=>d.trash&&!(S[d.wk]||{}).trash);[...E,...W].forEach(d=>{try{wkPurge(d.id)}catch(_){}});toast('휴지통을 비웠어요');setTimeout(()=>{try{renderWorks(true)}catch(_){}},0)},true)}
 /* 사이트(GitHub)에서는 브라우저 탭 제목을 MY PLAN으로 */
 try{if(/github\.io$/.test(location.hostname))document.title='MY PLAN'}catch(_){}
-/* 할 일: 찾아 바꾸기 (모든 날짜·반복 할 일에서 문구·색 한꺼번에) */
+/* 할 일: 찾아 바꾸기 (할 일·주요 일정, 모든 날짜·반복에서 문구·색 한꺼번에) */
 {const mb=document.querySelector('#tdcard [data-hmore="td"]');if(mb){
  mb.insertAdjacentHTML('beforebegin','<button type="button" class="hmore" id="tdfrb" aria-label="찾아 바꾸기" title="찾아 바꾸기"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20.5 20.5-4.8-4.8"/></svg></button>');
  document.body.insertAdjacentHTML('beforeend',`<div class="dlg" id="frtd" hidden><form id="frtdf" autocomplete="off"><h3>찾아 바꾸기</h3><label for="frq">찾을 말</label><input id="frq" class="noend"><label for="frr">바꿀 말</label><input id="frr" class="noend" placeholder="비우면 문구는 그대로"><div class="pcolrow"><span>색</span><div class="seg" id="frcm"><button type="button" data-cm="keep">그대로</button><button type="button" data-cm="set">바꾸기</button><button type="button" data-cm="none">없음</button></div><label class="pcol" id="frcw"><input type="color" id="frc" value="#8ff0c4" aria-label="색"></label></div><div class="seg" id="frsc"><button type="button" data-sc="all">전체 날짜</button><button type="button" data-sc="fut">오늘부터</button></div><p class="frn" id="frn"></p><div class="frl" id="frl"></div><div class="btns"><button type="button" id="frx">취소</button><button type="submit" class="pri">바꾸기</button></div></form></div>`);
  const D0=$('#frtd'),F=$('#frtdf');let CM='keep',SC='all',OFF=new Set();
- const hits=()=>{const q=$('#frq').value.trim().toLowerCase();if(!q)return[];const td=today(),out=[];
-  items('tr_').forEach(r=>{if((r.t||'').toLowerCase().includes(q)&&(!r.to||r.to>=td))out.push({k:'r',id:r.id,ds:'',t:r.t})});
-  items('tl_').filter(d=>Array.isArray(d.items)).sort((a,b)=>a.id.localeCompare(b.id)).forEach(d=>{const ds=d.id.slice(3);if(SC==='fut'&&ds<td)return;d.items.forEach(it=>{if((it.t||'').toLowerCase().includes(q))out.push({k:'t',id:it.id,ds,t:it.t})})});return out};
+ const KN2={t:'할 일',up:'업로드',ev:'약속',meal:'외식'},isEv=b=>!!(b.ev||/^\s*(약속|여행|외식)/.test(b.t||'')),bk=b=>b.ev==='meal'||/^\s*외식/.test(b.t||'')?'meal':'ev';
+ const hits=()=>{const q=$('#frq').value.trim().toLowerCase();if(!q)return[];const td=today(),out=[],has=t=>(t||'').toLowerCase().includes(q),okD=ds=>!(SC==='fut'&&ds<td);
+  items('tr_').forEach(r=>{if(has(r.t)&&(!r.to||r.to>=td))out.push({k:'r',id:r.id,ds:'',t:r.t,g:'t'})});
+  items('rt_').forEach(r=>{if(!has(r.t)||(r.to&&r.to<td))return;if(r.kind==='task'&&r.up)out.push({k:'rt',id:r.id,ds:'',t:r.t,g:'up'});else if(r.kind==='block'&&isEv(r))out.push({k:'rt',id:r.id,ds:'',t:r.t,g:bk(r)})});
+  items('tl_').filter(d=>Array.isArray(d.items)).sort((a,b)=>a.id.localeCompare(b.id)).forEach(d=>{const ds=d.id.slice(3);if(!okD(ds))return;d.items.forEach(it=>{if(has(it.t))out.push({k:'t',id:it.id,ds,t:it.t,g:'t'})})});
+  items('d_').sort((a,b)=>a.id.localeCompare(b.id)).forEach(d=>{const ds=d.id.slice(2);if(!okD(ds))return;(d.tasks||[]).forEach(x=>{if(x&&x.up&&has(x.t))out.push({k:'du',id:x.id,ds,t:x.t,g:'up'})});(d.blocks||[]).forEach(x=>{if(x&&isEv(x)&&has(x.t))out.push({k:'db',id:x.id,ds,t:x.t,g:bk(x)})})});
+  items('ig_').forEach(d=>{if(d.date&&okD(d.date)&&has(d.t))out.push({k:'ig',id:d.id,ds:d.date,t:d.t,g:'up'})});
+  const rk=x=>x.ds?1:0;return out.sort((a,b)=>rk(a)-rk(b)||a.ds.localeCompare(b.ds))};
  const hl=(t,q)=>{if(!q)return esc(t);const i=t.toLowerCase().indexOf(q.toLowerCase());return i<0?esc(t):esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length))};
  const paint=()=>{$$('#frcm [data-cm]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cm===CM)));$('#frcw').hidden=CM!=='set';$$('#frsc [data-sc]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sc===SC)));
   const L=hits(),q=$('#frq').value.trim(),on=L.filter(x=>!OFF.has(x.k+x.ds+x.id)).length;$('#frn').textContent=q?(L.length?`${L.length}개 찾았어요`+(on!==L.length?` · ${on}개 바꿈`:''):'찾은 할 일이 없어요'):'';
-  $('#frl').innerHTML=L.slice(0,300).map(x=>{const key=x.k+x.ds+x.id;return `<label class="frrow"><input type="checkbox" data-frk="${esc(key)}" ${OFF.has(key)?'':'checked'}><span class="frd">${x.k==='r'?'↻ 반복':(+x.ds.slice(5,7))+'/'+(+x.ds.slice(8))}</span><span class="frt">${hl(x.t||'',q)}</span></label>`}).join('')};
+  $('#frl').innerHTML=L.slice(0,300).map(x=>{const key=x.k+x.ds+x.id;return `<label class="frrow"><input type="checkbox" data-frk="${esc(key)}" ${OFF.has(key)?'':'checked'}><span class="frd">${!x.ds?'↻ 반복':(+x.ds.slice(5,7))+'/'+(+x.ds.slice(8))}</span><span class="frg g-${x.g}">${KN2[x.g]}</span><span class="frt">${hl(String(x.t||'').split('\n')[0],q)}</span></label>`}).join('')};
  $('#tdfrb').addEventListener('click',()=>{CM='keep';SC='all';OFF=new Set();$('#frq').value='';$('#frr').value='';paint();D0.hidden=false;setTimeout(()=>$('#frq').focus(),50)});
  ['frq','frr'].forEach(i=>$('#'+i).addEventListener('input',()=>{if(i==='frq')OFF=new Set();paint()}));
  $('#frcm').addEventListener('click',e=>{const b=e.target.closest('[data-cm]');if(b){CM=b.dataset.cm;paint()}});['input','change'].forEach(ev=>$('#frc').addEventListener(ev,e=>{$('#frcw').style.background=e.target.value}));
@@ -4967,7 +4973,8 @@ try{if(/github\.io$/.test(location.hostname))document.title='MY PLAN'}catch(_){}
   const col=CM==='set'?$('#frc').value:CM==='none'?'':null,re=new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');
   const fix=it=>{const n={...it};if(rep)n.t=String(it.t||'').replace(re,r);if(col!==null){if(col)n.col=col;else delete n.col}return n};
   const L=hits().filter(x=>!OFF.has(x.k+x.ds+x.id));if(!L.length){toast('바꿀 할 일이 없어요');return}
-  const byD={};L.forEach(x=>{if(x.k==='r'){const q0=S[x.id];if(q0)put(x.id,fix(q0))}else(byD[x.ds]=byD[x.ds]||new Set()).add(x.id)});
+  const byD={},byP={};L.forEach(x=>{if(x.k==='r'||x.k==='rt'||x.k==='ig'){const q0=S[x.id];if(q0)put(x.id,fix(q0))}else if(x.k==='t')(byD[x.ds]=byD[x.ds]||new Set()).add(x.id);else{const o=byP[x.ds]=byP[x.ds]||{du:new Set(),db:new Set()};o[x.k].add(x.id)}});
+  Object.entries(byP).forEach(([ds,o])=>{const d=D(ds);put('d_'+ds,{...d,tasks:(d.tasks||[]).map(x=>x&&o.du.has(x.id)?fix(x):x),blocks:(d.blocks||[]).map(x=>x&&o.db.has(x.id)?fix(x):x)})});
   Object.entries(byD).forEach(([ds,ids])=>{const d=TL(ds);put('tl_'+ds,{...d,items:(d.items||[]).map(it=>ids.has(it.id)?fix(it):it)});ids.forEach(id=>{const it=(TL(ds).items||[]).find(y=>y.id===id);if(it&&it.sch)setTimeout(()=>{try{tdSyncBlocks(ds,id)}catch(_){}},0)})});
   close();toast(L.length+'개 바꿨어요');setTimeout(()=>{try{render()}catch(_){}},0)})}}
 /* 찾아 바꾸기 버튼: 오른쪽 캘린더 위로 */
