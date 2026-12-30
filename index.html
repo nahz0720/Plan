@@ -1469,6 +1469,7 @@ html body #todo #mgcard .mpwrap>.mphd{display:none!important}
 html body #todo #tdcard>h3 #tdadd{background:#fff}
 html body #plan .mnav .bkmode{display:inline-flex;margin-right:6px}html body #plan .mnav .bkmode button{min-height:32px;height:32px;padding:0 12px;font-size:12px;white-space:nowrap}
 html body #pg .bk.bkmg .bt{white-space:normal}
+html body #tdf .tdbnw:not([hidden]){display:flex!important;align-items:center;gap:10px;margin:12px 0 0!important}html body #tdf .tdbnw>span{flex:none;font-size:12px;color:var(--mut)}html body #tdf .tdbnw input{flex:1;min-width:0;margin:0}
 html body #frtd .frg{flex:none;font-size:10px;padding:1px 7px;border-radius:999px;background:var(--pg,#f2f3f5);color:var(--ink);white-space:nowrap}html body #frtd .frg.g-up{background:#d9fbe9}html body #frtd .frg.g-ev{background:#fff2c7}html body #frtd .frg.g-meal{background:#ffe3d1}
 html body #w_grid th.wgo{cursor:pointer}html body #w_grid th.wgo:hover{text-decoration:underline}
 html body #dash .stt td.wbad:not(#z1){text-align:center!important}html body #dash#dash .stt td.wbad .wbt{text-align:center!important}html body #dash#dash .stt :is(td.wwt,td.wsp):not(#z1){color:var(--ink)!important}html body #dash .stt td.wbad .wbt{font-size:12px;color:var(--ink);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}html body #dash .stt td.wbad .wbb{color:var(--neg);font-weight:400}html body #dash .stt td.wbad em{font-style:normal;color:var(--mut);white-space:nowrap}
@@ -4721,7 +4722,7 @@ setTimeout(()=>{try{Object.keys(S).filter(k=>k.startsWith('d_')).forEach(k=>{con
  const recon=ds=>{const dd=S['d_'+ds]||{},B=(dd.blocks||[]).filter(b=>b.tk),tl=S['tl_'+ds];if(!tl||!Array.isArray(tl.items))return;const G={};B.forEach(b=>{(G[b.tk]=G[b.tk]||[]).push(b)});let ch=false;
   const items=tl.items.map(it=>{const g=G[it.id];if(!g){if(it.sch&&it.te&&(it.sch!=null)){ch=true;return {...it,sch:false}}return it}const s=Math.min(...g.map(b=>toM(b.s))),e=Math.max(...g.map(b=>toM(b.e)));let n={...it};
    if(toMm(it.time)!==s){n.time=hm(s);ch=true}if(toMm(it.te)!==e){n.te=hm(Math.min(e,1439));ch=true}
-   const bt=String(g[0].t||'').split('\n')[0].trim();if(bt&&bt!==it.t&&g.every(b=>String(b.t||'').split('\n')[0].trim()===bt)){n.t=bt;ch=true}
+   const bt=String(g[0].t||'').split('\n')[0].trim();if(bt&&bt!==(it.bn||it.t)&&g.every(b=>String(b.t||'').split('\n')[0].trim()===bt)){if(it.bn)n.bn=bt;else n.t=bt;ch=true}
    const bc=g[0].col||'',exp=it.col||ruleCol(it.t)||'transparent';if(bc&&bc!==exp&&g.every(b=>(b.col||'')===bc)){n.col=bc==='transparent'?'':bc;ch=true}return n});
   if(ch){busy=true;try{_p('tl_'+ds,{...tl,items})}finally{busy=false}}};
  put=function(id,data,...a){const r=_p.call(this,id,data,...a);if(!busy&&typeof id==='string'&&id.startsWith('d_')){try{recon(id.slice(2))}catch(_){}}return r}}
@@ -4774,7 +4775,7 @@ document.addEventListener('click',e=>{const m=e.target.closest('#tdlist .tmore,#
  if(tpc){const h=tpc.querySelector('h3');h.insertAdjacentHTML('afterend','<div class="tpsv"><b id="tpsv"></b></div><div class="seg tdse" id="tpse"><button type="button" data-tse="s">시작</button><button type="button" data-tse="e">끝</button></div>')}
  const toMm=v=>{const m=/^(\d{1,2}):?(\d{2})$/.exec((v||'').trim());return m?(+m[1])*60+(+m[2]):-1};
  window.tdSyncBlocks=(ds,id)=>{const d=TL(ds),it=(d.items||[]).find(x=>x.id===id);const dd=D(ds),keep=(dd.blocks||[]).filter(b=>b.tk!==id),nb=[];
-  if(it&&(it.sch!=null?it.sch:true)){const s=toMm(it.time),e=toMm(it.te);if(s>=0&&e>s){const col=it.col||ruleCol(it.t)||'transparent';if(it.mg)nb.push({id:'i'+uid(),t:it.t,s:tval(s),e:tval(e),col,pat:'',m:'',tk:id});else for(let m=s;m<e;m+=30)nb.push({id:'i'+uid(),t:it.t,s:tval(m),e:tval(Math.min(e,m+30)),col,pat:'',m:'',tk:id})}}
+  if(it&&(it.sch!=null?it.sch:true)){const s=toMm(it.time),e=toMm(it.te);if(s>=0&&e>s){const col=it.col||ruleCol(it.t)||'transparent';if(it.mg)nb.push({id:'i'+uid(),t:(it.bn||it.t),s:tval(s),e:tval(e),col,pat:'',m:'',tk:id});else for(let m=s;m<e;m+=30)nb.push({id:'i'+uid(),t:(it.bn||it.t),s:tval(m),e:tval(Math.min(e,m+30)),col,pat:'',m:'',tk:id})}}
   if(nb.length||keep.length!==(dd.blocks||[]).length)put('d_'+ds,{...dd,blocks:[...keep,...nb]})};
  const paint=()=>{$$('#tpse [data-tse]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tse===TPS)));const s=pad(TP.h)+':'+pad(TP.m);
   if(TPS==='e'){const m=toMm(TPE);$$('#tphh [data-h]').forEach(b=>b.setAttribute('aria-pressed',String(m>=0&&+b.dataset.h===Math.floor(m/60))));$$('#tpmm [data-m]').forEach(b=>b.setAttribute('aria-pressed',String(m>=0&&+b.dataset.m===m%60)))}
@@ -4982,6 +4983,14 @@ try{if(/github\.io$/.test(location.hostname))document.title='MY PLAN'}catch(_){}
  mv();setTimeout(mv,0);setTimeout(mv,800);{const _r=render;render=function(...a){const x=_r.apply(this,a);try{mv()}catch(_){}return x}}}
 /* 현황 건강 기록: 날짜를 누르면 그날 할 일로 */
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#w_grid th[data-wds]');if(!t)return;const ds=t.dataset.wds;location.hash='#todo';tsel=ds;tmon=ds.slice(0,7);setTimeout(()=>{try{renderTodo()}catch(_){}window.scrollTo(0,0)},0)});
+/* 할 일 → 일정: '일정 이름' (비우면 할 일 이름 그대로) */
+{const sch=$('#tdsch'),w=document.querySelector('#tdf .tdschw');if(sch&&w&&!$('#tdbnw')){
+ w.insertAdjacentHTML('afterend','<label class="tdbnw" id="tdbnw" hidden><span>일정 이름</span><input id="tdbn" class="noend" placeholder="비우면 할 일 이름 그대로" autocomplete="off"></label>');
+ const vis=()=>{const r=TE&&(TE.isR||TE.rp||TE.rtm);$('#tdbnw').hidden=!sch.checked||!!r};sch.addEventListener('change',vis);
+ {const _o=openTd;openTd=function(it,...a){const r=_o.call(this,it,...a);try{$('#tdbn').value=it&&it.bn||'';setTimeout(vis,0);setTimeout(vis,60)}catch(_){}return r}}
+ TF.addEventListener('submit',()=>{const v=$('#tdbn').value.trim(),id=TE&&TE.it?TE.it.id:null,t=TF.t.value.trim(),ds=tsel,on=sch.checked;if(!t)return;
+  setTimeout(()=>setTimeout(()=>{const d=TL(ds);let it=id?(d.items||[]).find(x=>x.id===id):null;if(!it){const L=(d.items||[]).filter(x=>x.t===t);it=L[L.length-1]}if(!it)return;
+   const bn=on&&v&&v!==it.t?v:'';if((it.bn||'')===bn)return;const n={...it};if(bn)n.bn=bn;else delete n.bn;put('tl_'+ds,{...d,items:(d.items||[]).map(x=>x.id===it.id?n:x)});setTimeout(()=>{try{tdSyncBlocks(ds,it.id)}catch(_){}},0)},0),0)},true)}}
 /* 일정: 같은 이름으로 이어진 블록을 한 덩어리로 보기 / 칸별 보기 */
 {const KEY='plan_bkm';let BM='0';try{localStorage.removeItem(KEY)}catch(_){}
  const paintB=()=>$$('#bkmode [data-bm]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bm===BM)));
