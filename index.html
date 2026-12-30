@@ -1275,6 +1275,16 @@ html body #svf .svbk{display:inline-flex;align-items:center;gap:5px;height:32px;
 html body #svf .svbk .clogo,html body #svf .svbk .bklg{width:16px;height:16px;margin:0;border-radius:4px;object-fit:contain}
 html body #svf .svbk .bklg.bkw{width:auto;height:11px;border-radius:0}
 html body #svf .svbk[aria-pressed=true]{border-color:#111;background:#fff;color:#111;font-weight:600}
+html body .bkrow{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px dashed #ddd;flex-basis:100%}
+html body .bkrow[hidden]{display:none!important}
+html body .bkrow .svbkl{color:var(--mut);font-size:13px;flex:none;padding-top:7px;min-width:40px}
+html body .bkrow .svbkc{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;flex:1}
+html body .bkrow .svbk{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 11px;border-radius:999px;border:1px solid #e2e3e8;background:#fff;color:#333;font-size:12px;cursor:pointer;white-space:nowrap}
+html body .bkrow .svbk .clogo,html body .bkrow .svbk .bklg{width:16px;height:16px;margin:0;border-radius:4px;object-fit:contain}
+html body .bkrow .svbk .bklg.bkw{width:auto;height:11px;border-radius:0}
+html body .bkrow .svbk[aria-pressed=true]{border-color:#111;background:#fff;color:#111;font-weight:600}
+html body #svask .bkrow{border-bottom:0;margin:4px 0 8px}
+html body #inf#inf .bkrow.inbk{order:12!important}
 #pg .msel{outline:2px solid var(--blue)!important;outline-offset:-2px;box-shadow:inset 0 0 0 3px #ffffffaa}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:#111;color:var(--lime);border-radius:999px;padding:10px 18px;font-size:12px;pointer-events:none}.toast[hidden]{display:none}
 .impbar #impx{background:none;color:#fff;min-height:32px;padding:0 8px}
@@ -4330,6 +4340,17 @@ window.bankLogos=function(str){return bankHit(str).map(bankLogo).join('')};
  SF.addEventListener('submit',()=>{FLAG=[...SEL];setTimeout(()=>{FLAG=null},0)},true);
  SF.addEventListener('submit',()=>{setTimeout(()=>{if(!SF.closest('.frmpop')||SF.closest('.frmpop').hidden){SEL=[];paint()}},50)});
  paint()}
+/* 은행 고르기 칩 (수익·저축할까요 팝업에서도) */
+window.bankPicker=function(box){let SEL=[];const paint=()=>{box.innerHTML=`<button type="button" class="svbk none" aria-pressed="${!SEL.length}" data-bk="">선택 안 함</button>`+BANKS.map(([k,n])=>{const h=bankByKey(k);return `<button type="button" class="svbk" aria-pressed="${SEL.includes(k)}" data-bk="${k}">${h?bankLogo(h):''}${n}</button>`}).join('')};
+ box.addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(!b)return;const k=b.dataset.bk;SEL=!k||SEL.includes(k)?[]:[k];paint()});paint();return{get:()=>[...SEL],set:L=>{SEL=Array.isArray(L)?L.slice(0,1):[];paint()}}};
+setTimeout(()=>{/* 저축할까요? */const ok=$('#svask_a').closest('label');ok.insertAdjacentHTML('afterend','<div class="svbks bkrow"><span class="svbkl">은행</span><div class="svbkc"></div></div>');const P=bankPicker(ok.nextElementSibling.querySelector('.svbkc'));
+ const _sa=svAsk;svAsk=function(...a){P.set([]);return _sa.apply(this,a)};
+ $('#svask_ok').addEventListener('click',()=>{window.__BKF=P.get();setTimeout(()=>{window.__BKF=null},0)},true)},0);
+{/* 수익 팝업: 비상금일 때만 */const IFm=$('#inf'),d=IFm.desc||IFm.querySelector('[name=desc]');const at=(IFm.querySelector('[name=desc]')||IFm.querySelector('[name=place]')).closest('label');at.insertAdjacentHTML('afterend','<div class="svbks bkrow inbk" hidden><span class="svbkl">은행</span><div class="svbkc"></div></div>');const row=at.nextElementSibling,P=bankPicker(row.querySelector('.svbkc'));
+ const sync=()=>{const c=IFm.querySelector('[name=stash]');row.hidden=!(c&&c.checked&&c.offsetParent)};IFm.addEventListener('change',()=>setTimeout(sync,0));setInterval(()=>{if(!IFm.closest('.frmpop')||!IFm.closest('.frmpop').hidden)sync()},400);
+ const _ie=inEdit;inEdit=function(dd,...r){const x=_ie.call(this,dd,...r);try{P.set(dd&&dd.banks);sync()}catch(_){}return x};
+ IFm.addEventListener('submit',()=>{if(!row.hidden){window.__BKF=P.get();setTimeout(()=>{window.__BKF=null},0)}setTimeout(()=>{const ov=IFm.closest('.frmpop');if(!ov||ov.hidden)P.set([])},60)},true)}
+{const _p2=put;put=function(id,d,...r){if(window.__BKF&&d&&typeof d==='object'&&/^(tx_|in_)/.test(id))d={...d,banks:window.__BKF};return _p2.call(this,id,d,...r)}}
 /* 비상금 잔액보다 많이 꺼내지 않기 */
 function stashAvail(back){const td=today(),st=stashOf(td.slice(0,7)),man=items('tx_').filter(t=>t.sv&&!t.svin&&t.date&&t.date<=td).reduce((a,t)=>a+(t.amt||0),0);let fo=0;items('in_').forEach(d=>{if(isFundIn(d.sub)&&(!isRcv(d)||!d.date||d.date>td))fo+=d.amt||0});return Math.max(0,st.bal-man-fo+(back||0))}
 function stashWarn(av){$('#rcvinfo_t').textContent='비상금이 부족해요';$('#rcvinfo_d').innerHTML=`지금 꺼낼 수 있는 비상금은 <b>${won(av)}</b>이에요.<br>이보다 큰 금액은 넣을 수 없어요.<br><small>총 저축 게이지의 부업·외주 금액에서 아직 처리 안 된 가져오기(받을 돈·예정)를 뺀 금액이에요.</small>`;$('#rcvinfo').hidden=false}
