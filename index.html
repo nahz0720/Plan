@@ -1243,11 +1243,12 @@ html body button.x:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5),html body button
 input[type=date].dfx:not(:focus)::-webkit-date-and-time-value{opacity:0!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
 input[type=date].dfx:not(:focus){-webkit-text-fill-color:transparent!important}
 html body .chead>#cset{border-radius:50%!important}
-/* 사용처·내용: 평소엔 오른쪽 정렬, 입력할 때는 왼쪽에서 시작 */
+/* 사용처·내용: 입력할 때도 오른쪽 정렬 (글자는 왼쪽으로 늘어남) */
 html body form#txf#txf#txf#txf#txf#txf.tx label>input[name=place],html body form#txf#txf#txf#txf#txf#txf.tx label>input[name=desc],html body form#inf#inf#inf#inf#inf#inf.tx label>input[name=place],html body form#inf#inf#inf#inf#inf#inf.tx label>input[name=desc],html body form#svf#svf#svf#svf#svf#svf.tx label>input[name=place],html body form#svf#svf#svf#svf#svf#svf.tx label>input[name=desc]{text-align:right!important;text-align-last:right!important}
-html body form#txf#txf#txf#txf#txf#txf.tx label>input[name=place]:focus,html body form#txf#txf#txf#txf#txf#txf.tx label>input[name=desc]:focus,html body form#inf#inf#inf#inf#inf#inf.tx label>input[name=place]:focus,html body form#inf#inf#inf#inf#inf#inf.tx label>input[name=desc]:focus,html body form#svf#svf#svf#svf#svf#svf.tx label>input[name=place]:focus,html body form#svf#svf#svf#svf#svf#svf.tx label>input[name=desc]:focus{text-align:left!important;text-align-last:left!important}
 html body #tdrec{display:none!important}
 html body .chead .mnav .mlabel.mlgo{cursor:pointer;text-decoration:underline;text-decoration-color:var(--lime);text-decoration-thickness:4px;text-underline-offset:3px}
+html body #save .svr.svedit{cursor:pointer}html body #save .svr.svedit:hover{background:#fafbfc}
+html body .frmpop.svediting #svf [name=sk],html body .frmpop.svediting #svf .svrep,html body .frmpop.svediting #svf .svrepx{display:none!important}html body .frmpop.svediting #svf label:has(>[name=sk]),html body .frmpop.svediting #svf div:has(>label>[name=sk]){display:none!important}html body .frmpop.svedrx #svf label:has([name=date]){display:none!important}
 #pg .msel{outline:2px solid var(--blue)!important;outline-offset:-2px;box-shadow:inset 0 0 0 3px #ffffffaa}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:#111;color:var(--lime);border-radius:999px;padding:10px 18px;font-size:12px;pointer-events:none}.toast[hidden]{display:none}
 .impbar #impx{background:none;color:#fff;min-height:32px;padding:0 8px}
@@ -3982,16 +3983,16 @@ function pureSave(re){const td=today(),lim=td.slice(0,7);let t=0;items('rx_').fo
 const isSvRx=r=>/^금융\/(저축|청약|투자)$/.test((r&&r.sub)||'');
 const svMonth=ym=>((SCH[ym]||{})._tx||[]).filter(x=>x.t.sv||isSvRx(x.t)).reduce((a,x)=>a+(x.a||0),0);
 function svParts(){const td=today(),st=stashOf(td.slice(0,7)),man=items('tx_').filter(t=>t.sv&&!t.svin&&t.date&&t.date<=td).reduce((a,t)=>a+(t.amt||0),0),side=st.bal-man,reg=pureSave(),inv=pureSave(/^금융\/투자$/);return{side,man,reg,inv,tot:side+man+reg+inv}}
-function svIn(ym){const L=[];items('tx_').forEach(t=>{if(t.sv&&(t.date||'').startsWith(ym))L.push({d:t.date,k:t.refill?'비상금 채움':t.svin?'부업·외주':'저축',n:t.refill?(t.desc||'').replace(/^비상금 채움 · /,''):t.desc||'',a:t.amt||0,del:t.id})});
-  items('in_').forEach(d=>{if(d.stash&&(d.date||'').startsWith(ym))L.push({d:d.date,k:'비상금 모으기',n:d.place||d.desc||'',a:stA(d)})});
-  items('rx_').forEach(r=>{if(!isSvRx(r)||!r.from||r.from>ym||(r.to&&ym>r.to)||(r.skip||[]).includes(ym))return;L.push({d:rxDate(r,ym),k:'매달 · '+((r.sub||'').split('/')[1]==='저축'?'적금':(r.sub||'').split('/')[1])+(r.bank?' · '+r.bank:''),n:r.place||r.desc||'',a:rxAmt(r,ym),stop:r.id})});
+function svIn(ym){const L=[];items('tx_').forEach(t=>{if(t.sv&&(t.date||'').startsWith(ym))L.push({d:t.date,k:t.refill?'비상금 채움':t.svin?'부업·외주':'저축',n:t.refill?(t.desc||'').replace(/^비상금 채움 · /,''):t.desc||'',a:t.amt||0,del:t.id,src:t.id})});
+  items('in_').forEach(d=>{if(d.stash&&(d.date||'').startsWith(ym))L.push({d:d.date,k:'비상금 모으기',n:d.place||d.desc||'',a:stA(d),src:d.id})});
+  items('rx_').forEach(r=>{if(!isSvRx(r)||!r.from||r.from>ym||(r.to&&ym>r.to)||(r.skip||[]).includes(ym))return;L.push({d:rxDate(r,ym),k:'매달 · '+((r.sub||'').split('/')[1]==='저축'?'적금':(r.sub||'').split('/')[1])+(r.bank?' · '+r.bank:''),n:r.place||r.desc||'',a:rxAmt(r,ym),stop:r.id,src:r.id})});
   return L.sort((a,b)=>(b.d||'').localeCompare(a.d||''))}
 function fundEnt(t){if(!t.fund||!t.date)return[];const C=cfg(),c=C[t.card];const isCash=!t.card||t.card==='cash'||t.card==='acct'||!c;if(isCash)return[{d:t.date,a:fundPart(t,t.amt||0),k:t.id}];
   const n=Math.max(1,t.inst||1),amt=t.amt||0,per=Math.floor(amt/n);let pm=payMonth(t.date,c);const L=[];
   for(let i=0;i<n;i++){const a=i===n-1?amt-per*(n-1):per,d=pm+'-'+pad(Math.min(+c.p||1,dim(pm)));L.push({d,a:fundPart(t,a),k:n>1?t.id+'|'+(i+1):t.id,i:i+1,n});pm=addM(pm,1)}return L}
-function svOut(ym){const L=[],td=today();items('tx_').forEach(t=>{fundEnt(t).forEach(e=>{if(!e.d.startsWith(ym))return;const card=e.d!==t.date;L.push({d:e.d,k:'비상금으로 구매',n:(t.place||t.desc||'')+(e.n>1?` (${e.i}/${e.n})`:''),a:e.a,rk:e.k,pend:card&&e.d>td,pl:'결제 예정'})})});
-  items('in_').forEach(d=>{if(isFundIn(d.sub)&&(d.date||'').startsWith(ym))L.push({d:d.date,k:d.fmSrc?'비상금으로 구매':'생활비로 꺼내기',n:d.desc||d.place||'',a:d.amt||0,del:d.fmSrc?null:d.id,pend:!isRcv(d)})});
-  items('rx_').forEach(r=>{if(!r.fund||!r.from||r.from>ym||(r.to&&ym>r.to)||(r.skip||[]).includes(ym))return;L.push({d:rxDate(r,ym),k:'고정 지출 · 비상금',n:r.place||'',a:fundPart(r,rxAmt(r,ym)),rk:r.id+'|'+ym})});
+function svOut(ym){const L=[],td=today();items('tx_').forEach(t=>{fundEnt(t).forEach(e=>{if(!e.d.startsWith(ym))return;const card=e.d!==t.date;L.push({d:e.d,k:'비상금으로 구매',n:(t.place||t.desc||'')+(e.n>1?` (${e.i}/${e.n})`:''),a:e.a,rk:e.k,pend:card&&e.d>td,pl:'결제 예정',src:t.id})})});
+  items('in_').forEach(d=>{if(isFundIn(d.sub)&&(d.date||'').startsWith(ym))L.push({d:d.date,k:d.fmSrc?'비상금으로 구매':'생활비로 꺼내기',n:d.desc||d.place||'',a:d.amt||0,del:d.fmSrc?null:d.id,pend:!isRcv(d),src:d.id})});
+  items('rx_').forEach(r=>{if(!r.fund||!r.from||r.from>ym||(r.to&&ym>r.to)||(r.skip||[]).includes(ym))return;L.push({d:rxDate(r,ym),k:'고정 지출 · 비상금',n:r.place||'',a:fundPart(r,rxAmt(r,ym)),rk:r.id+'|'+ym,src:r.id})});
   return L.sort((a,b)=>(b.d||'').localeCompare(a.d||''))}
 function svGauge(withTotal){const td=today(),p=svParts(),G=S.svgoal||{},g=+G.a||0,dt=G.d||'';const P=[['side','부업·외주',p.side,'#d8f23a'],['man','저축',p.man,'#1f3bf5'],['reg','적금·청약',p.reg,'#14110f'],['inv','투자',p.inv,'#00c48c']];
   const base=g||Math.max(1,P.reduce((a,x)=>a+Math.max(0,x[2]),0));let acc=0;const seg=P.map(x=>{const w=Math.max(0,Math.min(100-acc,Math.max(0,x[2])/base*100));acc+=w;return w?`<i style="width:${w}%;background:${x[3]}"></i>`:''}).join('');
@@ -4000,7 +4001,7 @@ function svGauge(withTotal){const td=today(),p=svParts(),G=S.svgoal||{},g=+G.a||
 function renderGoal(){const b=$('#sg_body');if(b){const p=svParts(),mi=svIn(cur).reduce((a,x)=>a+x.a,0),mo=svOut(cur).filter(x=>!x.pend).reduce((a,x)=>a+x.a,0);$('#h_sv').textContent='총 저축';$('#t_sv').textContent=won(p.tot);$('#c_sv').innerHTML=`${+cur.slice(5)}월 넣음 <b>+${won(mi)}</b>${mo?` · 꺼냄 <b>-${won(mo)}</b>`:''}`;
     const h=$('#h_sv').parentElement;if(!h.querySelector('[data-sgk]'))h.insertAdjacentHTML('beforeend',`<button type="button" class="cgear" data-sgk="svgoal" aria-label="저축 목표 설정"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>`);b.innerHTML=svGauge(false)}
   try{renderSave()}catch(_){}}
-function renderSave(){const sec=$('#save');if(!sec)return;$('#svgauge').innerHTML=svGauge(true);const row=x=>`<div class="tr svr${x.pend?' pend':''}"><span class="d">${x.d?(+x.d.slice(5,7))+'/'+(+x.d.slice(8)):''}</span><span><b class="plc">${esc(x.k)}</b>${x.n?`<span class="dsc">${esc(x.n)}</span>`:''}${x.pend?'<span class="svpend">'+(x.pl||'아직 안 꺼냄')+'</span>':''}${x.rk?rfTag(x):''}</span><span class="a">${won(x.a)}</span>${x.rk&&rfOwe(x)>0?rfBtn(x):x.del?`<button class="x" data-svdel="${esc(x.del)}" aria-label="삭제">✕</button>`:x.stop?`<button class="x" data-svstop="${esc(x.stop)}" aria-label="이번 달부터 그만">✕</button>`:'<span></span>'}</div>`;
+function renderSave(){const sec=$('#save');if(!sec)return;$('#svgauge').innerHTML=svGauge(true);const row=x=>`<div class="tr svr${x.pend?' pend':''}${x.src?' svedit':''}"${x.src?` data-src="${esc(x.src)}"`:''}><span class="d">${x.d?(+x.d.slice(5,7))+'/'+(+x.d.slice(8)):''}</span><span><b class="plc">${esc(x.k)}</b>${x.n?`<span class="dsc">${esc(x.n)}</span>`:''}${x.pend?'<span class="svpend">'+(x.pl||'아직 안 꺼냄')+'</span>':''}${x.rk?rfTag(x):''}</span><span class="a">${won(x.a)}</span>${x.rk&&rfOwe(x)>0?rfBtn(x):x.del?`<button class="x" data-svdel="${esc(x.del)}" aria-label="삭제">✕</button>`:x.stop?`<button class="x" data-svstop="${esc(x.stop)}" aria-label="이번 달부터 그만">✕</button>`:'<span></span>'}</div>`;
   const I=svIn(cur),O=svOut(cur);$('#svin_l').innerHTML=I.map(row).join('')||'<p class="empty">넣은 돈이 없어요</p>';$('#svout_l').innerHTML=O.map(row).join('')||'<p class="empty">꺼낸 돈이 없어요</p>';
   $('#svin_sum').textContent=I.length?'+'+won(I.reduce((a,x)=>a+x.a,0)):'';$('#svout_sum').textContent=O.length?'-'+won(O.reduce((a,x)=>a+x.a,0)):'';
   const SF=$('#svf');if(!SF.date.value)SF.date.value=today();$('.svrep').hidden=SF.sk.value!=='in';$$('.svrepx').forEach(l=>l.hidden=SF.sk.value!=='in'||!SF.rep.checked);SF.querySelector('[type=submit]').textContent=SF.sk.value==='in'?'넣기':'꺼내기'}
@@ -4267,6 +4268,24 @@ window.calcExpr=function(v){const t=String(v||'').replace(/[,원\s]/g,'').replac
 {const mark=()=>{const now=cur===today().slice(0,7);$$('.chead .mnav .mlabel').forEach(l=>{l.classList.toggle('mlgo',!now);l.title=now?'':'눌러서 이번 달로';l.setAttribute('role',now?'':'button')})};
  document.addEventListener('click',e=>{const l=e.target.closest('.chead .mnav .mlabel.mlgo');if(!l)return;cur=today().slice(0,7);render()});
  const _r=render;render=function(...a){const r=_r.apply(this,a);try{mark()}catch(_){}return r};setTimeout(()=>{try{mark()}catch(_){}},0)}
+/* 저축: 줄을 누르면 저축 팝업에서 수정 */
+{const SF=$('#svf');let SVE=null,YM=null;const ov=SF.closest('.frmpop'),hd=ov&&ov.querySelector('.frmhd b, .frmhd span, .frmhd');const ttl=ov.querySelector('.frmhd>b')||ov.querySelector('.frmhd>*:first-child');const sub=SF.querySelector('[type=submit]');
+ const skL=SF.querySelector('[name=sk]').closest('div,fieldset,p,label');const repL=SF.rep.closest('label');
+ const reset=()=>{SVE=null;ov.classList.remove('svediting');if(ttl)ttl.textContent='저축';SF.desc.value='';SF.amt.value='';SF.date.value=today();renderSave()};
+ new MutationObserver(()=>{if(ov.hidden&&SVE)reset()}).observe(ov,{attributes:true,attributeFilter:['hidden']});
+ const open=id=>{const t=S[id];if(!t)return;
+  if(id.startsWith('tx_')&&!t.sv){location.hash='#cards';cur=t.date.slice(0,7);render();setTimeout(()=>{const r=document.querySelector(`#txlist .tr[data-id="${id}"]`);if(r)r.click();else toast('지출 탭에서 수정해 주세요')},120);return}
+  $('#save .chead .frmadd').click();SVE=id;YM=cur;const rx=id.startsWith('rx_'),inn=id.startsWith('in_');ov.classList.add('svediting');ov.classList.toggle('svedrx',rx);
+  if(ttl)ttl.textContent=rx?`매달 저축 · ${+YM.slice(5)}월 금액`:'저축 수정';
+  SF.date.value=t.date||today();SF.desc.value=inn?(t.place||t.desc||''):rx?(t.place||''):(t.desc||'');
+  const a=rx?rxAmt(t,YM):(inn&&t.stash?stA(t):(t.amt||0));SF.amt.value=a?fmt(a):'';hideX();setTimeout(()=>{hideX();SF.amt.focus()},60)};
+ SF.addEventListener('submit',e=>{if(!SVE)return;e.preventDefault();e.stopImmediatePropagation();const id=SVE,t=S[id];const a=num(SF.amt.value);if(!a){SF.amt.focus();return}const d=SF.date.value||t.date,n=SF.desc.value.trim();
+  if(id.startsWith('rx_'))put(id,{...t,place:n,amts:{...(t.amts||{}),[YM]:a}});
+  else if(id.startsWith('in_')){const o={...t,date:d};if(t.stash&&t.stash!==t.amt)o.stash=a;else{o.amt=a;if(t.stash)o.stash=a}if(t.place||!t.desc)o.place=n;else o.desc=n;put(id,o)}
+  else put(id,{...t,date:d,desc:n,amt:a});
+  toast('수정했어요');const x=ov.querySelector('.frmx');ov.hidden=true;document.body.classList.remove('frmopen');reset()},true);
+ const dateL=SF.date.closest('label');const hideX=()=>{if(!SVE)return;sub.textContent='저장';if(repL)repL.hidden=true;$$('.svrepx').forEach(l=>l.hidden=true);if(dateL)dateL.hidden=SVE.startsWith('rx_')};const _rs=renderSave;renderSave=function(...a){const r=_rs.apply(this,a);hideX();if(!SVE&&dateL)dateL.hidden=false;return r};
+ document.addEventListener('click',e=>{const r=e.target.closest('#save .svr.svedit');if(!r||e.target.closest('button'))return;open(r.dataset.src)})}
 /* 비상금 잔액보다 많이 꺼내지 않기 */
 function stashAvail(back){const td=today(),st=stashOf(td.slice(0,7)),man=items('tx_').filter(t=>t.sv&&!t.svin&&t.date&&t.date<=td).reduce((a,t)=>a+(t.amt||0),0);let fo=0;items('in_').forEach(d=>{if(isFundIn(d.sub)&&(!isRcv(d)||!d.date||d.date>td))fo+=d.amt||0});return Math.max(0,st.bal-man-fo+(back||0))}
 function stashWarn(av){$('#rcvinfo_t').textContent='비상금이 부족해요';$('#rcvinfo_d').innerHTML=`지금 꺼낼 수 있는 비상금은 <b>${won(av)}</b>이에요.<br>이보다 큰 금액은 넣을 수 없어요.<br><small>총 저축 게이지의 부업·외주 금액에서 아직 처리 안 된 가져오기(받을 돈·예정)를 뺀 금액이에요.</small>`;$('#rcvinfo').hidden=false}
