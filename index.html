@@ -1469,6 +1469,8 @@ html body #todo #mgcard .mpwrap>.mphd{display:none!important}
 html body #todo #tdcard>h3 #tdadd{background:#fff}
 html body #plan .mnav .bkmode{display:inline-flex;margin-right:6px}html body #plan .mnav .bkmode button{min-height:32px;height:32px;padding:0 12px;font-size:12px;white-space:nowrap}
 html body #pg .bk.bkmg .bt{white-space:normal}
+#tdf.day1 #tdrpw,#tdf.day1 .tdrep,#tdf.day1 #tdwd,#tdf.day1 [data-rp]{display:none!important}
+#tdf.day1 .pcolrow,#tdf.day1 .tdschw,#tdf.day1 label:has(#tdsch),#tdf.day1 label:has(#tdwkc),#tdf.day1 #tdbnw{display:none!important}
 html body #dash #dsbox{order:2}
 html body #dash .lower{align-items:start}@media(min-width:900px){html body #dash#dash#dash .lower{grid-template-columns:minmax(0,1fr) 360px!important}}html body #dash#dash #dsbox td.dsbig{max-width:7em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html body #dash .dscol{order:1;display:flex;flex-direction:column;gap:16px;min-width:0}html body #dash .dscol>.box{margin:0}html body #dash .dscol>#mixbox{grid-column:auto!important}
 html body #dash#dash #dsbox table.ytab.stt th,html body #dash#dash #dsbox table.ytab.stt td{padding-top:6px!important;padding-bottom:6px!important;font-size:12.5px}
@@ -5151,6 +5153,15 @@ function hm2(m){m=Math.max(0,Math.min(1439,m));return pad(Math.floor(m/60))+':'+
 /* 현황 기록 박스: 내용 없는 칸은 숨기기 */
 {const fit=()=>{const mb=$('#mixbox');if(!mb)return;[...mb.querySelectorAll('.mixsec,.mixsep')].forEach(sec=>{const body=[...sec.children].filter(c=>c.tagName!=='H4'&&!c.hidden);const empty=body.every(c=>!c.textContent.trim()||c.matches('.empty')||(c.children.length===1&&c.firstElementChild.matches('.empty'))||(!c.querySelector('.mixr,.ntr,tr,[data-id]')&&/없어요/.test(c.textContent)));sec.classList.toggle('mxempty',empty)});const vis=[...mb.querySelectorAll('.mixsec,.mixsep')].filter(x=>!x.classList.contains('mxempty'));mb.classList.toggle('mxnone',!vis.length);vis.forEach((x,i)=>x.classList.toggle('mxfirst',i===0))};
  {const _r=render;render=function(...a){const r=_r.apply(this,a);try{fit()}catch(_){}return r}}setTimeout(()=>{try{fit()}catch(_){}},0)}
+/* 할 일 목록에서 연 반복 할 일: 그날만 수정 (반복 자체는 '반복 일정' 창에서) */
+{let FULL=0;document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#rtpop .rtmore'))FULL=Date.now()},true);
+ const _o=openTd;openTd=function(it,isR,...a){const r=_o.call(this,it,isR,...a);try{if(TE){TE.day1=!!(isR&&it&&it.id&&String(it.id).startsWith('tr_')&&!(Date.now()-FULL<8000));FULL=0;if(TE.day1){const o=(TL(tsel).ov||{})[it.id]||{};if(o.t!=null)TF.t.value=o.t;if(o.time!=null){TF.tm.value=o.time;try{window.__tdSelPaint&&__tdSelPaint();paintTdTp()}catch(_){}}$('#tdft').textContent+=' · 이날만'}}TF.classList.toggle('day1',!!(TE&&TE.day1))}catch(_){}return r};
+ document.addEventListener('submit',e=>{if(e.target!==TF||!TE||!TE.day1||!TE.it)return;e.preventDefault();e.stopImmediatePropagation();const t=TF.t.value.trim();if(!t){TF.t.focus();return}
+  const r=S[TE.it.id];if(!r){TDLG.hidden=true;return}const time=normT(TF.tm.value||''),es=$('#tdes'),te=es?es.value:'',d=TL(tsel),hm=v=>normT(v||'');
+  const tmCh=hm(time)!==hm(r.time)||((te||'')!==(r.te||''));
+  if(r.sch&&tmCh){put('tl_'+tsel,{...d,act:{...(d.act||{}),[r.id]:false}});const it={id:'k'+uid(),t,time,...(te?{te}:{}),sch:true,...(r.mg?{mg:true}:{}),...(r.bn?{bn:r.bn}:{}),...(r.wk?{wk:true}:{}),...(r.col?{col:r.col}:{}),...(r.em?{em:r.em}:{})};const d2=TL(tsel);put('tl_'+tsel,{...d2,items:[...(d2.items||[]),it]});setTimeout(()=>{try{tdSyncBlocks(tsel,it.id)}catch(_){}},0)}
+  else{const ov={...(d.ov||{})},o={...(ov[r.id]||{})};if(t!==r.t)o.t=t;else delete o.t;if(hm(time)!==hm(r.time))o.time=time;else delete o.time;if(Object.keys(o).length)ov[r.id]=o;else delete ov[r.id];put('tl_'+tsel,{...d,ov})}
+  TDLG.hidden=true;setTimeout(()=>{try{render()}catch(_){}},0)},true)}
 /* 일정: 같은 이름으로 이어진 블록을 한 덩어리로 보기 / 칸별 보기 */
 {const KEY='plan_bkm';let BM='0';try{localStorage.removeItem(KEY)}catch(_){}
  const paintB=()=>$$('#bkmode [data-bm]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bm===BM)));
