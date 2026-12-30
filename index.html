@@ -4918,6 +4918,9 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   const pl=(F.pl.value||'').trim(),tt=blk&&pl?t+'\n'+pl:t,s0=tm[0]||'',e0=blk?(tm[1]&&toM(tm[1])>toM(s0)?tm[1]:tval(Math.min(1439,toM(s0)+60))):'';
   const base=blk?{kind:'block',t:tt,s:tval(toM(s0)),e:tval(toM(e0)),col:KC[kd],pat:'',m:'',ev:kd}:{kind:'task',t,col:KC.up,pat:'',up:true,...(s0?{tm:s0}:{})};
   put('rt_'+uid(),{...base,...repF,from:tsel});$('#kxdlg').hidden=true},true)}}
+/* 팝업: 글자를 드래그하다 바깥에서 손을 떼도 창이 닫히지 않게 (바깥을 누르고 떼을 때만 닫힘) */
+{let downT=null;document.addEventListener('pointerdown',e=>{downT=e.target},true);
+ document.addEventListener('click',e=>{const t=e.target;if(t&&t.classList&&(t.classList.contains('dlg')||t.classList.contains('bsheet'))&&downT!==t){e.stopImmediatePropagation();e.preventDefault()}downT=null},true)}
 /* 일정: 같은 이름으로 이어진 블록을 한 덩어리로 보기 / 칸별 보기 */
 {const KEY='plan_bkm';let BM='0';try{localStorage.removeItem(KEY)}catch(_){}
  const paintB=()=>$$('#bkmode [data-bm]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bm===BM)));
