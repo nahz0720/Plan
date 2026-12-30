@@ -2801,7 +2801,7 @@ const wdOf=ds=>{const[y,m,d]=ds.split('-').map(Number);return new Date(y,m-1,d).
 const dd=(a,b)=>{const p=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};return Math.round((p(b)-p(a))/864e5)};
 const D=ds=>S['d_'+ds]||{};const NDAY=28;
 let pstart=today();
-const rts=(ds,kind)=>items('rt_').filter(r=>r.kind===kind&&(r.rep==='daily'?true:r.rep==='monthly'?+ds.slice(8)===Math.min(r.md||1,dim(ds.slice(0,7))):(r.wd||[]).includes(wdOf(ds)))&&(!r.from||ds>=r.from)&&(!r.to||ds<=r.to)&&!(r.skip||[]).includes(ds));
+const rts=(ds,kind)=>items('rt_').filter(r=>r.kind===kind&&(r.ltr?(!!S[r.ltr]&&ruleOk(S[r.ltr],ds)&&((S['tl_'+ds]||{}).act||{})[r.ltr]!==false):((r.rep==='daily'?true:r.rep==='monthly'?+ds.slice(8)===Math.min(r.md||1,dim(ds.slice(0,7))):(r.wd||[]).includes(wdOf(ds)))&&(!r.from||ds>=r.from)&&(!r.to||ds<=r.to)))&&!(r.skip||[]).includes(ds));
 const tasksOf=ds=>{const L=[...rts(ds,'task').map(r=>({...r,rt:1,done:!!(D(ds).done||{})[r.id]})),...(D(ds).tasks||[])],o=D(ds).tord;if(!o)return L;const ix=x=>{const i=o.indexOf(x.id);return i<0?1e4:i};return L.sort((a,b)=>ix(a)-ix(b))};
 let selCell=null,selBlock=null,selAnch=null;
 const blocksOf=ds=>[...rts(ds,'block').map(r=>({...r,rt:1,done:!!(D(ds).done||{})[r.id]})),...(D(ds).blocks||[])].sort((a,b)=>toM(a.s)-toM(b.s));
@@ -4991,6 +4991,18 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  TF.addEventListener('submit',()=>{const v=$('#tdbn').value.trim(),id=TE&&TE.it?TE.it.id:null,t=TF.t.value.trim(),ds=tsel,on=sch.checked;if(!t)return;
   setTimeout(()=>setTimeout(()=>{const d=TL(ds);let it=id?(d.items||[]).find(x=>x.id===id):null;if(!it){const L=(d.items||[]).filter(x=>x.t===t);it=L[L.length-1]}if(!it)return;
    const bn=on&&v&&v!==it.t?v:'';if((it.bn||'')===bn)return;const n={...it};if(bn)n.bn=bn;else delete n.bn;put('tl_'+ds,{...d,items:(d.items||[]).map(x=>x.id===it.id?n:x)});setTimeout(()=>{try{tdSyncBlocks(ds,it.id)}catch(_){}},0)},0),0)},true)}}
+/* 반복 할 일도 '일정에 표시'·'업무에 추가' (일정 칸에 반복 블록으로 연결) */
+{const tms=()=>($('#tdtpv')&&$('#tdtpv').textContent||'').match(/\d{1,2}:\d{2}/g)||[],mm=v=>{const m=/^(\d{1,2}):(\d{2})$/.exec(v||'');return m?(+m[1])*60+(+m[2]):-1};
+ const syncR=id=>{const r=S[id];items('rt_').filter(x=>x.ltr===id).forEach(x=>del(x.id));if(!r||!r.sch)return;const s=mm(r.time),e=mm(r.te);if(s<0||e<=s)return;const col=r.col||ruleCol(r.t)||'transparent',nm=r.bn||r.t;
+  const mk=(a,b)=>put('rt_'+uid(),{kind:'block',t:nm,s:tval(a),e:tval(b),col,pat:'',m:'',ltr:id});if(r.mg)mk(s,e);else for(let m=s;m<e;m+=30)mk(m,Math.min(e,m+30))};
+ window.tdSyncRt=syncR;
+ {const _p=put;put=function(id,d,...a){const old=typeof id==='string'&&id.startsWith('tr_')?S[id]:null;const r=_p.call(this,id,d,...a);try{if(old&&d&&old.sch&&['t','col','bn','time','te','mg'].some(k=>(old[k]||'')!==(d[k]||'')))setTimeout(()=>{try{syncR(id)}catch(_){}},0)}catch(_){}return r}}
+ TF.addEventListener('submit',()=>{if(!(TE&&(TE.isR||TE.rtm||TE.rp)))return;const t=TF.t.value.trim();if(!t)return;const tm=tms(),P={t,id:TE.it&&TE.it.id,sch:!!($('#tdsch')&&$('#tdsch').checked),mg:!!($('#tdmgs')&&$('#tdmgs').value==='1'),te:tm[1]||'',bn:($('#tdbn')&&$('#tdbn').value.trim())||'',wk:!!($('#tdwkc')&&$('#tdwkc').checked)};
+  setTimeout(()=>setTimeout(()=>{let r=P.id&&S[P.id]&&!S[P.id].to?S[P.id]:null;if(!r){const L=items('tr_').filter(x=>x.t===P.t&&!x.to).sort((a,b)=>(b.o||0)-(a.o||0));r=L[0]}if(!r)return;
+   const n={...r,sch:P.sch&&!!P.te,mg:P.mg,wk:P.wk};if(P.te)n.te=P.te;else delete n.te;if(P.bn&&P.bn!==r.t)n.bn=P.bn;else delete n.bn;put(r.id,n);setTimeout(()=>{try{syncR(r.id);render()}catch(_){}},0)},0),0)},true);
+ /* 일정 '할 일' 줄: 업무로 표시한 반복 할 일도 */
+ const chip=(ds,r)=>{const dn=!!((TL(ds).done||{})[r.id]),c=r.col||ruleCol(r.t)||'transparent';return `<div class="tk tdlk${dn?' done':''}${c==='transparent'?' tr0':''}" style="--cc:${c};${inkOn(c)&&c!=='transparent'?'color:'+inkOn(c):''}" data-tdl="${esc(r.id)}" data-tdlds="${ds}" title="할 일 탭과 연결됨"><span class="tt">${esc(r.t)}</span></div>`};
+ {const _u=upAll;upAll=function(ds,rk,...a){const L=_u.call(this,ds,rk,...a);if(rk!=='tk')return L;try{const ac=(TL(ds).act||{});return [...L,...items('tr_').filter(r=>r.wk&&ruleOk(r,ds)&&ac[r.id]!==false).map(r=>({id:'tdl_'+r.id,h:chip(ds,r)}))]}catch(_){return L}}}}
 /* 일정: 같은 이름으로 이어진 블록을 한 덩어리로 보기 / 칸별 보기 */
 {const KEY='plan_bkm';let BM='0';try{localStorage.removeItem(KEY)}catch(_){}
  const paintB=()=>$$('#bkmode [data-bm]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bm===BM)));
