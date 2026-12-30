@@ -1469,6 +1469,7 @@ html body #todo #mgcard .mpwrap>.mphd{display:none!important}
 html body #todo #tdcard>h3 #tdadd{background:#fff}
 html body #plan .mnav .bkmode{display:inline-flex;margin-right:6px}html body #plan .mnav .bkmode button{min-height:32px;height:32px;padding:0 12px;font-size:12px;white-space:nowrap}
 html body #pg .bk.bkmg .bt{white-space:normal}
+#exslist .exdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.12)}
 html body #pg .tdlk[draggable=true]{cursor:grab}html body #pg .tdlk.tkdrag{opacity:.4}html body #pg .tdlk.dropb{box-shadow:0 -2px 0 var(--ink)!important}html body #pg .tdlk.dropa{box-shadow:0 2px 0 var(--ink)!important}
 html body #rtpop .rtsec{font-size:13px;font-weight:700;color:var(--ink);margin:14px 0 2px;padding-top:12px;border-top:1px solid var(--line)}html body #rtpop .rtsec:first-child{border-top:0;padding-top:0;margin-top:4px}html body #rtpop .rtk{font-style:normal;font-size:10px;padding:1px 7px;border-radius:999px;margin-right:6px;vertical-align:1px;background:#d9fbe9}html body #rtpop .rtk.k-ev{background:#fff2c7}html body #rtpop .rtk.k-meal{background:#ffe3d1}
 html body #tdf .tdbnw:not([hidden]){display:flex!important;align-items:center;gap:10px;margin:12px 0 0!important}html body #tdf .tdbnw>span{flex:none;font-size:12px;color:var(--mut)}html body #tdf .tdbnw input{flex:1;min-width:0;margin:0}
@@ -4673,7 +4674,7 @@ window.exPre=()=>{const L=(S['cf_exl']||{}).L;return Array.isArray(L)?L:[]};
   const extra=cur.map((x,i)=>({x,i})).filter(o=>!o.x.pid||!P.some(p=>p.id===o.x.pid));
   xl.innerHTML=(P.map(p=>{const r=cur.find(x=>x.pid===p.id);return `<span class="spc exp${r?' on':''}" data-exp="${esc(p.id)}" role="button" tabindex="0" aria-pressed="${!!r}">${r?'✓ ':''}${lbl(r||p)}</span>`}).join('')+extra.map(o=>{const _on=xvOn(o.x);return `<span class="spc exp${_on?' on':''}" data-xv="${o.i}" role="button" tabindex="0" aria-pressed="${_on}" title="두 번 누르면 수정">${_on?'✓ ':''}${lbl(o.x)}<button type="button" class="exx" data-xvdel="${o.i}" aria-label="${esc(o.x.n||'운동')} 삭제">✕</button></span>`}).join(''))+'<span class="spc exaddc" data-xadd role="button" tabindex="0">+ 추가</span>'};
  const toggle=id=>{const p=exPre().find(x=>x.id===id);if(!p)return;const a=exClean(exOf(tsel)),k=a.findIndex(x=>x.pid===id);
-  if(k>=0){const rm=a.splice(k,1)[0];if(rm.bid)deleteBlock(tsel,rm.bid)}else{let x={ic:p.ic||'💪',n:p.n,...(p.m?{m:p.m}:{}),...(p.s?{s:p.s}:{}),pid:p.id};x=exSyncBlock(tsel,x,null);if(x.bid){const d=D(tsel);put('d_'+tsel,{...d,blocks:(d.blocks||[]).map(b=>b.id===x.bid?{...b,done:true}:b)})}a.push(x)}
+  const _rb=blocksOf(tsel).find(b=>b.rt&&b.lex===id),_dn=v=>{const d=D(tsel);put('d_'+tsel,{...d,done:{...(d.done||{}),[_rb.id]:v}})};if(k>=0){const rm=a.splice(k,1)[0];if(_rb&&rm.bid===_rb.id)_dn(false);else if(rm.bid)deleteBlock(tsel,rm.bid)}else if(_rb){_dn(true);a.push({ic:p.ic||'💪',n:p.n,...(p.m?{m:p.m}:{}),s:p.s,pid:p.id,bid:_rb.id})}else{let x={ic:p.ic||'💪',n:p.n,...(p.m?{m:p.m}:{}),...(p.s?{s:p.s}:{}),pid:p.id};x=exSyncBlock(tsel,x,null);if(x.bid){const d=D(tsel);put('d_'+tsel,{...d,blocks:(d.blocks||[]).map(b=>b.id===x.bid?{...b,done:true}:b)})}a.push(x)}
   put('tl_'+tsel,{...TL(tsel),ex:a});setTimeout(()=>{try{render()}catch(_){}paintExRow()},0)};
  function xvOn(x){if(x.ok)return true;if(!x.bid)return false;const b=(D(tsel).blocks||[]).find(y=>y.id===x.bid);return !!(b&&b.done)}
  window.xvOn=xvOn;
@@ -4690,23 +4691,23 @@ window.exPre=()=>{const L=(S['cf_exl']||{}).L;return Array.isArray(L)?L:[]};
   <div class="exics" id="exsics" hidden>${EXI.map(i=>`<button type="button" data-exi="${i}">${i}</button>`).join('')}</div>
   <div class="exsadd"><button type="button" class="exsic" id="exsic" aria-label="아이콘 고르기">🚴</button><input id="exsn" placeholder="운동명" autocomplete="off" aria-label="운동명"><input id="exsm" inputmode="numeric" placeholder="시간" autocomplete="off" aria-label="시간(분)"><span class="exu">분</span></div>
   <div class="exsadd3"><span class="exu">반복</span><div class="wds" id="exswd">${[1,2,3,4,5,6,0].map(d=>`<button type="button" data-wd="${d}" aria-pressed="false">${'일월화수목금토'[d]}</button>`).join('')}</div></div>
-  <div class="exsadd2"><span class="exu">시작</span><select id="exsh" aria-label="시작 시"><option value="">없음</option>${Array.from({length:24},(_,h)=>`<option value="${h}">${h}시</option>`).join('')}</select><select id="exsmm" aria-label="시작 분"><option value="0">00분</option><option value="30">30분</option></select><button type="button" class="hadd" id="exsok" aria-label="추가">+</button></div>
-  <div class="btns"><button type="button" class="pri" id="exsdone">완료</button></div></div></div>`);
- const DX=$('#exsdlg');let IC='🚴',ED=null,WD=[];
+  <div class="exsadd2"><span class="exu">시작</span><select id="exsh" aria-label="시작 시"><option value="">없음</option>${Array.from({length:24},(_,h)=>`<option value="${h}">${h}시</option>`).join('')}</select><select id="exsmm" aria-label="시작 분">${[0,10,20,30,40,50].map(m=>`<option value="${m}">${pad(m)}분</option>`).join('')}</select><button type="button" class="hadd" id="exsok" aria-label="추가">+</button></div>
+  <div class="pcolrow"><span>색</span><label class="pcol none" id="exspcolw"><input type="color" id="exspcol" value="#ffffff" aria-label="색"></label><button type="button" class="pcolx" id="exspcolx">없음</button></div><div class="btns"><button type="button" class="pri" id="exsdone">완료</button></div></div></div>`);
+ const DX=$('#exsdlg');let IC='🚴',ED=null,WD=[],COL='';const paintC=()=>{const w=$('#exspcolw');w.style.background=COL||'#fff';w.classList.toggle('none',!COL);$('#exspcol').value=COL||'#ffffff'};['input','change'].forEach(t=>$('#exspcol').addEventListener(t,e=>{COL=e.target.value.toLowerCase()==='#ffffff'?'':e.target.value;paintC()}));$('#exspcolx').addEventListener('click',()=>{COL='';paintC()});
  const setIc=i=>{IC=i;$$('#exsics [data-exi]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.exi===i)));$('#exsic').textContent=i};
  const paintWD=()=>$$('#exswd [data-wd]').forEach(b=>b.setAttribute('aria-pressed',String(WD.includes(+b.dataset.wd))));
  $('#exswd').addEventListener('click',e=>{const b=e.target.closest('[data-wd]');if(!b)return;const d=+b.dataset.wd;WD=WD.includes(d)?WD.filter(x=>x!==d):[...WD,d];paintWD()});
  $('#exsic').addEventListener('click',()=>{const g=$('#exsics');g.hidden=!g.hidden});
- const resetF=()=>{ED=null;WD=[];paintWD();$('#exsics').hidden=true;$('#exsn').value='';$('#exsm').value='';$('#exsh').value='';$('#exsmm').value='0';setIc('🚴');$('#exsok').textContent='+';$('#exsok').setAttribute('aria-label','추가')};
- const paintL=()=>{const L=exPre();$('#exslist').innerHTML=L.length?L.map(p=>`<div class="sprow${ED===p.id?' ed':''}" data-exsr="${esc(p.id)}"><span>${lbl(p)}${p.wd&&p.wd.length?' · 매주 '+[1,2,3,4,5,6,0].filter(d=>p.wd.includes(d)).map(d=>'일월화수목금토'[d]).join(''):''}</span><button type="button" class="x" data-exsdel="${esc(p.id)}" aria-label="${esc(p.n)} 빼기">✕</button></div>`).join(''):'<p class="empty">등록한 운동이 없어요</p>'};
+ const resetF=()=>{ED=null;WD=[];COL='';paintC();paintWD();$('#exsics').hidden=true;$('#exsn').value='';$('#exsm').value='';$('#exsh').value='';$('#exsmm').value='0';setIc('🚴');$('#exsok').textContent='+';$('#exsok').setAttribute('aria-label','추가')};
+ const paintL=()=>{const L=exPre();$('#exslist').innerHTML=L.length?L.map(p=>`<div class="sprow${ED===p.id?' ed':''}" data-exsr="${esc(p.id)}"><span>${p.col?`<i class="exdot" style="background:${esc(p.col)}"></i>`:''}${lbl(p)}${p.wd&&p.wd.length?' · 매주 '+[1,2,3,4,5,6,0].filter(d=>p.wd.includes(d)).map(d=>'일월화수목금토'[d]).join(''):''}</span><button type="button" class="x" data-exsdel="${esc(p.id)}" aria-label="${esc(p.n)} 빼기">✕</button></div>`).join(''):'<p class="empty">등록한 운동이 없어요</p>'};
  window.openExSet=()=>{resetF();paintL();DX.hidden=false;setTimeout(()=>$('#exsn').focus(),50)};
  const save=()=>{const n=$('#exsn').value.trim();if(!n){$('#exsn').focus();return}const m=num($('#exsm').value)||0,h=$('#exsh').value,s=h===''?'':pad(+h)+':'+pad(+$('#exsmm').value);
-  const p={id:ED||'xp'+uid(),ic:IC,n,...(m?{m}:{}),...(s?{s}:{}),...(WD.length?{wd:[...WD]}:{})},L=exPre();put('cf_exl',{L:ED?L.map(x=>x.id===ED?p:x):[...L,p]});resetF();setTimeout(paintL,30);$('#exsn').focus()};
+  const p={id:ED||'xp'+uid(),ic:IC,n,...(m?{m}:{}),...(s?{s}:{}),...(WD.length?{wd:[...WD]}:{}),...(COL?{col:COL}:{})},L=exPre();put('cf_exl',{L:ED?L.map(x=>x.id===ED?p:x):[...L,p]});resetF();setTimeout(paintL,30);$('#exsn').focus()};
  $('#exsok').addEventListener('click',save);['exsn','exsm'].forEach(id=>$('#'+id).addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();save()}}));
  $('#exsm').addEventListener('input',e=>{e.target.value=e.target.value.replace(/[^0-9]/g,'')});
  $('#exsics').addEventListener('click',e=>{const b=e.target.closest('[data-exi]');if(b){setIc(b.dataset.exi);$('#exsics').hidden=true}});
  $('#exslist').addEventListener('click',e=>{const d=e.target.closest('[data-exsdel]');if(d){put('cf_exl',{L:exPre().filter(x=>x.id!==d.dataset.exsdel)});if(ED===d.dataset.exsdel)resetF();setTimeout(paintL,30);return}
-  const r=e.target.closest('[data-exsr]');if(!r)return;const p=exPre().find(x=>x.id===r.dataset.exsr);if(!p)return;ED=p.id;$('#exsn').value=p.n;$('#exsm').value=p.m||'';const mt=/^(\d{2}):(\d{2})$/.exec(p.s||'');$('#exsh').value=mt?String(+mt[1]):'';$('#exsmm').value=mt&&+mt[2]>=30?'30':'0';setIc(p.ic||'💪');WD=Array.isArray(p.wd)?[...p.wd]:[];paintWD();$('#exsok').textContent='저장';$('#exsok').setAttribute('aria-label','저장');paintL()});
+  const r=e.target.closest('[data-exsr]');if(!r)return;const p=exPre().find(x=>x.id===r.dataset.exsr);if(!p)return;ED=p.id;$('#exsn').value=p.n;$('#exsm').value=p.m||'';const mt=/^(\d{2}):(\d{2})$/.exec(p.s||'');$('#exsh').value=mt?String(+mt[1]):'';$('#exsmm').value=mt?String(Math.floor(+mt[2]/10)*10):'0';COL=p.col||'';paintC();setIc(p.ic||'💪');WD=Array.isArray(p.wd)?[...p.wd]:[];paintWD();$('#exsok').textContent='저장';$('#exsok').setAttribute('aria-label','저장');paintL()});
  const close=()=>{DX.hidden=true;try{render()}catch(_){}try{paintExRow()}catch(_){}};$('#exsdone').addEventListener('click',()=>{if($('#exsn').value.trim())save();close()});DX.addEventListener('click',e=>{if(e.target===DX)close()});DX.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
  document.addEventListener('click',e=>{if(e.target.closest('#exset'))openExSet()});
  setTimeout(()=>{try{paintExRow()}catch(_){}},0)}
@@ -5035,6 +5036,18 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 {const pgEl=$('#pg');if(pgEl){let q=0;const snap=()=>{q=0;$$('#pg .bk[data-bid]').forEach(el=>{if(el.classList.contains('drag')||el.dataset.snap==='1'&&el.dataset.st===el.style.top)return;const dd=el.closest('[data-dd]');if(!dd)return;const b=blocksOf(dd.dataset.dd).find(x=>x.id===el.dataset.bid);if(!b||!b.s||!b.e)return;const s=toM(b.s),e=toM(b.e);if(!(e>s)||(s%30===0&&e%30===0))return;
   const top=parseFloat(el.style.top),h=parseFloat(el.style.height);if(isNaN(top)||isNaN(h)||!h)return;const ppm=h/(e-s),s2=Math.floor(s/30)*30,e2=s2+Math.max(1,Math.round((e-s)/30))*30;el.style.top=(top-(s-s2)*ppm)+'px';el.style.height=((e2-s2)*ppm)+'px';el.dataset.snap='1';el.dataset.st=el.style.top;el.title=(el.title?el.title+' · ':'')+normTm(b.s)+'~'+normTm(b.e)})};
  new MutationObserver(()=>{if(!q)q=requestAnimationFrame(snap)}).observe(pgEl,{childList:true,subtree:true});setTimeout(snap,0)}}
+/* 운동 루틴: 시작 시간이 있으면 일정에 반복 블록으로 (rt_ + lex) */
+{const sig=p=>JSON.stringify([p.n,p.s,p.m||30,p.col||'',p.wd||[]]);
+ const sync=()=>{const L=exPre(),R=items('rt_').filter(r=>r.lex),td=today();
+  L.forEach(p=>{const ex=R.filter(r=>r.lex===p.id&&!r.to);if(!p.s){ex.forEach(r=>put(r.id,{...r,to:addD(td,-1)}));return}
+   const s0=toM(p.s),m=p.m||30,t='운동: '+p.n,col=p.col||ruleCol(t)||EXCOL,wd=Array.isArray(p.wd)&&p.wd.length?[...p.wd]:null,
+    n={kind:'block',t,s:tval(s0),e:tval(Math.min(1440,s0+m)),col,pat:'',m:'',exr:1,lex:p.id,sig:sig(p),rep:wd?'weekly':'daily',wd:wd||[]};
+   const r=ex[0];if(r){if(r.sig!==n.sig)put(r.id,{...r,...n});ex.slice(1).forEach(x=>del(x.id))}else put('rt_'+uid(),{...n,from:td})});
+  R.filter(r=>!r.to&&!L.some(p=>p.id===r.lex)).forEach(r=>put(r.id,{...r,to:addD(td,-1)}))};
+ window.exRtSync=sync;
+ {const _p=put;put=function(id,d,...a){const r=_p.call(this,id,d,...a);if(id==='cf_exl')setTimeout(()=>{try{sync();render();paintExRow()}catch(_){}},0);return r}}
+ let _k='';{const _r=render;render=function(...a){const r=_r.apply(this,a);try{const k=JSON.stringify(exPre());if(k!==_k&&S['cf_exl']){_k=k;setTimeout(sync,0)}}catch(_){}return r}}
+ {const _o=window.exOf;window.exOf=ds=>_o(ds).filter(x=>!(x.virt&&blocksOf(ds).some(b=>b.id===x.bid&&b.lex)))}}
 /* 일정: 같은 이름으로 이어진 블록을 한 덩어리로 보기 / 칸별 보기 */
 {const KEY='plan_bkm';let BM='0';try{localStorage.removeItem(KEY)}catch(_){}
  const paintB=()=>$$('#bkmode [data-bm]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bm===BM)));
