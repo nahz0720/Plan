@@ -1469,6 +1469,7 @@ html body #todo #mgcard .mpwrap>.mphd{display:none!important}
 html body #todo #tdcard>h3 #tdadd{background:#fff}
 html body #plan .mnav .bkmode{display:inline-flex;margin-right:6px}html body #plan .mnav .bkmode button{min-height:32px;height:32px;padding:0 12px;font-size:12px;white-space:nowrap}
 html body #pg .bk.bkmg .bt{white-space:normal}
+html body #pg .tdlk[draggable=true]{cursor:grab}html body #pg .tdlk.tkdrag{opacity:.4}html body #pg .tdlk.dropb{box-shadow:0 -2px 0 var(--ink)!important}html body #pg .tdlk.dropa{box-shadow:0 2px 0 var(--ink)!important}
 html body #rtpop .rtsec{font-size:13px;font-weight:700;color:var(--ink);margin:14px 0 2px;padding-top:12px;border-top:1px solid var(--line)}html body #rtpop .rtsec:first-child{border-top:0;padding-top:0;margin-top:4px}html body #rtpop .rtk{font-style:normal;font-size:10px;padding:1px 7px;border-radius:999px;margin-right:6px;vertical-align:1px;background:#d9fbe9}html body #rtpop .rtk.k-ev{background:#fff2c7}html body #rtpop .rtk.k-meal{background:#ffe3d1}
 html body #tdf .tdbnw:not([hidden]){display:flex!important;align-items:center;gap:10px;margin:12px 0 0!important}html body #tdf .tdbnw>span{flex:none;font-size:12px;color:var(--mut)}html body #tdf .tdbnw input{flex:1;min-width:0;margin:0}
 html body #frtd .frg{flex:none;font-size:10px;padding:1px 7px;border-radius:999px;background:var(--pg,#f2f3f5);color:var(--ink);white-space:nowrap}html body #frtd .frg.g-up{background:#d9fbe9}html body #frtd .frg.g-ev{background:#fff2c7}html body #frtd .frg.g-meal{background:#ffe3d1}
@@ -4776,7 +4777,7 @@ document.addEventListener('click',e=>{const m=e.target.closest('#tdlist .tmore,#
  if(tpc){const h=tpc.querySelector('h3');h.insertAdjacentHTML('afterend','<div class="tpsv"><b id="tpsv"></b></div><div class="seg tdse" id="tpse"><button type="button" data-tse="s">시작</button><button type="button" data-tse="e">끝</button></div>')}
  const toMm=v=>{const m=/^(\d{1,2}):?(\d{2})$/.exec((v||'').trim());return m?(+m[1])*60+(+m[2]):-1};
  window.tdSyncBlocks=(ds,id)=>{const d=TL(ds),it=(d.items||[]).find(x=>x.id===id);const dd=D(ds),keep=(dd.blocks||[]).filter(b=>b.tk!==id),nb=[];
-  if(it&&(it.sch!=null?it.sch:true)){const s=toMm(it.time),e=toMm(it.te);if(s>=0&&e>s){const col=ruleCol(it.bn||it.t)||'transparent';if(it.mg)nb.push({id:'i'+uid(),t:(it.bn||it.t),s:tval(s),e:tval(e),col,pat:'',m:'',tk:id});else for(let m=s;m<e;m+=30)nb.push({id:'i'+uid(),t:(it.bn||it.t),s:tval(m),e:tval(Math.min(e,m+30)),col,pat:'',m:'',tk:id})}}
+  if(it&&(it.sch!=null?it.sch:!!it.te)){const s=toMm(it.time);let e=toMm(it.te);if(s>=0&&!(e>s))e=Math.min(1440,s+30);if(s>=0&&e>s){const col=ruleCol(it.bn||it.t)||'transparent';if(it.mg)nb.push({id:'i'+uid(),t:(it.bn||it.t),s:tval(s),e:tval(e),col,pat:'',m:'',tk:id});else for(let m=s;m<e;m+=30)nb.push({id:'i'+uid(),t:(it.bn||it.t),s:tval(m),e:tval(Math.min(e,m+30)),col,pat:'',m:'',tk:id})}}
   if(nb.length||keep.length!==(dd.blocks||[]).length)put('d_'+ds,{...dd,blocks:[...keep,...nb]})};
  const paint=()=>{$$('#tpse [data-tse]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tse===TPS)));const s=pad(TP.h)+':'+pad(TP.m);
   if(TPS==='e'){const m=toMm(TPE);$$('#tphh [data-h]').forEach(b=>b.setAttribute('aria-pressed',String(m>=0&&+b.dataset.h===Math.floor(m/60))));$$('#tpmm [data-m]').forEach(b=>b.setAttribute('aria-pressed',String(m>=0&&+b.dataset.m===m%60)))}
@@ -5003,23 +5004,37 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 /* 할 일 → 일정: '일정 이름' (비우면 할 일 이름 그대로) */
 {const sch=$('#tdsch'),w=document.querySelector('#tdf .tdschw');if(sch&&w&&!$('#tdbnw')){
  w.insertAdjacentHTML('afterend','<label class="tdbnw" id="tdbnw" hidden><span>일정 이름</span><input id="tdbn" class="noend" placeholder="비우면 할 일 이름 그대로" autocomplete="off"></label>');
- const vis=()=>{const r=TE&&(TE.isR||TE.rp||TE.rtm);$('#tdbnw').hidden=!sch.checked||!!r};sch.addEventListener('change',vis);
+ const vis=()=>{$('#tdbnw').hidden=!sch.checked};sch.addEventListener('change',vis);
  {const _o=openTd;openTd=function(it,...a){const r=_o.call(this,it,...a);try{$('#tdbn').value=it&&it.bn||'';setTimeout(vis,0);setTimeout(vis,60)}catch(_){}return r}}
  TF.addEventListener('submit',()=>{const v=$('#tdbn').value.trim(),id=TE&&TE.it?TE.it.id:null,t=TF.t.value.trim(),ds=tsel,on=sch.checked;if(!t)return;
   setTimeout(()=>setTimeout(()=>{const d=TL(ds);let it=id?(d.items||[]).find(x=>x.id===id):null;if(!it){const L=(d.items||[]).filter(x=>x.t===t);it=L[L.length-1]}if(!it)return;
    const bn=on&&v&&v!==it.t?v:'';if((it.bn||'')===bn)return;const n={...it};if(bn)n.bn=bn;else delete n.bn;put('tl_'+ds,{...d,items:(d.items||[]).map(x=>x.id===it.id?n:x)});setTimeout(()=>{try{tdSyncBlocks(ds,it.id)}catch(_){}},0)},0),0)},true)}}
 /* 반복 할 일도 '일정에 표시'·'업무에 추가' (일정 칸에 반복 블록으로 연결) */
 {const tms=()=>($('#tdtpv')&&$('#tdtpv').textContent||'').match(/\d{1,2}:\d{2}/g)||[],mm=v=>{const m=/^(\d{1,2}):(\d{2})$/.exec(v||'');return m?(+m[1])*60+(+m[2]):-1};
- const syncR=id=>{const r=S[id];items('rt_').filter(x=>x.ltr===id).forEach(x=>del(x.id));if(!r||!r.sch)return;const s=mm(r.time),e=mm(r.te);if(s<0||e<=s)return;const col=ruleCol(r.bn||r.t)||'transparent',nm=r.bn||r.t;
+ const syncR=id=>{const r=S[id];items('rt_').filter(x=>x.ltr===id).forEach(x=>del(x.id));if(!r||!r.sch)return;const s=mm(r.time);let e=mm(r.te);if(s<0)return;if(e<=s)e=Math.min(1440,s+30);const col=ruleCol(r.bn||r.t)||'transparent',nm=r.bn||r.t;
   const mk=(a,b)=>put('rt_'+uid(),{kind:'block',t:nm,s:tval(a),e:tval(b),col,pat:'',m:'',ltr:id});if(r.mg)mk(s,e);else for(let m=s;m<e;m+=30)mk(m,Math.min(e,m+30))};
  window.tdSyncRt=syncR;
  {const _p=put;put=function(id,d,...a){const old=typeof id==='string'&&id.startsWith('tr_')?S[id]:null;const r=_p.call(this,id,d,...a);try{if(old&&d&&old.sch&&['t','col','bn','time','te','mg'].some(k=>(old[k]||'')!==(d[k]||'')))setTimeout(()=>{try{syncR(id)}catch(_){}},0)}catch(_){}return r}}
  TF.addEventListener('submit',()=>{if(!(TE&&(TE.isR||TE.rtm||TE.rp)))return;const t=TF.t.value.trim();if(!t)return;const tm=tms(),P={t,id:TE.it&&TE.it.id,sch:!!($('#tdsch')&&$('#tdsch').checked),mg:!!($('#tdmgs')&&$('#tdmgs').value==='1'),te:tm[1]||'',bn:($('#tdbn')&&$('#tdbn').value.trim())||'',wk:!!($('#tdwkc')&&$('#tdwkc').checked)};
   setTimeout(()=>setTimeout(()=>{let r=P.id&&S[P.id]&&!S[P.id].to?S[P.id]:null;if(!r){const L=items('tr_').filter(x=>x.t===P.t&&!x.to).sort((a,b)=>(b.o||0)-(a.o||0));r=L[0]}if(!r)return;
-   const n={...r,sch:P.sch&&!!P.te,mg:P.mg,wk:P.wk};if(P.te)n.te=P.te;else delete n.te;if(P.bn&&P.bn!==r.t)n.bn=P.bn;else delete n.bn;put(r.id,n);setTimeout(()=>{try{syncR(r.id);render()}catch(_){}},0)},0),0)},true);
+   const n={...r,sch:P.sch,mg:P.mg,wk:P.wk};if(P.te)n.te=P.te;else delete n.te;if(P.bn&&P.bn!==r.t)n.bn=P.bn;else delete n.bn;put(r.id,n);setTimeout(()=>{try{syncR(r.id);render()}catch(_){}},0)},0),0)},true);
  /* 일정 '할 일' 줄: 업무로 표시한 반복 할 일도 */
  const chip=(ds,r)=>{const dn=!!((TL(ds).done||{})[r.id]),c=r.col||ruleCol(r.t)||'transparent';return `<div class="tk tdlk${dn?' done':''}${c==='transparent'?' tr0':''}" style="--cc:${c};${inkOn(c)&&c!=='transparent'?'color:'+inkOn(c):''}" data-tdl="${esc(r.id)}" data-tdlds="${ds}" title="할 일 탭과 연결됨"><span class="tt">${esc(r.t)}</span></div>`};
  {const _u=upAll;upAll=function(ds,rk,...a){const L=_u.call(this,ds,rk,...a);if(rk!=='tk')return L;try{const ac=(TL(ds).act||{});return [...L,...items('tr_').filter(r=>r.wk&&ruleOk(r,ds)&&ac[r.id]!==false).map(r=>({id:'tdl_'+r.id,h:chip(ds,r)}))]}catch(_){return L}}}}
+/* 일정 '할 일' 줄: 할 일 칩 순서를 끌어서 바꾸기 */
+{const _u=upAll;upAll=function(ds,rk,...a){const L=_u.call(this,ds,rk,...a);if(rk!=='tk')return L;try{const o=D(ds).tko||[],ix=x=>{const i=o.indexOf(x.id);return i<0?1e4:i};const A=L.filter(x=>!String(x.id).startsWith('tdl_')),B=L.filter(x=>String(x.id).startsWith('tdl_')).map((x,i)=>({...x,_i:i})).sort((a,b)=>ix(a)-ix(b)||a._i-b._i).map(({_i,...x})=>({...x,h:x.h.replace('<div class="tk tdlk','<div draggable="true" class="tk tdlk')}));return [...A,...B]}catch(_){return L}}
+ let DR=null;const chipOf=t=>t&&t.closest&&t.closest('#pg .tdlk');
+ document.addEventListener('dragstart',e=>{const c=chipOf(e.target);if(!c)return;DR={id:'tdl_'+c.dataset.tdl,ds:c.dataset.tdlds};c.classList.add('tkdrag');try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','tdl')}catch(_){}},true);
+ const clr=()=>$$('#pg .tdlk.dropb,#pg .tdlk.dropa,#pg .tdlk.tkdrag').forEach(x=>x.classList.remove('dropb','dropa','tkdrag'));
+ document.addEventListener('dragover',e=>{if(!DR)return;const c=chipOf(e.target);if(!c||c.dataset.tdlds!==DR.ds)return;e.preventDefault();const r=c.getBoundingClientRect(),af=e.clientY>r.top+r.height/2;$$('#pg .tdlk.dropb,#pg .tdlk.dropa').forEach(x=>x.classList.remove('dropb','dropa'));c.classList.add(af?'dropa':'dropb')},true);
+ document.addEventListener('drop',e=>{if(!DR)return;const c=chipOf(e.target);if(!c||c.dataset.tdlds!==DR.ds){clr();DR=null;return}e.preventDefault();e.stopPropagation();const ds=DR.ds,me=DR.id,tg='tdl_'+c.dataset.tdl,af=c.classList.contains('dropa');
+  const cell=c.closest('[data-dd]');const ids=[...(cell?cell.querySelectorAll('.tdlk'):[])].map(x=>'tdl_'+x.dataset.tdl).filter(x=>x!==me);let k=ids.indexOf(tg);if(k<0)k=ids.length;else if(af)k++;ids.splice(k,0,me);
+  clr();DR=null;if(me!==tg){put('d_'+ds,{...D(ds),tko:ids});setTimeout(()=>{try{render()}catch(_){}},0)}},true);
+ document.addEventListener('dragend',()=>{clr();DR=null},true)}
+/* 일정 시간 칸: 30분 단위가 아닌 블록도 화면에서는 30분 칸에 맞춰 그리기 (저장된 시간은 그대로) */
+{const pgEl=$('#pg');if(pgEl){let q=0;const snap=()=>{q=0;$$('#pg .bk[data-bid]').forEach(el=>{if(el.classList.contains('drag')||el.dataset.snap==='1'&&el.dataset.st===el.style.top)return;const dd=el.closest('[data-dd]');if(!dd)return;const b=blocksOf(dd.dataset.dd).find(x=>x.id===el.dataset.bid);if(!b||!b.s||!b.e)return;const s=toM(b.s),e=toM(b.e);if(!(e>s)||(s%30===0&&e%30===0))return;
+  const top=parseFloat(el.style.top),h=parseFloat(el.style.height);if(isNaN(top)||isNaN(h)||!h)return;const ppm=h/(e-s),s2=Math.floor(s/30)*30,e2=s2+Math.max(1,Math.round((e-s)/30))*30;el.style.top=(top-(s-s2)*ppm)+'px';el.style.height=((e2-s2)*ppm)+'px';el.dataset.snap='1';el.dataset.st=el.style.top;el.title=(el.title?el.title+' · ':'')+normTm(b.s)+'~'+normTm(b.e)})};
+ new MutationObserver(()=>{if(!q)q=requestAnimationFrame(snap)}).observe(pgEl,{childList:true,subtree:true});setTimeout(snap,0)}}
 /* 일정: 같은 이름으로 이어진 블록을 한 덩어리로 보기 / 칸별 보기 */
 {const KEY='plan_bkm';let BM='0';try{localStorage.removeItem(KEY)}catch(_){}
  const paintB=()=>$$('#bkmode [data-bm]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bm===BM)));
