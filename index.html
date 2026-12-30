@@ -4656,7 +4656,7 @@ window.spList=()=>{const L=(S['cf_supp']||{}).L;return Array.isArray(L)?L:[]};
  const add=()=>{const i=$('#spnew'),n=i.value.trim();if(!n){i.focus();return}if(!spList().includes(n))put('cf_supp',{L:[...spList(),n]});i.value='';setTimeout(paint,30);i.focus()};
  $('#spnewok').addEventListener('click',add);$('#spnew').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();add()}});
  $('#splist').addEventListener('click',e=>{const b=e.target.closest('[data-spdel]');if(!b)return;put('cf_supp',{L:spList().filter(n=>n!==b.dataset.spdel)});setTimeout(paint,30)});
- const close=()=>{D0.hidden=true;try{window.renderWS&&renderWS()}catch(_){}};$('#spdone').addEventListener('click',close);D0.addEventListener('click',e=>{if(e.target===D0)close()});D0.addEventListener('keydown',e=>{if(e.key==='Escape')close()})}
+ const close=()=>{D0.hidden=true;try{window.renderWS&&renderWS()}catch(_){}};$('#spdone').addEventListener('click',()=>{if($('#spnew').value.trim())add();close()});D0.addEventListener('click',e=>{if(e.target===D0)close()});D0.addEventListener('keydown',e=>{if(e.key==='Escape')close()})}
 /* 작품 정보: 나머지 기능은 ⋯ 메뉴로 */
 document.addEventListener('click',e=>{const b=e.target.closest('#wkimore');if(!b)return;const r=b.getBoundingClientRect(),go=k=>()=>{const x=document.querySelector('.wkinfo [data-wka="'+k+'"]');if(x)x.click()};showCM(r.right-170,r.bottom+4,[{t:'txt 가져오기',f:go('imp')},{t:'전체 txt 내보내기',f:go('exp')},{t:'휴지통으로',dan:1,f:go('trash')}])});
 /* 운동·물·영양제 한 줄로 */
@@ -4707,7 +4707,7 @@ window.exPre=()=>{const L=(S['cf_exl']||{}).L;return Array.isArray(L)?L:[]};
  $('#exsics').addEventListener('click',e=>{const b=e.target.closest('[data-exi]');if(b){setIc(b.dataset.exi);$('#exsics').hidden=true}});
  $('#exslist').addEventListener('click',e=>{const d=e.target.closest('[data-exsdel]');if(d){put('cf_exl',{L:exPre().filter(x=>x.id!==d.dataset.exsdel)});if(ED===d.dataset.exsdel)resetF();setTimeout(paintL,30);return}
   const r=e.target.closest('[data-exsr]');if(!r)return;const p=exPre().find(x=>x.id===r.dataset.exsr);if(!p)return;ED=p.id;$('#exsn').value=p.n;$('#exsm').value=p.m||'';const mt=/^(\d{2}):(\d{2})$/.exec(p.s||'');$('#exsh').value=mt?String(+mt[1]):'';$('#exsmm').value=mt&&+mt[2]>=30?'30':'0';setIc(p.ic||'💪');WD=Array.isArray(p.wd)?[...p.wd]:[];paintWD();$('#exsok').textContent='저장';$('#exsok').setAttribute('aria-label','저장');paintL()});
- const close=()=>{DX.hidden=true;try{render()}catch(_){}try{paintExRow()}catch(_){}};$('#exsdone').addEventListener('click',close);DX.addEventListener('click',e=>{if(e.target===DX)close()});DX.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ const close=()=>{DX.hidden=true;try{render()}catch(_){}try{paintExRow()}catch(_){}};$('#exsdone').addEventListener('click',()=>{if($('#exsn').value.trim())save();close()});DX.addEventListener('click',e=>{if(e.target===DX)close()});DX.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
  document.addEventListener('click',e=>{if(e.target.closest('#exset'))openExSet()});
  setTimeout(()=>{try{paintExRow()}catch(_){}},0)}
 /* 할 일로 만든 일정 칸: 예전에 들어간 회청색을 없애기 */
