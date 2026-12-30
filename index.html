@@ -1469,6 +1469,9 @@ html body #todo #mgcard .mpwrap>.mphd{display:none!important}
 html body #todo #tdcard>h3 #tdadd{background:#fff}
 html body #plan .mnav .bkmode{display:inline-flex;margin-right:6px}html body #plan .mnav .bkmode button{min-height:32px;height:32px;padding:0 12px;font-size:12px;white-space:nowrap}
 html body #pg .bk.bkmg .bt{white-space:normal}
+#pg .tkrow.dropd{outline:1px dashed var(--ink,#14110f);outline-offset:-2px;background:rgba(216,240,58,.18)}
+#tdf{position:relative}.tdtrow{position:relative}.tdac{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:#fff;border:1px solid #e3e3e3;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.08);padding:4px;max-height:260px;overflow:auto}
+.tdaci{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;font-size:13px;cursor:pointer}.tdaci.on,.tdaci:hover{background:#f3f3f3}.tdaci i{width:10px;height:10px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.12)}.tdaci span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tdaci em{font-style:normal;font-size:11px;color:#8a8a8a}
 #exslist .exdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.12)}
 html body #pg .tdlk[draggable=true]{cursor:grab}html body #pg .tdlk.tkdrag{opacity:.4}html body #pg .tdlk.dropb{box-shadow:0 -2px 0 var(--ink)!important}html body #pg .tdlk.dropa{box-shadow:0 2px 0 var(--ink)!important}
 html body #rtpop .rtsec{font-size:13px;font-weight:700;color:var(--ink);margin:14px 0 2px;padding-top:12px;border-top:1px solid var(--line)}html body #rtpop .rtsec:first-child{border-top:0;padding-top:0;margin-top:4px}html body #rtpop .rtk{font-style:normal;font-size:10px;padding:1px 7px;border-radius:999px;margin-right:6px;vertical-align:1px;background:#d9fbe9}html body #rtpop .rtk.k-ev{background:#fff2c7}html body #rtpop .rtk.k-meal{background:#ffe3d1}
@@ -2877,7 +2880,7 @@ function renderPlan(){
     return `<div class="tc${cls(ds)}" data-dd="${ds}" style="height:${H}px">${wkBg(ds)}${st.map(b=>{const s=Math.max(T0,toM(b.s)),e=Math.min(T1,toM(b.e));return e>s?`<i class="stay" style="top:${(s-T0)/30*RH}px;height:${(e-s)/30*RH}px;${b.scol&&b.scol!=='transparent'?'background-color:'+b.scol:''}"></i>`:''}).join('')}${bl.map((b,i)=>{const s=Math.max(T0,toM(b.s)),e=Math.min(T1,toM(b.e));if(e<=s)return'';
       return `<div role="button" tabindex="0" class="bk${b.bd?' bd':''}${tcol(b)==='transparent'?' tr0':''}${patC(b.pat)}${b.done?' done':''}${selBlock&&selBlock.ds===ds&&selBlock.id===b.id?' on':''}" data-bid="${esc(b.id)}" data-rt="${b.rt?1:''}" style="--cc:${tcol(b)};${inkOn(tcol(b))&&tcol(b)!=='transparent'?'color:'+inkOn(tcol(b))+';':''}top:${(s-T0)/30*RH}px;height:${(e-s)/30*RH}px;left:0;width:100%"><span class="bt">${esc(b.t)}${b.m?`<small>${esc(b.m)}</small>`:''}</span></div>`}).join('')}${selAnch&&selCell?(()=>{const[d0,d1]=[selAnch.ds,selCell.ds].sort();if(ds<d0||ds>d1)return'';const m0=Math.min(selAnch.m,selCell.m),m1=Math.max(selAnch.m,selCell.m)+30;return `<i class="cur rng" style="top:${(m0-T0)/30*RH}px;height:${(m1-m0)/30*RH}px"></i>`})():selCell&&selCell.ds===ds&&!selBlock?`<i class="cur" style="top:${(selCell.m-T0)/30*RH}px"></i>`:''}${ds===td&&nowM>=T0&&nowM<T1?`<i class="now" style="top:${(nowM-T0)/30*RH}px"></i>`:''}</div>`}).join('');
   
-  {const TL2={};days.forEach(ds=>TL2[ds]=upLay(ds,'tk'));const TN=Math.max(1,...days.map(ds=>TL2[ds].length))+1;h+=row('할 일',ds=>Array.from({length:TN},(_,k)=>{const x=TL2[ds][k];return `<div class="usl${x?'':' uslE'}" data-rk="tk" data-sl="${k}">${x?x.h:`<button type="button" class="addt" data-rk="tk" data-sl="${k}" aria-label="할 일 추가">+</button>`}</div>`}).join(''),'tkrow')}
+  {const TL2={};days.forEach(ds=>TL2[ds]=upLay(ds,'tk'));const TN=Math.max(1,...days.map(ds=>TL2[ds].length))+1;h+=row('제작',ds=>Array.from({length:TN},(_,k)=>{const x=TL2[ds][k];return `<div class="usl${x?'':' uslE'}" data-rk="tk" data-sl="${k}">${x?x.h:`<button type="button" class="addt" data-rk="tk" data-sl="${k}" aria-label="할 일 추가">+</button>`}</div>`}).join(''),'tkrow')}
   pg.innerHTML=h;applyMsel();
 }
 const pg=$('#pg');
@@ -4076,8 +4079,8 @@ function upPlace(ds,id,sl,from,rk){const u=upFreeze(ds,rk),occ=Object.keys(u).fi
 var upPend=null;
 {const _put=put;put=function(k,v,...a){if(upPend&&k==='d_'+upPend.ds&&v&&Array.isArray(v.tasks)){const p=upPend,nw=v.tasks.find(x=>!!x.up===(p.rk!=='tk')&&!p.ids.has(x.id));if(nw){upPend=null;const u=upPlace(p.ds,'__new',p.sl,null,p.rk);delete u.__new;u[nw.id]=p.sl;v={...v,[SLK(p.rk)]:u}}}return _put.call(this,k,v,...a)}}
 pg.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.addt[data-sl]');if(!b){return}const ds=b.closest('[data-dd]').dataset.dd;upPend={ds,sl:+b.dataset.sl,rk:b.dataset.rk||'up',ids:new Set((D(ds).tasks||[]).map(x=>x.id))}},true);
-addEventListener('pointermove',e=>{$$('#pg .usl.slhi').forEach(x=>x.classList.remove('slhi'));if(!cd||!cd.on)return;const t=document.elementFromPoint(e.clientX,e.clientY),sl=t&&t.closest&&t.closest('#pg .usl');if(sl&&!(sl.dataset.rk==='tk'&&cd.c.classList.contains('uk'))){sl.classList.add('slhi');$$('#pg .insb,#pg .insa').forEach(x=>x.classList.remove('insb','insa'))}});
-addEventListener('pointerup',e=>{$$('#pg .usl.slhi').forEach(x=>x.classList.remove('slhi'));if(!cd||!cd.on)return;const t=document.elementFromPoint(e.clientX,e.clientY),slE=t&&t.closest&&t.closest('#pg .usl');if(!slE)return;if(MS.size>1&&MS.has(msKey(cd.c)))return;const rk=slE.dataset.rk||'up';if(rk==='tk'&&cd.c.classList.contains('uk'))return;
+addEventListener('pointermove',e=>{$$('#pg .usl.slhi').forEach(x=>x.classList.remove('slhi'));if(!cd||!cd.on)return;const t=document.elementFromPoint(e.clientX,e.clientY),sl=t&&t.closest&&t.closest('#pg .usl');if(sl&&sl.dataset.rk!=='tk'){sl.classList.add('slhi');$$('#pg .insb,#pg .insa').forEach(x=>x.classList.remove('insb','insa'))}});
+addEventListener('pointerup',e=>{$$('#pg .usl.slhi').forEach(x=>x.classList.remove('slhi'));if(!cd||!cd.on)return;const t=document.elementFromPoint(e.clientX,e.clientY),slE=t&&t.closest&&t.closest('#pg .usl');if(!slE)return;if(MS.size>1&&MS.has(msKey(cd.c)))return;const rk=slE.dataset.rk||'up';if(rk==='tk')return;
   const m=cd;cd=null;lastDrag=Date.now();noClick=true;setTimeout(()=>noClick=false,400);m.g.remove();m.c.style.opacity='';$$('#pg .cdt,#pg .insb,#pg .insa').forEach(x=>x.classList.remove('cdt','insb','insa'));if(m.sl){m.sl.el.remove()}
   const nd=slE.closest('[data-dd]').dataset.dd,sl=+slE.dataset.sl,dup=m.alt||e.altKey,srcSl=m.c.closest('.usl'),from=srcSl&&m.ds===nd&&(srcSl.dataset.rk||'up')===rk?+srcSl.dataset.sl:null;
   if(m.c.classList.contains('uk')){const d=S[m.c.dataset.igid];if(!d)return;let id=d.id;if(dup){id='ig_'+uid();put(id,{...d,id,date:nd,m:nd.slice(0,7),done:false,o:Date.now()})}else if(nd!==m.ds)put(d.id,{...d,date:nd,m:nd.slice(0,7)});const u=upPlace(nd,id,sl,dup?null:from,'up');put('d_'+nd,{...D(nd),usl:u});if(nd!==m.ds||dup)toast(dup?'복사됨':'옮김');return}
@@ -5025,13 +5028,14 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 /* 일정 '할 일' 줄: 할 일 칩 순서를 끌어서 바꾸기 */
 {const _u=upAll;upAll=function(ds,rk,...a){const L=_u.call(this,ds,rk,...a);if(rk!=='tk')return L;try{const o=D(ds).tko||[],ix=x=>{const i=o.indexOf(x.id);return i<0?1e4:i};const A=L.filter(x=>!String(x.id).startsWith('tdl_')),B=L.filter(x=>String(x.id).startsWith('tdl_')).map((x,i)=>({...x,_i:i})).sort((a,b)=>ix(a)-ix(b)||a._i-b._i).map(({_i,...x})=>({...x,h:x.h.replace('<div class="tk tdlk','<div draggable="true" class="tk tdlk')}));return [...A,...B]}catch(_){return L}}
  let DR=null;const chipOf=t=>t&&t.closest&&t.closest('#pg .tdlk');
- document.addEventListener('dragstart',e=>{const c=chipOf(e.target);if(!c)return;DR={id:'tdl_'+c.dataset.tdl,ds:c.dataset.tdlds};c.classList.add('tkdrag');try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','tdl')}catch(_){}},true);
+ document.addEventListener('dragstart',e=>{const c=chipOf(e.target);if(!c)return;DR={id:'tdl_'+c.dataset.tdl,ds:c.dataset.tdlds};c.classList.add('tkdrag');try{e.dataTransfer.effectAllowed='copyMove';e.dataTransfer.setData('text/plain','tdl')}catch(_){}},true);
  const clr=()=>$$('#pg .tdlk.dropb,#pg .tdlk.dropa,#pg .tdlk.tkdrag').forEach(x=>x.classList.remove('dropb','dropa','tkdrag'));
- document.addEventListener('dragover',e=>{if(!DR)return;const c=chipOf(e.target);if(!c||c.dataset.tdlds!==DR.ds)return;e.preventDefault();const r=c.getBoundingClientRect(),af=e.clientY>r.top+r.height/2;$$('#pg .tdlk.dropb,#pg .tdlk.dropa').forEach(x=>x.classList.remove('dropb','dropa'));c.classList.add(af?'dropa':'dropb')},true);
- document.addEventListener('drop',e=>{if(!DR)return;const c=chipOf(e.target);if(!c||c.dataset.tdlds!==DR.ds){clr();DR=null;return}e.preventDefault();e.stopPropagation();const ds=DR.ds,me=DR.id,tg='tdl_'+c.dataset.tdl,af=c.classList.contains('dropa');
+ const rowOf=t=>t&&t.closest&&t.closest('#pg .tkrow[data-dd]');
+ document.addEventListener('dragover',e=>{if(!DR)return;const c=chipOf(e.target),rw=rowOf(e.target);$$('#pg .tkrow.dropd').forEach(x=>x!==rw&&x.classList.remove('dropd'));if(rw&&rw.dataset.dd!==DR.ds&&!DR.id.startsWith('tdl_tr_')){e.preventDefault();try{e.dataTransfer.dropEffect=e.altKey?'copy':'move'}catch(_){}rw.classList.add('dropd');return}if(!c||c.dataset.tdlds!==DR.ds)return;e.preventDefault();const r=c.getBoundingClientRect(),af=e.clientY>r.top+r.height/2;$$('#pg .tdlk.dropb,#pg .tdlk.dropa').forEach(x=>x.classList.remove('dropb','dropa'));c.classList.add(af?'dropa':'dropb')},true);
+ document.addEventListener('drop',e=>{if(!DR)return;const c=chipOf(e.target),rw=rowOf(e.target);$$('#pg .tkrow.dropd').forEach(x=>x.classList.remove('dropd'));if(rw&&rw.dataset.dd!==DR.ds&&!DR.id.startsWith('tdl_tr_')){e.preventDefault();e.stopPropagation();const from=DR.ds,to=rw.dataset.dd,id=DR.id.slice(4),cp=e.altKey;clr();DR=null;window.tdMoveDay&&tdMoveDay(from,to,id,cp);return}if(!c||c.dataset.tdlds!==DR.ds){clr();DR=null;return}e.preventDefault();e.stopPropagation();const ds=DR.ds,me=DR.id,tg='tdl_'+c.dataset.tdl,af=c.classList.contains('dropa');
   const cell=c.closest('[data-dd]');const ids=[...(cell?cell.querySelectorAll('.tdlk'):[])].map(x=>'tdl_'+x.dataset.tdl).filter(x=>x!==me);let k=ids.indexOf(tg);if(k<0)k=ids.length;else if(af)k++;ids.splice(k,0,me);
   clr();DR=null;if(me!==tg){put('d_'+ds,{...D(ds),tko:ids});setTimeout(()=>{try{render()}catch(_){}},0)}},true);
- document.addEventListener('dragend',()=>{clr();DR=null},true)}
+ document.addEventListener('dragend',()=>{clr();$$('#pg .tkrow.dropd').forEach(x=>x.classList.remove('dropd'));DR=null},true)}
 /* 일정 시간 칸: 30분 단위가 아닌 블록도 화면에서는 30분 칸에 맞춰 그리기 (저장된 시간은 그대로) */
 {const pgEl=$('#pg');if(pgEl){let q=0;const snap=()=>{q=0;$$('#pg .bk[data-bid]').forEach(el=>{if(el.classList.contains('drag')||el.dataset.snap==='1'&&el.dataset.st===el.style.top)return;const dd=el.closest('[data-dd]');if(!dd)return;const b=blocksOf(dd.dataset.dd).find(x=>x.id===el.dataset.bid);if(!b||!b.s||!b.e)return;const s=toM(b.s),e=toM(b.e);if(!(e>s)||(s%30===0&&e%30===0))return;
   const top=parseFloat(el.style.top),h=parseFloat(el.style.height);if(isNaN(top)||isNaN(h)||!h)return;const ppm=h/(e-s),s2=Math.floor(s/30)*30,e2=s2+Math.max(1,Math.round((e-s)/30))*30;el.style.top=(top-(s-s2)*ppm)+'px';el.style.height=((e2-s2)*ppm)+'px';el.dataset.snap='1';el.dataset.st=el.style.top;el.title=(el.title?el.title+' · ':'')+normTm(b.s)+'~'+normTm(b.e)})};
@@ -5048,6 +5052,56 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  {const _p=put;put=function(id,d,...a){const r=_p.call(this,id,d,...a);if(id==='cf_exl')setTimeout(()=>{try{sync();render();paintExRow()}catch(_){}},0);return r}}
  let _k='';{const _r=render;render=function(...a){const r=_r.apply(this,a);try{const k=JSON.stringify(exPre());if(k!==_k&&S['cf_exl']){_k=k;setTimeout(sync,0)}}catch(_){}return r}}
  {const _o=window.exOf;window.exOf=ds=>_o(ds).filter(x=>!(x.virt&&blocksOf(ds).some(b=>b.id===x.bid&&b.lex)))}}
+/* 할 일을 다른 날로 옮기기 (일정 '제작' 줄에서 끌어다 놓기) */
+window.tdMoveDay=(from,to,id,cp)=>{if(from===to&&!cp)return;const a=TL(from),it=(a.items||[]).find(x=>x.id===id);if(!it)return;
+ if(cp){const n={...it,id:'k'+uid()},b=TL(to);put('tl_'+to,{...b,items:[...(b.items||[]),n]});try{tdSyncBlocks(to,n.id)}catch(_){}setTimeout(()=>{try{render()}catch(_){}},0);toast('"'+it.t+'" 복사 → '+(+to.slice(5,7))+'/'+(+to.slice(8)));return}const dn=!!(a.done||{})[id],ad={...(a.done||{})};delete ad[id];
+ put('tl_'+from,{...a,items:(a.items||[]).filter(x=>x.id!==id),done:ad});const b=TL(to);put('tl_'+to,{...b,items:[...(b.items||[]),it],done:{...(b.done||{}),...(dn?{[id]:true}:{})}});
+ const fo=D(from).tko;if(fo&&fo.includes('tdl_'+id))put('d_'+from,{...D(from),tko:fo.filter(x=>x!=='tdl_'+id)});
+ try{tdSyncBlocks(from,id);tdSyncBlocks(to,id)}catch(_){}setTimeout(()=>{try{render()}catch(_){}},0);toast('"'+it.t+'" → '+(+to.slice(5,7))+'/'+(+to.slice(8)))};
+/* 할 일 추가: 예전에 쓴 이름 자동 완성 (고르면 색·시간·일정 표시도 같이) */
+{const inp=TF.t;if(inp&&!$('#tdac')){inp.insertAdjacentHTML('afterend','<div class="tdac" id="tdac" hidden role="listbox"></div>');inp.setAttribute('autocomplete','off');const box=$('#tdac');let L=[],k=0;
+ const pool=()=>{const m=new Map();Object.keys(S).filter(x=>x.startsWith('tl_')).sort().forEach(key=>((S[key]||{}).items||[]).forEach(it=>{const t=(it.t||'').trim();if(t)m.set(t,it)}));return [...m.values()].reverse()};
+ const hide=()=>{box.hidden=true;L=[]};
+ const show=()=>{if(TE&&TE.it){hide();return}const q=inp.value.trim().toLowerCase();if(!q){hide();return}L=pool().filter(x=>x.t.toLowerCase().includes(q)&&x.t.toLowerCase()!==q).sort((a,b)=>(b.t.toLowerCase().startsWith(q))-(a.t.toLowerCase().startsWith(q))).slice(0,6);k=0;if(!L.length){hide();return}
+  box.innerHTML=L.map((x,i)=>{const c=x.col||ruleCol(x.bn||x.t)||'';return `<div class="tdaci${i===k?' on':''}" data-aci="${i}" role="option">${c?`<i style="background:${esc(c)}"></i>`:''}<span>${esc(x.t)}</span><em>${x.time?esc(normT(x.time))+(x.te?'~'+esc(x.te):''):''}</em></div>`}).join('');box.hidden=false};
+ const fire=(el,v,ev)=>{if(!el)return;el.value=v;el.dispatchEvent(new Event(ev||'change',{bubbles:true}))};
+ const pick=x=>{inp.value=x.t;hide();try{
+  const st=normT(x.time||''),ss=$('#tdss');if(ss){if(st&&![...ss.options].some(o=>o.value===st))ss.insertAdjacentHTML('beforeend',`<option value="${st}">${st}</option>`);fire(ss,st||'')}else TF.tm.value=x.time||'';
+  const es=$('#tdes');if(es){const te=x.te||'';if(te&&![...es.options].some(o=>o.value===te))es.insertAdjacentHTML('beforeend',`<option value="${te}">${te}</option>`);fire(es,te)}
+  const sc=$('#tdsch');if(sc){sc.checked=x.sch!=null?!!x.sch:!!x.te;sc.dispatchEvent(new Event('change',{bubbles:true}))}
+  const mg=$('#tdmgs');if(mg)fire(mg,x.mg?'1':'0');const wk=$('#tdwkc');if(wk){wk.checked=!!x.wk;wk.dispatchEvent(new Event('change',{bubbles:true}))}
+  const bn=$('#tdbn');if(bn)bn.value=x.bn||'';
+  const pc=$('#tdpcol');if(pc){if(x.col)fire(pc,x.col,'input');else{const cx=document.querySelector('[data-pcolx="tdpcol"]');if(cx)cx.click()}}
+  try{paintTdTp()}catch(_){}}catch(_){}inp.focus()};
+ inp.addEventListener('input',show);inp.addEventListener('focus',()=>setTimeout(show,0));inp.addEventListener('blur',()=>setTimeout(hide,150));
+ inp.addEventListener('keydown',e=>{if(box.hidden||!L.length||e.isComposing)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();k=(k+(e.key==='ArrowDown'?1:L.length-1))%L.length;$$('#tdac .tdaci').forEach((d,i)=>d.classList.toggle('on',i===k))}else if(e.key==='Enter'){e.preventDefault();pick(L[k])}else if(e.key==='Escape'){e.stopPropagation();hide()}});
+ box.addEventListener('pointerdown',e=>{const d=e.target.closest('[data-aci]');if(!d)return;e.preventDefault();pick(L[+d.dataset.aci])});
+ {const _o=openTd;openTd=function(...a){hide();return _o.apply(this,a)}}}}
+/* 일정: 주요 일정 칩·시간 블록을 '제작' 줄로 끌어다 놓으면 할 일(업무)로 (Alt: 복사, 아니면 원래 자리에서 삭제) */
+{const rowAt=(x,y)=>{const t=document.elementFromPoint(x,y);return t&&t.closest&&t.closest('#pg .tkrow[data-dd]')};
+ const isEvB=b=>!!(b.ev||/^\s*(약속|외식)\s*[:：]/.test(b.t||'')),isExB=b=>!!(b.exr||EXRE.test(b.t||''));
+ let PEND=null;
+ const askTd=(nd,ds,b,cp)=>{const nm=isExB(b)?String(b.t||'').replace(EXRE,'').trim()||b.t:String(b.t||'').replace(/^\s*(약속|외식)\s*[:：]\s*/,'').trim()||b.t;tsel=nd;try{render()}catch(_){}openTd(null,false);PEND={ds,bid:b.id,cp,nd};
+  setTimeout(()=>{try{TF.t.value=nm;TF.t.dispatchEvent(new Event('blur'));const st=normT(b.s),et=normT(b.e),put2=(el,v)=>{if(!el)return;if(v&&![...el.options].some(o=>o.value===v))el.insertAdjacentHTML('beforeend',`<option value="${v}">${v}</option>`);el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}))};put2($('#tdss'),st);put2($('#tdes'),et);
+   const sc=$('#tdsch');if(sc){sc.checked=false;sc.dispatchEvent(new Event('change',{bubbles:true}))}const wk=$('#tdwkc');if(wk)wk.checked=true;const pc=$('#tdpcol');if(pc&&b.col&&b.col!=='transparent'){pc.value=b.col;pc.dispatchEvent(new Event('input',{bubbles:true}))}try{paintTdTp()}catch(_){}$('#tdac')&&($('#tdac').hidden=true)}catch(_){}},30)};
+ TF.addEventListener('submit',()=>{if(PEND&&TF.t.value.trim())PEND.go=true},true);
+ new MutationObserver(()=>{if(!TDLG.hidden||!PEND)return;const P=PEND;PEND=null;if(P.go&&!P.cp)setTimeout(()=>{try{deleteBlock(P.ds,P.bid);render()}catch(_){}},60)}).observe(TDLG,{attributes:true,attributeFilter:['hidden']});
+ const addTd=(ds,o)=>{const d=TL(ds),it={id:'k'+uid(),t:o.t,wk:true,...(o.time?{time:o.time}:{}),...(o.te?{te:o.te}:{}),...(o.col&&o.col!=='transparent'?{col:o.col}:{})};put('tl_'+ds,{...d,items:[...(d.items||[]),it]});return it};
+ const done=(msg)=>{$$('#pg .tkrow.dropd,#pg .cdt').forEach(x=>x.classList.remove('dropd','cdt'));noClick=true;setTimeout(()=>noClick=false,400);if(msg)toast(msg,1);setTimeout(()=>{try{render()}catch(_){}},0)};
+ addEventListener('pointermove',e=>{const on=(cd&&cd.on&&!cd.c.classList.contains('tdlk'))||(mv&&mv.on);$$('#pg .tkrow.dropd').forEach(x=>x.classList.remove('dropd'));if(!on)return;const rw=rowAt(e.clientX,e.clientY);if(rw)rw.classList.add('dropd')},true);
+ addEventListener('pointerup',e=>{
+  if(cd&&cd.on){const rw=rowAt(e.clientX,e.clientY);if(!rw)return;const m=cd;cd=null;e.stopImmediatePropagation();lastDrag=Date.now();m.g&&m.g.remove();m.c.style.opacity='';$$('#pg .insb,#pg .insa').forEach(x=>x.classList.remove('insb','insa'));if(m.sl){m.sl.el.remove()}
+   const nd=rw.dataset.dd,cp=!!(m.alt||e.altKey);
+   if(m.c.classList.contains('uk')){const d=S[m.c.dataset.igid];if(!d){done();return}addTd(nd,{t:d.t,col:d.col});if(!cp)del(d.id);done(cp?'제작에 복사':'제작으로 옮김');return}
+   const t=tasksOf(m.ds).find(x=>x.id===m.c.dataset.tid);if(!t){done();return}if(t.rt&&!cp){done('반복 일정은 Alt로 복사만 돼요');return}
+   addTd(nd,{t:t.t,col:t.col||''});if(!cp){const d=D(m.ds);put('d_'+m.ds,{...d,tasks:(d.tasks||[]).filter(x=>x.id!==t.id)})}done(cp?'제작에 복사':'제작으로 옮김');return}
+  if(mv&&mv.on){const rw=rowAt(e.clientX,e.clientY);if(!rw)return;const m=mv;mv=null;e.stopImmediatePropagation();clearTimeout(m.tm);if(m.el)m.el.remove();m.bk.style.opacity='';m.bk.style.pointerEvents='';
+   const b=m.b,nd=rw.dataset.dd,cp=!!(m.alt||e.altKey);
+   if(b.rt&&!cp){done('반복 블록은 Alt로 복사만 돼요');return}
+   if(isEvB(b)||isExB(b)){done();askTd(nd,m.ds,b,cp);return}
+   const o={t:b.t,time:normT(b.s),te:normT(b.e),col:b.col};
+   if(b.tk){const src=(TL(m.ds).items||[]).find(x=>x.id===b.tk);if(src&&!cp){const a=TL(m.ds);put('tl_'+m.ds,{...a,items:(a.items||[]).map(x=>x.id===src.id?{...x,wk:true,sch:false}:x)});try{tdSyncBlocks(m.ds,src.id)}catch(_){}if(nd!==m.ds)tdMoveDay(m.ds,nd,src.id);done('제작으로 옮김');return}if(src)o.t=src.t}
+   addTd(nd,o);if(!cp)deleteBlock(m.ds,b.id);done(cp?'제작에 복사':'제작으로 옮김');return}},true)}
 /* 일정: 같은 이름으로 이어진 블록을 한 덩어리로 보기 / 칸별 보기 */
 {const KEY='plan_bkm';let BM='0';try{localStorage.removeItem(KEY)}catch(_){}
  const paintB=()=>$$('#bkmode [data-bm]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bm===BM)));
