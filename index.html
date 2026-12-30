@@ -1469,6 +1469,7 @@ html body #todo #mgcard .mpwrap>.mphd{display:none!important}
 html body #todo #tdcard>h3 #tdadd{background:#fff}
 html body #plan .mnav .bkmode{display:inline-flex;margin-right:6px}html body #plan .mnav .bkmode button{min-height:32px;height:32px;padding:0 12px;font-size:12px;white-space:nowrap}
 html body #pg .bk.bkmg .bt{white-space:normal}
+html body #rtpop .rtsec{font-size:13px;font-weight:700;color:var(--ink);margin:14px 0 2px;padding-top:12px;border-top:1px solid var(--line)}html body #rtpop .rtsec:first-child{border-top:0;padding-top:0;margin-top:4px}html body #rtpop .rtk{font-style:normal;font-size:10px;padding:1px 7px;border-radius:999px;margin-right:6px;vertical-align:1px;background:#d9fbe9}html body #rtpop .rtk.k-ev{background:#fff2c7}html body #rtpop .rtk.k-meal{background:#ffe3d1}
 html body #tdf .tdbnw:not([hidden]){display:flex!important;align-items:center;gap:10px;margin:12px 0 0!important}html body #tdf .tdbnw>span{flex:none;font-size:12px;color:var(--mut)}html body #tdf .tdbnw input{flex:1;min-width:0;margin:0}
 html body #frtd .frg{flex:none;font-size:10px;padding:1px 7px;border-radius:999px;background:var(--pg,#f2f3f5);color:var(--ink);white-space:nowrap}html body #frtd .frg.g-up{background:#d9fbe9}html body #frtd .frg.g-ev{background:#fff2c7}html body #frtd .frg.g-meal{background:#ffe3d1}
 html body #w_grid th.wgo{cursor:pointer}html body #w_grid th.wgo:hover{text-decoration:underline}
@@ -4723,7 +4724,7 @@ setTimeout(()=>{try{Object.keys(S).filter(k=>k.startsWith('d_')).forEach(k=>{con
   const items=tl.items.map(it=>{const g=G[it.id];if(!g){if(it.sch&&it.te&&(it.sch!=null)){ch=true;return {...it,sch:false}}return it}const s=Math.min(...g.map(b=>toM(b.s))),e=Math.max(...g.map(b=>toM(b.e)));let n={...it};
    if(toMm(it.time)!==s){n.time=hm(s);ch=true}if(toMm(it.te)!==e){n.te=hm(Math.min(e,1439));ch=true}
    const bt=String(g[0].t||'').split('\n')[0].trim();if(bt&&bt!==(it.bn||it.t)&&g.every(b=>String(b.t||'').split('\n')[0].trim()===bt)){if(it.bn)n.bn=bt;else n.t=bt;ch=true}
-   const bc=g[0].col||'',exp=it.col||ruleCol(it.t)||'transparent';if(bc&&bc!==exp&&g.every(b=>(b.col||'')===bc)){n.col=bc==='transparent'?'':bc;ch=true}return n});
+   return n});
   if(ch){busy=true;try{_p('tl_'+ds,{...tl,items})}finally{busy=false}}};
  put=function(id,data,...a){const r=_p.call(this,id,data,...a);if(!busy&&typeof id==='string'&&id.startsWith('d_')){try{recon(id.slice(2))}catch(_){}}return r}}
 /* 근무 창: 이번 주 요일을 골라 한 번에 넣기 (주말 포함) */
@@ -4775,7 +4776,7 @@ document.addEventListener('click',e=>{const m=e.target.closest('#tdlist .tmore,#
  if(tpc){const h=tpc.querySelector('h3');h.insertAdjacentHTML('afterend','<div class="tpsv"><b id="tpsv"></b></div><div class="seg tdse" id="tpse"><button type="button" data-tse="s">시작</button><button type="button" data-tse="e">끝</button></div>')}
  const toMm=v=>{const m=/^(\d{1,2}):?(\d{2})$/.exec((v||'').trim());return m?(+m[1])*60+(+m[2]):-1};
  window.tdSyncBlocks=(ds,id)=>{const d=TL(ds),it=(d.items||[]).find(x=>x.id===id);const dd=D(ds),keep=(dd.blocks||[]).filter(b=>b.tk!==id),nb=[];
-  if(it&&(it.sch!=null?it.sch:true)){const s=toMm(it.time),e=toMm(it.te);if(s>=0&&e>s){const col=it.col||ruleCol(it.t)||'transparent';if(it.mg)nb.push({id:'i'+uid(),t:(it.bn||it.t),s:tval(s),e:tval(e),col,pat:'',m:'',tk:id});else for(let m=s;m<e;m+=30)nb.push({id:'i'+uid(),t:(it.bn||it.t),s:tval(m),e:tval(Math.min(e,m+30)),col,pat:'',m:'',tk:id})}}
+  if(it&&(it.sch!=null?it.sch:true)){const s=toMm(it.time),e=toMm(it.te);if(s>=0&&e>s){const col=ruleCol(it.bn||it.t)||'transparent';if(it.mg)nb.push({id:'i'+uid(),t:(it.bn||it.t),s:tval(s),e:tval(e),col,pat:'',m:'',tk:id});else for(let m=s;m<e;m+=30)nb.push({id:'i'+uid(),t:(it.bn||it.t),s:tval(m),e:tval(Math.min(e,m+30)),col,pat:'',m:'',tk:id})}}
   if(nb.length||keep.length!==(dd.blocks||[]).length)put('d_'+ds,{...dd,blocks:[...keep,...nb]})};
  const paint=()=>{$$('#tpse [data-tse]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tse===TPS)));const s=pad(TP.h)+':'+pad(TP.m);
   if(TPS==='e'){const m=toMm(TPE);$$('#tphh [data-h]').forEach(b=>b.setAttribute('aria-pressed',String(m>=0&&+b.dataset.h===Math.floor(m/60))));$$('#tpmm [data-m]').forEach(b=>b.setAttribute('aria-pressed',String(m>=0&&+b.dataset.m===m%60)))}
@@ -4859,18 +4860,32 @@ document.addEventListener('click',e=>{const m=e.target.closest('#tdlist .tmore,#
  const fire=(inp,v)=>{if(!inp)return;inp.value=v||'#ffffff';inp.dispatchEvent(new Event('change',{bubbles:true}))};
  TF.addEventListener('submit',()=>{const v=$('#tdpcol').dataset.v||'',t=TF.t.value.trim(),id=TE&&TE.it?TE.it.id:null;if(!t)return;setTimeout(()=>setTimeout(()=>setTimeout(()=>{let r=id?document.querySelector(`#tdlist .tdi[data-tid2="${CSS.escape(id)}"],#mglist .tdi[data-tid2="${CSS.escape(id)}"]`):null;if(!r){const L=[...document.querySelectorAll('#tdlist .tdi[data-tid2],#mglist .tdi[data-tid2]')].filter(x=>(x.querySelector('.tdtt')||{}).textContent===t);r=L[L.length-1]}const i=r&&r.querySelector('[data-tdcol]');if(i&&(i.value.toLowerCase()!==(v||'#ffffff').toLowerCase()))fire(i,v)},0),0),0)},true);
  $('#kxf').addEventListener('submit',()=>{const v=$('#kxpcol').dataset.v||'',t=$('#kxtin').value.trim(),cur=UPCUR;if(!t)return;setTimeout(()=>setTimeout(()=>{let r=cur?document.querySelector(`#uplist>.mji[data-upid="${CSS.escape(cur.id)}"]`):null;if(!r){const L=[...document.querySelectorAll('#uplist>.mji')].filter(x=>((x.querySelector('.upt')||{}).textContent||'').trim()===t);r=L[L.length-1]}const i=r&&r.querySelector('[data-upcol]');if(i&&v)fire(i,v)},0),0)},true)}
-/* 반복 일정 창: 주기별 전체 목록 (누르면 수정, 체크로 오늘 표시 켜고 끄기) */
+/* 반복 일정 창: 할 일 · 주요 일정 반복을 주기별로 (누르면 수정, 체크로 오늘 표시 켜고 끄기) */
 {const pop=$('#rtpop'),lst=$('#rtplist');
  const grp=r=>{const rp=repOf(r);return rp==='daily'?0:rp==='weekly'?1:2};const GN=['매일','매주','매월'];
  const sub=r=>{const rp=repOf(r);return rp==='weekly'?(r.wd||[]).slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(i=>WD[i]).join('·'):rp==='monthly'?(+(r.from||'').slice(8)||1)+'일':rp==='eom'?'말일':''};
+ const isMJ=r=>!r.ltr&&((r.kind==='task'&&r.up)||(r.kind==='block'&&(r.ev||/^\s*(약속|여행|외식)/.test(r.t||''))));
+ const mkd=r=>r.kind==='task'?'up':(r.ev==='meal'||/^\s*외식/.test(r.t||''))?'meal':'ev',KN3={up:'업로드',ev:'약속',meal:'외식'};
+ const mRep=r=>r.rep||((r.wd||[]).length===7?'daily':'weekly'),mGrp=r=>{const p=mRep(r);return p==='daily'?0:p==='weekly'?1:2};
+ const mBase=(r,ds)=>{const p=mRep(r);if(r.from&&ds<r.from)return false;if(r.to&&ds>r.to)return false;if(p==='daily')return true;if(p==='monthly')return +ds.slice(8)===Math.min(r.md||1,dim(ds.slice(0,7)));return (r.wd||[]).includes(wdOf(ds))};
+ const mSub=r=>{const p=mRep(r);const a=p==='weekly'?(r.wd||[]).slice().sort((x,y)=>((x+6)%7)-((y+6)%7)).map(i=>WD[i]).join('·'):p==='monthly'?(r.md||1)+'일':'';const tm=r.kind==='task'?(r.tm||''):(r.s?normTm(r.s)+(r.e?'~'+normTm(r.e):''):'');return [a,tm].filter(Boolean).join(' ')};
+ const sec=(title,G,row)=>G.some(g=>g.length)?`<div class="rtsec">${title}</div>`+G.map((g,i)=>g.length?`<div class="rtg"><div class="rtgh">${GN[i]}</div>${g.map(row).join('')}</div>`:'').join(''):'';
  const paint=()=>{if(!lst)return;const R=items('tr_').filter(r=>!r.to||r.to>=tsel),ac=(TL(tsel).act||{});const G=[[],[],[]];R.forEach(r=>G[grp(r)].push(r));G.forEach(g=>g.sort((a,b)=>(a.time||'99').localeCompare(b.time||'99')||String(a.t).localeCompare(String(b.t))));
-  lst.innerHTML=R.length?G.map((g,i)=>g.length?`<div class="rtg"><div class="rtgh">${GN[i]}</div>${g.map(r=>{const today=ruleOk(r,tsel),on=today&&ac[r.id]!==false;return `<div class="rtrow" data-rtid="${esc(r.id)}"><span class="rtt">${esc(r.t||'')}</span><span class="rts">${esc([sub(r),r.time||''].filter(Boolean).join(' '))}</span>${today?`<button type="button" class="tck rtck" aria-pressed="${on}" aria-label="오늘 보이기">✓</button>`:'<span class="rtna">오늘 없음</span>'}<button type="button" class="rtmore" aria-label="더보기">⋯</button></div>`}).join('')}</div>`:'').join(''):'<p class="empty">반복 일정이 없어요</p>';
+  const M=items('rt_').filter(r=>isMJ(r)&&(!r.to||r.to>=tsel)),H=[[],[],[]];M.forEach(r=>H[mGrp(r)].push(r));H.forEach(g=>g.sort((a,b)=>String(a.t).localeCompare(String(b.t))));
+  const rowT=r=>{const today=ruleOk(r,tsel),on=today&&ac[r.id]!==false;return `<div class="rtrow" data-rtid="${esc(r.id)}"><span class="rtt">${esc(r.t||'')}</span><span class="rts">${esc([sub(r),r.time||''].filter(Boolean).join(' '))}</span>${today?`<button type="button" class="tck rtck" aria-pressed="${on}" aria-label="오늘 보이기">✓</button>`:'<span class="rtna">오늘 없음</span>'}<button type="button" class="rtmore" aria-label="더보기">⋯</button></div>`};
+  const rowM=r=>{const today=mBase(r,tsel),on=today&&!(r.skip||[]).includes(tsel);return `<div class="rtrow" data-rtid="${esc(r.id)}" data-rk="mj"><span class="rtt"><i class="rtk k-${mkd(r)}">${KN3[mkd(r)]}</i>${esc(String(r.t||'').split('\n')[0])}</span><span class="rts">${esc(mSub(r))}</span>${today?`<button type="button" class="tck rtck" aria-pressed="${on}" aria-label="오늘 보이기">✓</button>`:'<span class="rtna">오늘 없음</span>'}<button type="button" class="rtmore" aria-label="더보기">⋯</button></div>`};
+  const h=sec('할 일',G,rowT)+sec('주요 일정',H,rowM);lst.innerHTML=h||'<p class="empty">반복 일정이 없어요</p>';
   const t=$('#rtpt');if(t)t.textContent='반복 일정';const m=pop&&pop.querySelector('.rtm');if(m)m.hidden=true;const all=pop&&pop.querySelector('[data-rtp="all"]');if(all)all.hidden=true};
+ const editMJ=id=>{const r=S[id];if(!r)return;let ds=tsel;for(let i=0;i<400&&!(mBase(r,ds)&&!(r.skip||[]).includes(ds));i++)ds=addD(ds,1);if(!mBase(r,ds))return;pop.hidden=true;if(ds!==tsel){tsel=ds;tmon=ds.slice(0,7);try{renderTodo()}catch(_){}toast((+ds.slice(5,7))+'/'+(+ds.slice(8))+'로 이동했어요')}
+  const x=r.kind==='task'?{k:'t',kd:'up',id,t:r.t,s:r.tm||''}:{k:'b',kd:mkd(r),id,t:r.t,s:r.s?normTm(r.s):'',e:r.e?normTm(r.e):''};setTimeout(()=>{try{openMJ(x)}catch(_){}},30)};
  if(pop&&lst){new MutationObserver(()=>{if(!pop.hidden)setTimeout(paint,0)}).observe(pop,{attributes:true,attributeFilter:['hidden']});
-  lst.addEventListener('click',e=>{const row=e.target.closest('.rtrow');if(!row)return;e.stopPropagation();e.preventDefault();const id=row.dataset.rtid;
-   if(e.target.closest('.rtmore')){const rc=e.target.getBoundingClientRect();showCM(Math.max(8,rc.left-150),rc.bottom+4,[{t:'수정',f:()=>{pop.hidden=true;if(S[id])openTd(S[id],true)}},{t:'삭제',dan:1,f:()=>rtAsk('반복 일정 삭제',[{t:'오늘부터 삭제',dan:1,f:()=>{rtDelFrom(id,today());toast('오늘부터 삭제');setTimeout(paint,0)}},{t:'미완료된 것만 삭제',dan:1,f:()=>{rtDelOpen(id);setTimeout(paint,0)}},{t:'기록까지 전부 삭제',dan:1,f:()=>{rtDelAll(id);setTimeout(paint,0)}}])}]);return}
-   if(e.target.closest('.rtck')){const d=TL(tsel),ac={...(d.act||{})};ac[id]=ac[id]===false?true:false;put('tl_'+tsel,{...d,act:ac});setTimeout(paint,0);return}
-   pop.hidden=true;if(S[id])openTd(S[id],true)},true);renderRtList=function(){try{paint()}catch(_){}}}}
+  lst.addEventListener('click',e=>{const row=e.target.closest('.rtrow');if(!row)return;e.stopPropagation();e.preventDefault();const id=row.dataset.rtid,mj=row.dataset.rk==='mj';
+   if(e.target.closest('.rtmore')){const rc=e.target.getBoundingClientRect();
+    if(mj){showCM(Math.max(8,rc.left-150),rc.bottom+4,[{t:'수정',f:()=>editMJ(id)},{t:'삭제',dan:1,f:()=>rtAsk('반복 주요 일정 삭제',[{t:'오늘부터 삭제',dan:1,f:()=>{const r=S[id];if(!r)return;if((r.from||'')>=tsel)del(id);else put(id,{...r,to:addD(tsel,-1)});toast('오늘부터 삭제');setTimeout(paint,0)}},{t:'전체 삭제',dan:1,f:()=>{del(id);toast('반복 삭제');setTimeout(paint,0)}}])}]);return}
+    showCM(Math.max(8,rc.left-150),rc.bottom+4,[{t:'수정',f:()=>{pop.hidden=true;if(S[id])openTd(S[id],true)}},{t:'삭제',dan:1,f:()=>rtAsk('반복 일정 삭제',[{t:'오늘부터 삭제',dan:1,f:()=>{rtDelFrom(id,today());toast('오늘부터 삭제');setTimeout(paint,0)}},{t:'미완료된 것만 삭제',dan:1,f:()=>{rtDelOpen(id);setTimeout(paint,0)}},{t:'기록까지 전부 삭제',dan:1,f:()=>{rtDelAll(id);setTimeout(paint,0)}}])}]);return}
+   if(e.target.closest('.rtck')){if(mj){const r=S[id];if(!r)return;const sk=new Set(r.skip||[]);sk.has(tsel)?sk.delete(tsel):sk.add(tsel);put(id,{...r,skip:[...sk]})}else{const d=TL(tsel),ac={...(d.act||{})};ac[id]=ac[id]===false?true:false;put('tl_'+tsel,{...d,act:ac})}setTimeout(paint,0);return}
+   if(mj){editMJ(id);return}pop.hidden=true;if(S[id])openTd(S[id],true)},true);renderRtList=function(){try{paint()}catch(_){}}}}
+
 /* 일반 할 일 창에서는 반복 선택 숨기기 (반복 아이콘으로 열 때만 보임) */
 {const _o=openTd;openTd=function(...a){const r=_o.apply(this,a);try{TF.classList.toggle('rtm',!!(TE&&TE.rtm))}catch(_){}return r}}
 /* 할 일: 메모 박스를 오른쪽 목표 박스 아래로 */
@@ -4993,7 +5008,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
    const bn=on&&v&&v!==it.t?v:'';if((it.bn||'')===bn)return;const n={...it};if(bn)n.bn=bn;else delete n.bn;put('tl_'+ds,{...d,items:(d.items||[]).map(x=>x.id===it.id?n:x)});setTimeout(()=>{try{tdSyncBlocks(ds,it.id)}catch(_){}},0)},0),0)},true)}}
 /* 반복 할 일도 '일정에 표시'·'업무에 추가' (일정 칸에 반복 블록으로 연결) */
 {const tms=()=>($('#tdtpv')&&$('#tdtpv').textContent||'').match(/\d{1,2}:\d{2}/g)||[],mm=v=>{const m=/^(\d{1,2}):(\d{2})$/.exec(v||'');return m?(+m[1])*60+(+m[2]):-1};
- const syncR=id=>{const r=S[id];items('rt_').filter(x=>x.ltr===id).forEach(x=>del(x.id));if(!r||!r.sch)return;const s=mm(r.time),e=mm(r.te);if(s<0||e<=s)return;const col=r.col||ruleCol(r.t)||'transparent',nm=r.bn||r.t;
+ const syncR=id=>{const r=S[id];items('rt_').filter(x=>x.ltr===id).forEach(x=>del(x.id));if(!r||!r.sch)return;const s=mm(r.time),e=mm(r.te);if(s<0||e<=s)return;const col=ruleCol(r.bn||r.t)||'transparent',nm=r.bn||r.t;
   const mk=(a,b)=>put('rt_'+uid(),{kind:'block',t:nm,s:tval(a),e:tval(b),col,pat:'',m:'',ltr:id});if(r.mg)mk(s,e);else for(let m=s;m<e;m+=30)mk(m,Math.min(e,m+30))};
  window.tdSyncRt=syncR;
  {const _p=put;put=function(id,d,...a){const old=typeof id==='string'&&id.startsWith('tr_')?S[id]:null;const r=_p.call(this,id,d,...a);try{if(old&&d&&old.sch&&['t','col','bn','time','te','mg'].some(k=>(old[k]||'')!==(d[k]||'')))setTimeout(()=>{try{syncR(id)}catch(_){}},0)}catch(_){}return r}}
