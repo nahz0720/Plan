@@ -2890,6 +2890,7 @@ function toggleBlock(ds,id){const d=D(ds),b=blocksOf(ds).find(x=>x.id===id);if(!
   else put('d_'+ds,{...d,blocks:(d.blocks||[]).map(x=>x.id===id?{...x,done:!x.done}:x)})}
 function toggleTask(ds,id){const d=D(ds),t=tasksOf(ds).find(x=>x.id===id);if(!t)return;
   if(t.rt){const done={...(d.done||{})};done[id]=!done[id];put('d_'+ds,{...d,done})}else put('d_'+ds,{...d,tasks:(d.tasks||[]).map(x=>x.id===id?{...x,done:!x.done}:x)})}
+function bKeep(b){if(b.rt)return {};const{rt,kind,wd,rep,from,to,skip,ltr,lex,sig,md,...o}=b;return o}
 function deleteBlock(ds,id){const b=blocksOf(ds).find(x=>x.id===id);if(!b)return;
   if(b.rt){const r=S[id];put(id,{...r,skip:[...(r.skip||[]),ds]})}else{const d=D(ds);put('d_'+ds,{...d,blocks:(d.blocks||[]).filter(x=>x.id!==id)})}selBlock=null}
 function inlEdit(el,cur,save){const bkm=el.classList.contains('bk'),i=document.createElement('textarea');i.rows=1;i.addEventListener('input',()=>{if(!bkm){i.style.height='auto';i.style.height=i.scrollHeight+'px'}});i.className=bkm?'inl':'tkin';i.value=cur||'';i.setAttribute('aria-label','제목 수정');
@@ -2930,7 +2931,7 @@ pg.addEventListener('touchmove',e=>{if(mv&&mv.on)e.preventDefault()},{passive:fa
 addEventListener('pointerup',ev=>{if(!mv)return;clearTimeout(mv.tm);const m=mv;mv=null;if(!m.on)return;const dup=m.alt||ev.altKey;noClick=true;setTimeout(()=>noClick=false,400);
   if(m.el)m.el.remove();m.bk.style.opacity='';m.bk.style.pointerEvents='';if(!m.to)return;if(MS.size>1&&MS.has(msKey(m.bk))){msShift(dd(m.ds,m.to.ds),(T0+m.to.sl*30)-toM(m.b.s),dup);return}if(dup){const b=m.b,ns=T0+m.to.sl*30,ne=ns+(toM(b.e)-toM(b.s)),d=D(m.to.ds),it={id:'i'+uid(),t:b.t,col:b.col||colOf(b),pat:b.pat||'',m:b.m||'',stay:!!b.stay,scol:b.scol||'',s:tval(ns),e:tval(ne)};put('d_'+m.to.ds,{...d,blocks:[...(d.blocks||[]),it]});selBlock={ds:m.to.ds,id:it.id};selCell=null;toast('복사됨');renderPlan();return}
   const b=m.b,ns=T0+m.to.sl*30,ne=ns+(toM(b.e)-toM(b.s)),nd=m.to.ds;if(nd===m.ds&&ns===toM(b.s))return;
-  const it={id:b.rt?'i'+uid():b.id,t:b.t,col:b.col||colOf(b),pat:b.pat||'',m:b.m||'',stay:!!b.stay,scol:b.scol||'',s:tval(ns),e:tval(ne)};
+  const it={...bKeep(b),id:b.rt?'i'+uid():b.id,t:b.t,col:b.col||colOf(b),pat:b.pat||'',m:b.m||'',stay:!!b.stay,scol:b.scol||'',s:tval(ns),e:tval(ne)};
   if(b.rt){const r=S[b.id];put(b.id,{...r,skip:[...(r.skip||[]),m.ds]})}
   else if(nd!==m.ds){const d=D(m.ds);put('d_'+m.ds,{...d,blocks:(d.blocks||[]).filter(x=>x.id!==b.id)})}
   const d=D(nd),arr=(d.blocks||[]).filter(x=>x.id!==it.id);arr.push(it);put('d_'+nd,{...d,blocks:arr});selBlock={ds:nd,id:it.id};selCell=null;renderPlan()});
@@ -2977,11 +2978,11 @@ const msKey=el=>el.classList.contains('bk')?'b|'+el.closest('[data-dd]').dataset
 function applyMsel(){$$('#pg .hd').forEach(h=>{const w=h.querySelector('[data-wk]');h.classList.toggle('wsel',!!w&&WSEL.has(w.dataset.wk))});$$('#pg .msel').forEach(x=>x.classList.remove('msel'));if(!MS.size)return;$$('#pg .bk,#pg .tk,#pg .uk').forEach(el=>{if(MS.has(msKey(el)))el.classList.add('msel')})}
 function msItems(){return [...MS].map(k=>{const[ty,ds,id]=k.split('|');if(ty==='b'){const b=blocksOf(ds).find(x=>x.id===id);return b&&{ty,ds,id,o:b}}if(ty==='t'){const t=tasksOf(ds).find(x=>x.id===id);return t&&{ty,ds,id,o:t}}const d=S[id];return d&&d.date&&{ty,ds:d.date,id,o:d}}).filter(Boolean)}
 function msRemove(it){if(it.ty==='u'){del(it.id);return}const key=it.ty==='b'?'blocks':'tasks';if(it.o.rt){const r=S[it.id];if(r)put(it.id,{...r,skip:[...(r.skip||[]),it.ds]})}else{const d=D(it.ds);put('d_'+it.ds,{...d,[key]:(d[key]||[]).filter(x=>x.id!==it.id)})}}
-function msAdd(it,nd,dm){if(it.ty==='b'){const b=it.o,len=toM(b.e)-toM(b.s),ns=Math.max(T0,Math.min(T1-len,toM(b.s)+(dm||0))),n={id:'i'+uid(),t:b.t,col:b.col||colOf(b),pat:b.pat||'',m:b.m||'',stay:!!b.stay,scol:b.scol||'',s:tval(ns),e:tval(ns+len)},d=D(nd);put('d_'+nd,{...d,blocks:[...(d.blocks||[]),n]});return 'b|'+nd+'|'+n.id}
+function msAdd(it,nd,dm,dup){if(it.ty==='b'){const b=it.o,len=toM(b.e)-toM(b.s),ns=Math.max(T0,Math.min(T1-len,toM(b.s)+(dm||0))),n={...(dup?{}:bKeep(b)),id:'i'+uid(),t:b.t,col:b.col||colOf(b),pat:b.pat||'',m:b.m||'',stay:!!b.stay,scol:b.scol||'',s:tval(ns),e:tval(ns+len)},d=D(nd);put('d_'+nd,{...d,blocks:[...(d.blocks||[]),n]});return 'b|'+nd+'|'+n.id}
   if(it.ty==='t'){const t=it.o,n={id:'i'+uid(),t:t.t,col:t.col||colOf(t),pat:t.pat||'',up:!!t.up},d=D(nd);put('d_'+nd,{...d,tasks:[...(d.tasks||[]),n]});return 't|'+nd+'|'+n.id}
   const id='ig_'+uid();put(id,{...it.o,id,date:nd,m:nd.slice(0,7),done:false,o:Date.now()});return 'u||'+id}
 function msShift(d0,dm,dup){const L=msItems(),nk=new Set();if(!dup)L.forEach(it=>{if(it.ty!=='u')msRemove(it)});
-  L.forEach(it=>{const nd=addD(it.ds,d0);if(it.ty==='u'&&!dup){put(it.id,{...S[it.id],date:nd,m:nd.slice(0,7)});nk.add('u||'+it.id)}else nk.add(msAdd(it,nd,dm))});
+  L.forEach(it=>{const nd=addD(it.ds,d0);if(it.ty==='u'&&!dup){put(it.id,{...S[it.id],date:nd,m:nd.slice(0,7)});nk.add('u||'+it.id)}else nk.add(msAdd(it,nd,dm,dup))});
   MS=nk;selBlock=null;selAnch=null;selCell=null;renderPlan();toast(L.length+'개 '+(dup?'복사됨':'옮김'))}
 let cd=null;
 pg.addEventListener('pointerdown',e=>{if(e.button>0||e.pointerType==='touch')return;const c=e.target.closest('.tk,.uk');if(!c)return;const cell=c.closest('[data-dd]');if(!cell)return;cd={c,ds:cell.dataset.dd,x:e.clientX,y:e.clientY,on:false}});
@@ -4677,7 +4678,7 @@ window.exPre=()=>{const L=(S['cf_exl']||{}).L;return Array.isArray(L)?L:[]};
   const extra=cur.map((x,i)=>({x,i})).filter(o=>!o.x.pid||!P.some(p=>p.id===o.x.pid));
   xl.innerHTML=(P.map(p=>{const r=cur.find(x=>x.pid===p.id);return `<span class="spc exp${r?' on':''}" data-exp="${esc(p.id)}" role="button" tabindex="0" aria-pressed="${!!r}">${r?'✓ ':''}${lbl(r||p)}</span>`}).join('')+extra.map(o=>{const _on=xvOn(o.x);return `<span class="spc exp${_on?' on':''}" data-xv="${o.i}" role="button" tabindex="0" aria-pressed="${_on}" title="두 번 누르면 수정">${_on?'✓ ':''}${lbl(o.x)}<button type="button" class="exx" data-xvdel="${o.i}" aria-label="${esc(o.x.n||'운동')} 삭제">✕</button></span>`}).join(''))+'<span class="spc exaddc" data-xadd role="button" tabindex="0">+ 추가</span>'};
  const toggle=id=>{const p=exPre().find(x=>x.id===id);if(!p)return;const a=exClean(exOf(tsel)),k=a.findIndex(x=>x.pid===id);
-  const _rb=blocksOf(tsel).find(b=>b.rt&&b.lex===id),_dn=v=>{const d=D(tsel);put('d_'+tsel,{...d,done:{...(d.done||{}),[_rb.id]:v}})};if(k>=0){const rm=a.splice(k,1)[0];if(_rb&&rm.bid===_rb.id)_dn(false);else if(rm.bid)deleteBlock(tsel,rm.bid)}else if(_rb){_dn(true);a.push({ic:p.ic||'💪',n:p.n,...(p.m?{m:p.m}:{}),s:p.s,pid:p.id,bid:_rb.id})}else{let x={ic:p.ic||'💪',n:p.n,...(p.m?{m:p.m}:{}),...(p.s?{s:p.s}:{}),pid:p.id};x=exSyncBlock(tsel,x,null);if(x.bid){const d=D(tsel);put('d_'+tsel,{...d,blocks:(d.blocks||[]).map(b=>b.id===x.bid?{...b,done:true}:b)})}a.push(x)}
+  const _rb=blocksOf(tsel).find(b=>(b.rt&&b.lex===id)||b.lexd===id),_dn=v=>{const d=D(tsel);if(_rb.rt)put('d_'+tsel,{...d,done:{...(d.done||{}),[_rb.id]:v}});else put('d_'+tsel,{...d,blocks:(d.blocks||[]).map(b=>b.id===_rb.id?{...b,done:v}:b)})};if(k>=0){const rm=a.splice(k,1)[0];if(_rb&&rm.bid===_rb.id)_dn(false);else if(rm.bid)deleteBlock(tsel,rm.bid)}else if(_rb){_dn(true);a.push({ic:p.ic||'💪',n:p.n,...(p.m?{m:p.m}:{}),s:p.s,pid:p.id,bid:_rb.id})}else{let x={ic:p.ic||'💪',n:p.n,...(p.m?{m:p.m}:{}),...(p.s?{s:p.s}:{}),pid:p.id};x=exSyncBlock(tsel,x,null);if(x.bid){const d=D(tsel);put('d_'+tsel,{...d,blocks:(d.blocks||[]).map(b=>b.id===x.bid?{...b,done:true}:b)})}a.push(x)}
   put('tl_'+tsel,{...TL(tsel),ex:a});setTimeout(()=>{try{render()}catch(_){}paintExRow()},0)};
  function xvOn(x){if(x.ok)return true;if(!x.bid)return false;const b=(D(tsel).blocks||[]).find(y=>y.id===x.bid);return !!(b&&b.done)}
  window.xvOn=xvOn;
@@ -5051,7 +5052,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  window.exRtSync=sync;
  {const _p=put;put=function(id,d,...a){const r=_p.call(this,id,d,...a);if(id==='cf_exl')setTimeout(()=>{try{sync();render();paintExRow()}catch(_){}},0);return r}}
  let _k='';{const _r=render;render=function(...a){const r=_r.apply(this,a);try{const k=JSON.stringify(exPre());if(k!==_k&&S['cf_exl']){_k=k;setTimeout(sync,0)}}catch(_){}return r}}
- {const _o=window.exOf;window.exOf=ds=>_o(ds).filter(x=>!(x.virt&&blocksOf(ds).some(b=>b.id===x.bid&&b.lex)))}}
+ {const _o=window.exOf,ap=(pid,ds)=>{const p=exPre().find(x=>x.id===pid);if(!p)return false;const w=new Date(ds+'T00:00').getDay();return !Array.isArray(p.wd)||!p.wd.length||p.wd.includes(w)};window.exOf=ds=>_o(ds).filter(x=>!(x.virt&&blocksOf(ds).some(b=>b.id===x.bid&&(b.lex||(b.lexd&&ap(b.lexd,ds))))))}}
 /* 할 일을 다른 날로 옮기기 (일정 '제작' 줄에서 끌어다 놓기) */
 window.tdMoveDay=(from,to,id,cp)=>{if(from===to&&!cp)return;const a=TL(from),it=(a.items||[]).find(x=>x.id===id);if(!it)return;
  if(cp){const n={...it,id:'k'+uid()},b=TL(to);put('tl_'+to,{...b,items:[...(b.items||[]),n]});try{tdSyncBlocks(to,n.id)}catch(_){}setTimeout(()=>{try{render()}catch(_){}},0);toast('"'+it.t+'" 복사 → '+(+to.slice(5,7))+'/'+(+to.slice(8)));return}const dn=!!(a.done||{})[id],ad={...(a.done||{})};delete ad[id];
@@ -5102,6 +5103,37 @@ window.tdMoveDay=(from,to,id,cp)=>{if(from===to&&!cp)return;const a=TL(from),it=
    const o={t:b.t,time:normT(b.s),te:normT(b.e),col:b.col};
    if(b.tk){const src=(TL(m.ds).items||[]).find(x=>x.id===b.tk);if(src&&!cp){const a=TL(m.ds);put('tl_'+m.ds,{...a,items:(a.items||[]).map(x=>x.id===src.id?{...x,wk:true,sch:false}:x)});try{tdSyncBlocks(m.ds,src.id)}catch(_){}if(nd!==m.ds)tdMoveDay(m.ds,nd,src.id);done('제작으로 옮김');return}if(src)o.t=src.t}
    addTd(nd,o);if(!cp)deleteBlock(m.ds,b.id);done(cp?'제작에 복사':'제작으로 옮김');return}},true)}
+/* 할 일 블록 복사: 할 일도 같이 복사해서 새 블록과 연결 */
+window.tdCloneAt=(src,nd,ns,ne)=>{const hm=m=>pad(Math.floor(Math.max(0,Math.min(1439,m))/60))+':'+pad(Math.max(0,Math.min(1439,m))%60),{id:_i,...rest}=src,it={...rest,id:'k'+uid(),time:hm(ns),te:hm(Math.min(1440,ne)),sch:true};const d=TL(nd);put('tl_'+nd,{...d,items:[...(d.items||[]),it]});setTimeout(()=>{try{tdSyncBlocks(nd,it.id);render()}catch(_){}},0);return it};
+{let CS=null;const srcOf=(ds,id)=>{const b=blocksOf(ds).find(x=>x.id===id);if(!b||!b.tk||b.rt)return null;const it=(TL(ds).items||[]).find(x=>x.id===b.tk);return it?{it,t:b.t}:null};
+ addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&(e.key==='c'||e.key==='C'||e.code==='KeyC')&&!e.target.closest('input,textarea,select')){CS=selBlock&&MS.size<=1?srcOf(selBlock.ds,selBlock.id):null}},true);
+ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#dlg [data-a="copy"]')){CS=E&&E.kind==='block'&&!E.isNew?srcOf(E.day,E.id):null}},true);
+ const _ps=paste;paste=function(kind,ds,m0,...a){const before=new Set(((D(ds).blocks)||[]).map(b=>b.id));const r=_ps.call(this,kind,ds,m0,...a);try{if(kind==='block'&&CS&&clip&&clip.t===CS.t){const nb=(D(ds).blocks||[]).find(b=>!before.has(b.id));if(nb){const d=D(ds);put('d_'+ds,{...d,blocks:d.blocks.filter(b=>b.id!==nb.id)});tdCloneAt(CS.it,ds,toM(nb.s),toM(nb.e))}}}catch(_){}return r}}
+/* 할 일과 연결된 블록이 다른 날로 가면 할 일도 그날로 따라가기 (시간은 블록 기준) */
+{const hm=m=>pad(Math.floor(m/60))+':'+pad(m%60);let busy=false;
+ const follow=ds=>{const B=((S['d_'+ds]||{}).blocks||[]).filter(b=>b.tk);if(!B.length)return;const own=new Set(((S['tl_'+ds]||{}).items||[]).map(x=>x.id));
+  [...new Set(B.map(b=>b.tk))].filter(id=>!own.has(id)).forEach(id=>{const src=Object.keys(S).find(k=>k.startsWith('tl_')&&k!=='tl_'+ds&&((S[k]||{}).items||[]).some(x=>x.id===id));if(!src)return;
+   const a=S[src],it=a.items.find(x=>x.id===id),g=B.filter(b=>b.tk===id),s0=Math.min(...g.map(b=>toM(b.s))),e0=Math.max(...g.map(b=>toM(b.e))),ad={...(a.done||{})},dn=!!ad[id];delete ad[id];
+   busy=true;try{put(src,{...a,items:a.items.filter(x=>x.id!==id),done:ad});const b2=TL(ds);put('tl_'+ds,{...b2,items:[...(b2.items||[]),{...it,time:hm(s0),te:hm(e0),sch:true}],done:{...(b2.done||{}),...(dn?{[id]:true}:{})}});
+    const sd=src.slice(3),od=D(sd);if((od.blocks||[]).some(b=>b.tk===id))put('d_'+sd,{...od,blocks:od.blocks.filter(b=>b.tk!==id)})}finally{busy=false}})};
+ const _p=put;put=function(id,d,...a){const r=_p.call(this,id,d,...a);if(!busy&&typeof id==='string'&&id.startsWith('d_')){const ds=id.slice(2);setTimeout(()=>{try{follow(ds);render()}catch(_){}},0)}return r}}
+/* 반복 할 일 블록을 일정에서 옮기면: 이날만 (그날은 반복을 끄고 옮긴 시간으로 할 일 하나) */
+addEventListener('pointerup',e=>{if(!mv||!mv.on||!mv.to)return;const b=mv.b,r=b.rt&&S[b.id],cp=!!(e.altKey||mv.alt);
+ if(cp&&b.tk&&!b.rt){const src=(TL(mv.ds).items||[]).find(x=>x.id===b.tk);if(src){const m=mv;mv=null;e.stopImmediatePropagation();clearTimeout(m.tm);if(m.el)m.el.remove();m.bk.style.opacity='';m.bk.style.pointerEvents='';noClick=true;setTimeout(()=>noClick=false,400);
+  const nd=m.to.ds,ns=T0+m.to.sl*30,ln=toM(b.e)-toM(b.s);tdCloneAt(src,nd,ns,ns+ln);toast('할 일까지 복사됨',1);return}}
+ if(r&&r.lex&&!cp){const m=mv;mv=null;e.stopImmediatePropagation();clearTimeout(m.tm);if(m.el)m.el.remove();m.bk.style.opacity='';m.bk.style.pointerEvents='';noClick=true;setTimeout(()=>noClick=false,400);
+  const nd=m.to.ds,ns=T0+m.to.sl*30,ln=toM(b.e)-toM(b.s);if(nd===m.ds&&ns===toM(b.s))return;put(r.id,{...r,skip:[...(r.skip||[]),m.ds]});
+  const a=TL(m.ds),ex=(a.ex||[]),hit=ex.find(x=>x.bid===r.id);if(hit)put('tl_'+m.ds,{...a,ex:ex.filter(x=>x!==hit)});
+  const d=D(nd),nb={id:'i'+uid(),t:b.t,s:tval(ns),e:tval(Math.min(1440,ns+ln)),col:b.col,pat:'',m:'',exr:1,lexd:r.lex,...(hit&&nd===m.ds?{done:true}:{})};put('d_'+nd,{...d,blocks:[...(d.blocks||[]),nb]});
+  if(hit&&nd===m.ds){const a2=TL(nd);put('tl_'+nd,{...a2,ex:[...(a2.ex||[]),{...hit,bid:nb.id}]})}
+  setTimeout(()=>{try{render();paintExRow()}catch(_){}},0);toast('이날만 옮김',1);return}
+ if(!r||!r.ltr||cp)return;const rt=S[r.ltr];if(!rt)return;
+ const m=mv;mv=null;e.stopImmediatePropagation();clearTimeout(m.tm);if(m.el)m.el.remove();m.bk.style.opacity='';m.bk.style.pointerEvents='';noClick=true;setTimeout(()=>noClick=false,400);
+ const nd=m.to.ds,dm=(T0+m.to.sl*30)-toM(b.s);if(nd===m.ds&&!dm)return;const tm=v=>{const x=toM(normT(v||''));return x>=0?x:-1},s0=tm(rt.time),e0=tm(rt.te);if(s0<0)return;
+ const a=TL(m.ds);put('tl_'+m.ds,{...a,act:{...(a.act||{}),[rt.id]:false}});
+ const it={id:'k'+uid(),t:rt.t,time:hm2(s0+dm),...(e0>s0?{te:hm2(e0+dm)}:{te:hm2(s0+dm+30)}),sch:true,...(rt.mg?{mg:true}:{}),...(rt.bn?{bn:rt.bn}:{}),...(rt.wk?{wk:true}:{}),...(rt.col?{col:rt.col}:{}),...(rt.em?{em:rt.em}:{})};
+ const d=TL(nd);put('tl_'+nd,{...d,items:[...(d.items||[]),it]});setTimeout(()=>{try{tdSyncBlocks(nd,it.id);render()}catch(_){}},0);toast('이날만 옮김',1)},true);
+function hm2(m){m=Math.max(0,Math.min(1439,m));return pad(Math.floor(m/60))+':'+pad(m%60)}
 /* 일정: 같은 이름으로 이어진 블록을 한 덩어리로 보기 / 칸별 보기 */
 {const KEY='plan_bkm';let BM='0';try{localStorage.removeItem(KEY)}catch(_){}
  const paintB=()=>$$('#bkmode [data-bm]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bm===BM)));
