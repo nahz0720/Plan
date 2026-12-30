@@ -1469,6 +1469,11 @@ html body #todo #mgcard .mpwrap>.mphd{display:none!important}
 html body #todo #tdcard>h3 #tdadd{background:#fff}
 html body #plan .mnav .bkmode{display:inline-flex;margin-right:6px}html body #plan .mnav .bkmode button{min-height:32px;height:32px;padding:0 12px;font-size:12px;white-space:nowrap}
 html body #pg .bk.bkmg .bt{white-space:normal}
+html body #dash #dsbox{order:2}
+html body #dash .lower{align-items:start}@media(min-width:900px){html body #dash#dash#dash .lower{grid-template-columns:minmax(0,1fr) 360px!important}}html body #dash#dash #dsbox td.dsbig{max-width:7em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html body #dash .dscol{order:1;display:flex;flex-direction:column;gap:16px;min-width:0}html body #dash .dscol>.box{margin:0}html body #dash .dscol>#mixbox{grid-column:auto!important}
+html body #dash#dash #dsbox table.ytab.stt th,html body #dash#dash #dsbox table.ytab.stt td{padding-top:6px!important;padding-bottom:6px!important;font-size:12.5px}
+html body #mixbox .mxempty{display:none!important}html body #mixbox .mixsep.mxfirst{margin-top:0!important;padding-top:0!important;border-top:0!important}html body #mixbox .mixsep{margin-top:10px!important;padding-top:10px!important}html body #mixbox.mxnone::after{content:'내역이 없어요';font-size:13px;color:var(--mut)}
+#dsbox tr.dszero td{color:var(--mut)}#dsbox td.dsbig{color:var(--mut);font-size:12px}
 #pg .tkrow.dropd{outline:1px dashed var(--ink,#14110f);outline-offset:-2px;background:rgba(216,240,58,.18)}
 #tdf{position:relative}.tdtrow{position:relative}.tdac{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:#fff;border:1px solid #e3e3e3;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.08);padding:4px;max-height:260px;overflow:auto}
 .tdaci{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;font-size:13px;cursor:pointer}.tdaci.on,.tdaci:hover{background:#f3f3f3}.tdaci i{width:10px;height:10px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.12)}.tdaci span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tdaci em{font-style:normal;font-size:11px;color:#8a8a8a}
@@ -5134,6 +5139,18 @@ addEventListener('pointerup',e=>{if(!mv||!mv.on||!mv.to)return;const b=mv.b,r=b.
  const it={id:'k'+uid(),t:rt.t,time:hm2(s0+dm),...(e0>s0?{te:hm2(e0+dm)}:{te:hm2(s0+dm+30)}),sch:true,...(rt.mg?{mg:true}:{}),...(rt.bn?{bn:rt.bn}:{}),...(rt.wk?{wk:true}:{}),...(rt.col?{col:rt.col}:{}),...(rt.em?{em:rt.em}:{})};
  const d=TL(nd);put('tl_'+nd,{...d,items:[...(d.items||[]),it]});setTimeout(()=>{try{tdSyncBlocks(nd,it.id);render()}catch(_){}},0);toast('이날만 옮김',1)},true);
 function hm2(m){m=Math.max(0,Math.min(1439,m));return pad(Math.floor(m/60))+':'+pad(m%60)}
+/* 현황: 일별 지출 (건강 기록처럼 날짜 · 금액, 일시불 지출만) */
+{const wg=$('#w_grid'),hb=wg&&wg.closest('.box');if(hb&&!$('#dsbox')){{const col=document.createElement('div');col.className='dscol';hb.before(col);col.appendChild(hb);const mb=$('#mixbox');if(mb)col.appendChild(mb)}hb.parentElement.insertAdjacentHTML('afterend','<div class="box" id="dsbox"><h3><span style="color:inherit;font-weight:700;font-size:16px" id="ds_title">일별 지출</span></h3><div id="ds_grid"></div></div>');
+ window.renderDaySpend=()=>{const [y,m]=cur.split('-').map(Number),days=new Date(y,m,0).getDate(),by={};
+  items('tx_').filter(x=>(x.date||'').slice(0,7)===cur&&!x.sv&&x.cat!=='save'&&!x.fx&&!x.auto&&!((+x.inst||1)>1)&&(+x.amt||0)>0).forEach(x=>{const a=+x.amt||0,o=by[x.date]=by[x.date]||{s:0,b:null};o.s+=a;if(!o.b||a>(+o.b.amt||0))o.b=x});$('#ds_title').textContent=m+'월 일별 지출';
+  const td=today(),last=cur===td.slice(0,7)?+td.slice(8):cur<td.slice(0,7)?days:0;
+  let h='';for(let d=1;d<=last;d++){const ds=cur+'-'+pad(d),o=by[ds],w=new Date(y,m-1,d).getDay(),b=o&&o.b,bl=b?((b.desc||b.place||b.sub||'').trim()):'';h+=`<tr${o?'':' class="dszero"'}><th class="${wkC(ds,w).trim()}">${m}.${d} (${WD[w]})</th><td>${o?won(o.s):'무지출'}</td><td class="dsbig">${b?esc(bl):''}</td></tr>`}
+  $('#ds_grid').innerHTML=h?`<table class="ytab stt dstab"><thead><tr><th>날짜</th><th>지출</th><th>가장 큰 지출</th></tr></thead><tbody>${h}</tbody></table>`:'<p class="empty">내역이 없어요</p>'};
+ {const _w=renderWeight;renderWeight=function(...a){const r=_w.apply(this,a);try{renderDaySpend()}catch(_){}return r}}
+ setTimeout(()=>{try{renderDaySpend()}catch(_){}},0)}}
+/* 현황 기록 박스: 내용 없는 칸은 숨기기 */
+{const fit=()=>{const mb=$('#mixbox');if(!mb)return;[...mb.querySelectorAll('.mixsec,.mixsep')].forEach(sec=>{const body=[...sec.children].filter(c=>c.tagName!=='H4'&&!c.hidden);const empty=body.every(c=>!c.textContent.trim()||c.matches('.empty')||(c.children.length===1&&c.firstElementChild.matches('.empty'))||(!c.querySelector('.mixr,.ntr,tr,[data-id]')&&/없어요/.test(c.textContent)));sec.classList.toggle('mxempty',empty)});const vis=[...mb.querySelectorAll('.mixsec,.mixsep')].filter(x=>!x.classList.contains('mxempty'));mb.classList.toggle('mxnone',!vis.length);vis.forEach((x,i)=>x.classList.toggle('mxfirst',i===0))};
+ {const _r=render;render=function(...a){const r=_r.apply(this,a);try{fit()}catch(_){}return r}}setTimeout(()=>{try{fit()}catch(_){}},0)}
 /* 일정: 같은 이름으로 이어진 블록을 한 덩어리로 보기 / 칸별 보기 */
 {const KEY='plan_bkm';let BM='0';try{localStorage.removeItem(KEY)}catch(_){}
  const paintB=()=>$$('#bkmode [data-bm]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bm===BM)));
