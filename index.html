@@ -1469,6 +1469,8 @@ html body #todo #mgcard .mpwrap>.mphd{display:none!important}
 html body #todo #tdcard>h3 #tdadd{background:#fff}
 html body #plan .mnav .bkmode{display:inline-flex;margin-right:6px}html body #plan .mnav .bkmode button{min-height:32px;height:32px;padding:0 12px;font-size:12px;white-space:nowrap}
 html body #pg .bk.bkmg .bt{white-space:normal}
+html body #todo .tdi .tdcdot:not(#z1):not(#z2){display:inline-block!important}
+html body #todo .tdi span.tdschb{display:inline-flex!important;align-items:center;height:14px!important;padding:0 5px!important;margin-left:5px;border-radius:4px;background:#f1f6d6;color:#5b6b12!important;font-size:9px!important;font-weight:500!important;line-height:1!important;white-space:nowrap;vertical-align:middle;letter-spacing:-.01em}
 #tdf.day1 #tdrpw,#tdf.day1 .tdrep,#tdf.day1 #tdwd,#tdf.day1 [data-rp]{display:none!important}
 #tdf.day1 .pcolrow,#tdf.day1 .tdschw,#tdf.day1 label:has(#tdsch),#tdf.day1 label:has(#tdwkc),#tdf.day1 #tdbnw{display:none!important}
 html body #dash #dsbox{order:2}
@@ -5162,6 +5164,10 @@ function hm2(m){m=Math.max(0,Math.min(1439,m));return pad(Math.floor(m/60))+':'+
   if(r.sch&&tmCh){put('tl_'+tsel,{...d,act:{...(d.act||{}),[r.id]:false}});const it={id:'k'+uid(),t,time,...(te?{te}:{}),sch:true,...(r.mg?{mg:true}:{}),...(r.bn?{bn:r.bn}:{}),...(r.wk?{wk:true}:{}),...(r.col?{col:r.col}:{}),...(r.em?{em:r.em}:{})};const d2=TL(tsel);put('tl_'+tsel,{...d2,items:[...(d2.items||[]),it]});setTimeout(()=>{try{tdSyncBlocks(tsel,it.id)}catch(_){}},0)}
   else{const ov={...(d.ov||{})},o={...(ov[r.id]||{})};if(t!==r.t)o.t=t;else delete o.t;if(hm(time)!==hm(r.time))o.time=time;else delete o.time;if(Object.keys(o).length)ov[r.id]=o;else delete ov[r.id];put('tl_'+tsel,{...d,ov})}
   TDLG.hidden=true;setTimeout(()=>{try{render()}catch(_){}},0)},true)}
+/* 할 일 목록: 일정 칸에 나오는 할 일에 '일정 표시 중' 배지 */
+{const mark=()=>{const L=TL(tsel).items||[];$$('#tdlist .tdi[data-tid2],#mglist .tdi[data-tid2]').forEach(r=>{const id=r.dataset.tid2;let on=false;if(r.dataset.rt){const x=S[id];on=!!(x&&x.sch)}else{const it=L.find(x=>x.id===id);on=!!(it&&(it.sch!=null?it.sch:!!it.te))}
+  const w=r.querySelector('.tdtml')||r.querySelector('.tdt');if(!w)return;let b=w.querySelector('.tdschb');if(on&&!b)w.insertAdjacentHTML('beforeend','<span class="tdschb">일정 표시 중</span>');else if(!on&&b)b.remove()})};
+ {const _r=renderTodo;renderTodo=function(...a){const r=_r.apply(this,a);try{mark()}catch(_){}return r}}{const _r=render;render=function(...a){const r=_r.apply(this,a);try{mark()}catch(_){}return r}}setTimeout(()=>{try{mark()}catch(_){}},0)}
 /* 일정: 같은 이름으로 이어진 블록을 한 덩어리로 보기 / 칸별 보기 */
 {const KEY='plan_bkm';let BM='0';try{localStorage.removeItem(KEY)}catch(_){}
  const paintB=()=>$$('#bkmode [data-bm]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bm===BM)));
