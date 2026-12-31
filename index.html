@@ -5179,6 +5179,18 @@ function hm2(m){m=Math.max(0,Math.min(1439,m));return pad(Math.floor(m/60))+':'+
 {const mark=()=>{const L=TL(tsel).items||[];$$('#tdlist .tdi[data-tid2],#mglist .tdi[data-tid2]').forEach(r=>{const id=r.dataset.tid2;let on=false;if(r.dataset.rt){const x=S[id];on=!!(x&&x.sch)}else{const it=L.find(x=>x.id===id);on=!!(it&&(it.sch!=null?it.sch:!!it.te))}
   const w=r.querySelector('.tdtml')||r.querySelector('.tdt');if(!w)return;let b=w.querySelector('.tdschb');if(on&&!b)w.insertAdjacentHTML('beforeend','<span class="tdschb">일정 표시 중</span>');else if(!on&&b)b.remove()})};
  {const _r=renderTodo;renderTodo=function(...a){const r=_r.apply(this,a);try{mark()}catch(_){}return r}}{const _r=render;render=function(...a){const r=_r.apply(this,a);try{mark()}catch(_){}return r}}setTimeout(()=>{try{mark()}catch(_){}},0)}
+/* 할 일 체크 ↔ 연결된 일정 블록 완료 표시 맞추기 */
+{let busy=false;
+ const fromTd=ds=>{const tdn=(S['tl_'+ds]||{}).done||{},d=S['d_'+ds]||{};let ch=false;
+  const bl=(d.blocks||[]).map(b=>{if(!b.tk)return b;const v=!!tdn[b.tk];if(!!b.done===v)return b;ch=true;return {...b,done:v}});
+  const dd={...(d.done||{})};let ch2=false;rts(ds,'block').filter(r=>r.ltr).forEach(r=>{const v=!!tdn[r.ltr];if(!!dd[r.id]!==v){ch2=true;if(v)dd[r.id]=true;else delete dd[r.id]}});
+  if(ch||ch2){busy=true;try{put('d_'+ds,{...d,...(ch?{blocks:bl}:{}),...(ch2?{done:dd}:{})})}finally{busy=false}}};
+ const fromBk=(ds,prev)=>{const d=S['d_'+ds]||{},a=S['tl_'+ds]||{},tdn={...(a.done||{})};let ch=false;const pb={};((prev&&prev.blocks)||[]).forEach(b=>pb[b.id]=b);
+  (d.blocks||[]).forEach(b=>{if(!b.tk||!pb[b.id]||!!pb[b.id].done===!!b.done)return;if(!!tdn[b.tk]!==!!b.done){ch=true;if(b.done)tdn[b.tk]=true;else delete tdn[b.tk]}});
+  const pd=(prev&&prev.done)||{},nd=d.done||{};rts(ds,'block').filter(r=>r.ltr).forEach(r=>{if(!!pd[r.id]===!!nd[r.id])return;if(!!tdn[r.ltr]!==!!nd[r.id]){ch=true;if(nd[r.id])tdn[r.ltr]=true;else delete tdn[r.ltr]}});
+  if(ch){busy=true;try{put('tl_'+ds,{...a,done:tdn})}finally{busy=false}}};
+ const _p=put;put=function(id,d,...x){const prev=typeof id==='string'&&id.startsWith('d_')&&S[id]?JSON.parse(JSON.stringify({blocks:S[id].blocks||[],done:S[id].done||{}})):null;const was=busy;if(prev)busy=true;let r;try{r=_p.call(this,id,d,...x)}finally{busy=was}if(!busy&&typeof id==='string'){try{if(id.startsWith('tl_'))fromTd(id.slice(3));else if(id.startsWith('d_'))fromBk(id.slice(2),prev)}catch(_){}}return r};
+ let once=false;{const _r=render;render=function(...a){const r=_r.apply(this,a);if(!once&&Object.keys(S).some(k=>k.startsWith('tl_'))){once=true;setTimeout(()=>{try{[today(),tsel].forEach(fromTd)}catch(_){}},0)}return r}}}
 /* 일정: 같은 이름으로 이어진 블록을 한 덩어리로 보기 / 칸별 보기 */
 {const KEY='plan_bkm';let BM='0';try{localStorage.removeItem(KEY)}catch(_){}
  const paintB=()=>$$('#bkmode [data-bm]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bm===BM)));
