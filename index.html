@@ -4134,8 +4134,9 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#nt_list [data-dyds]');if(!b)return;e.stopPropagation();tsel=b.dataset.dyds;tmon=tsel.slice(0,7);location.hash='#todo';setTimeout(()=>{try{renderTodo()}catch(_){}},0)},true);
 
 /* 비상금에서 가져올 돈 알림 */
-function fundBadge(){try{const ym=today().slice(0,7),amt=(SCH[ym]||{}).fund||0,dn=M(ym).fundDone||0,rem=amt-dn;if(rem<=0)return'';return `<button type="button" class="invbadge mjb fdb" data-gofund>비상금에서 ${won(rem)} 가져오기</button>`}catch(_){return''}}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gofund]');if(!b)return;const ym=today().slice(0,7),amt=(SCH[ym]||{}).fund||0,r=b.getBoundingClientRect();showCM(r.left,r.bottom+4,[{t:'가져왔어요 (완료)',f:()=>{put('m_'+ym,{...M(ym),fundDone:amt});toast('완료')}}])});
+function fundPend(ym){try{return incRows(ym).filter(d=>!d.virt&&isFundIn(d.sub)&&!isRcv(d))}catch(_){return[]}}
+function fundBadge(){try{const ym=today().slice(0,7),amt=(SCH[ym]||{}).fund||0,dn=M(ym).fundDone||0,rem=Math.max(0,amt-dn)+fundPend(ym).reduce((a,d)=>a+(+d.amt||0),0);if(rem<=0)return'';return `<button type="button" class="invbadge mjb fdb" data-gofund>비상금에서 ${won(rem)} 가져오기</button>`}catch(_){return''}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gofund]');if(!b)return;const ym=today().slice(0,7),amt=(SCH[ym]||{}).fund||0,r=b.getBoundingClientRect();showCM(r.left,r.bottom+4,[{t:'가져왔어요 (완료)',f:()=>{put('m_'+ym,{...M(ym),fundDone:amt});const td=today();fundPend(ym).forEach(d=>{const o=S[d.id];if(o)put(d.id,{...o,rcv:true,date:o.date&&o.date<=td?o.date:td})});setTimeout(()=>{try{render()}catch(_){}},0);toast('완료',1)}}])});
 $('#mj_sa').addEventListener('change',e=>{const v=Math.max(1,Math.min(99,Math.round(num(e.target.value)||1)));put('mj',{...MJ(),s:v+'-1'})});
 
 /* 받지 못한 수익: 달이 지나면 이번 달로 이월 */
