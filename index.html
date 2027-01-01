@@ -6146,6 +6146,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
     ck:{w:!!wOf(ds),eat:(tl.eat||[]).length>0,ex:ex.length>0,water:(window.wMl?wMl(tl):0)>0,diary:!!(dy.t||dy.w||dy.m)}}});
   const bk=items('bd_').length,body=JSON.stringify([days,bk]);if(body===last)return;last=body;const data={id:'wg_sum',at:Date.now(),days,bk};S.wg_sum=data;dbRef.doc(base+'/wg_sum').set(JSON.parse(JSON.stringify(data))).catch(()=>{last=''})}catch(_){}};
  const _r=render;render=function(...a){const r=_r.apply(this,a);clearTimeout(tm);tm=setTimeout(sum,1500);return r}}
+/* 위젯 등에서 앱으로 돌아올 때 주소가 바뀌어 있으면 그 화면으로 */
+{let lh=location.hash;const chk=()=>{if(document.visibilityState!=='visible')return;if(location.hash&&location.hash!==lh){lh=location.hash;try{route()}catch(_){}}};addEventListener('hashchange',()=>{lh=location.hash});document.addEventListener('visibilitychange',()=>{chk();setTimeout(chk,300)});addEventListener('pageshow',chk);addEventListener('focus',chk)}
 /* 주요 일정: 완료 접기 */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#uplist .updone');if(!b)return;let v=false;try{v=localStorage.getItem('up-showdone')==='1';localStorage.setItem('up-showdone',v?'0':'1')}catch(_){}try{window.paintMJ&&window.paintMJ()}catch(_){}});
 /* 행사: 예상 금액 + 결제 수단 (현금 / 카드) */
