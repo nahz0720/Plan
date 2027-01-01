@@ -1469,6 +1469,28 @@ html body #todo #mgcard .mpwrap>.mphd{display:none!important}
 html body #todo #tdcard>h3 #tdadd{background:#fff}
 html body #plan .mnav .bkmode{display:inline-flex;margin-right:6px}html body #plan .mnav .bkmode button{min-height:32px;height:32px;padding:0 12px;font-size:12px;white-space:nowrap}
 html body #pg .bk.bkmg .bt{white-space:normal}
+html body #tdsplitb{display:none;margin-left:auto;width:44px;height:26px;padding:0;border:0;border-radius:999px;background:#d9dae0;min-height:0;min-width:0;position:relative;transition:background .15s;cursor:pointer}
+html body #tdsplitb i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .15s}
+html body #tdsplitb[aria-pressed=true]{background:#fff;box-shadow:inset 0 0 0 1.5px var(--ink)}
+html body #tdsplitb[aria-pressed=true] i{left:21px;background:var(--lime);box-shadow:0 0 0 1.5px var(--ink)}
+@media(min-width:1100px){html body #tdtop{display:flex!important;align-items:center}html body #tdsplitb{display:inline-block}}
+html body #tdpwk{display:none}
+body.tdsplit #todo .tdwrap{grid-template-columns:minmax(0,1fr) 520px!important}
+body.tdsplit #todo #tdside{width:520px!important;max-width:520px!important;flex:none!important}
+body.tdsplit #tdside>.ycard:not(#memocard){display:none!important}
+body.tdsplit #tdpwk{display:flex;align-items:center;gap:4px;background:#fff;border-radius:16px;padding:8px;margin-bottom:12px}
+#tdpwk button{flex:1;min-width:0;min-height:0;height:44px;border:0;border-radius:10px;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:13px;color:var(--ink);padding:0}
+#tdpwk button small{font-size:10px;color:var(--mut)}
+#tdpwk button[data-pwk]{flex:none;width:28px;font-size:16px}
+#tdpwk button.sun{color:#e8344e}#tdpwk button.sat{color:#2f5bea}
+#tdpwk button.on{background:var(--ink);color:var(--lime)}#tdpwk button.on small{color:var(--lime)}
+#tdpwk button.on2{background:#eef0c8}
+#tdpwk button.td:not(.on){box-shadow:inset 0 0 0 1.5px var(--lime)}
+body.tdsplit #tdside #plan{display:block!important;margin-bottom:12px}
+body.tdsplit #tdside #plan .wrap{padding:0!important;max-width:none!important;margin:0!important;width:auto!important}
+body.tdsplit #tdside #plan .ptop{display:none!important}
+body.tdsplit #tdside #pscroll{max-height:calc(100vh - 230px);overflow:auto;border-radius:16px;background:#fff}
+body.tdsplit #tdside #pg{grid-template-columns:62px repeat(2,minmax(0,1fr))!important;min-width:0!important}
 html body #tdf #tdbnw:not([hidden]){display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important}
 html body #tdf #tdbnw>span{font-size:12px;color:var(--mut);margin:0!important;width:auto!important}
 html body #tdf #tdbnrow{display:flex;align-items:center;gap:8px;border:1px solid var(--ink);border-radius:14px;padding:3px 5px 3px 14px;min-height:44px;box-sizing:border-box;background:#fff}
@@ -1580,7 +1602,7 @@ nav a[aria-current]{background:var(--ink);color:var(--bg)}
 </style>
 <header><div class="wrap">
   
-  <nav><a href="#dash">현황</a><a href="#money">장부</a><a href="#plan">일정</a><a href="#todo">할 일</a><a href="#works">소설</a><a href="#memo">메모</a><a href="#board">북마크</a><a href="#life">계획</a></nav><button type="button" class="lockb" id="lockbtn" aria-label="잠금" title="잠금"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
+  <nav><a href="#dash">현황</a><a href="#money">장부</a><a href="#tasks">할 일</a><a href="#works">소설</a><a href="#memo">메모</a><a href="#board">북마크</a><a href="#life">계획</a></nav><button type="button" class="lockb" id="lockbtn" aria-label="잠금" title="잠금"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
 </div></header>
 
 <style>
@@ -2827,7 +2849,7 @@ const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const addD=(ds,n)=>{const[y,m,d]=ds.split('-').map(Number);return fmtD(new Date(y,m-1,d+n))};
 const wdOf=ds=>{const[y,m,d]=ds.split('-').map(Number);return new Date(y,m-1,d).getDay()};
 const dd=(a,b)=>{const p=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};return Math.round((p(b)-p(a))/864e5)};
-const D=ds=>S['d_'+ds]||{};const NDAY=28;
+const D=ds=>S['d_'+ds]||{};let NDAY=28;
 let pstart=today();
 const rts=(ds,kind)=>items('rt_').filter(r=>r.kind===kind&&(r.ltr?(!!S[r.ltr]&&ruleOk(S[r.ltr],ds)&&((S['tl_'+ds]||{}).act||{})[r.ltr]!==false):((r.rep==='daily'?true:r.rep==='monthly'?+ds.slice(8)===Math.min(r.md||1,dim(ds.slice(0,7))):(r.wd||[]).includes(wdOf(ds)))&&(!r.from||ds>=r.from)&&(!r.to||ds<=r.to)))&&!(r.skip||[]).includes(ds));
 const tasksOf=ds=>{const L=[...rts(ds,'task').map(r=>({...r,rt:1,done:!!(D(ds).done||{})[r.id]})),...(D(ds).tasks||[])],o=D(ds).tord;if(!o)return L;const ix=x=>{const i=o.indexOf(x.id);return i<0?1e4:i};return L.sort((a,b)=>ix(a)-ix(b))};
@@ -3359,7 +3381,7 @@ function renderNote(){$('#mnoteh').textContent='일기';
   {const n=dim(cur),R=[];for(let d=1;d<=n;d++){const ds=cur+'-'+pad(d),dy=TL(ds).diary||{};if(dy.t||dy.w)R.push({ds,dy})}
   $('#nt_list').innerHTML=R.map(({ds,dy})=>{const w=wdOf(ds),f=(dy.t||'').split('\n').map(x=>x.trim()).find(Boolean)||'';return `<button type="button" class="mixr ntr ntdy" data-dyds="${ds}"><span class="mixd${wkC(ds,w)}">${(+ds.slice(5,7))+'/'+(+ds.slice(8))+' ('+WD[w]+')'}</span><span class="mixt">${dy.w?`<i class="ntw">${dy.w}</i>`:''}${esc(f)}</span></button>`}).join('')||'<p class="empty">일기가 없어요</p>'}}
 const LIFE=['goal','idea','travel'];
-const MONEY=['income','cards','save'];const SUBG={life:{L:['idea','travel'],def:'idea',k:'plan-life',tabs:[['idea','살림'],['travel','여행']]},money:{L:MONEY,def:'cards',k:'plan-money',tabs:[['income','수익'],['cards','지출'],['save','저축']]}};
+const MONEY=['income','cards','save'];const SUBG={life:{L:['idea','travel'],def:'idea',k:'plan-life',tabs:[['idea','살림'],['travel','여행']]},money:{L:MONEY,def:'cards',k:'plan-money',tabs:[['income','수익'],['cards','지출'],['save','저축']]},tasks:{L:['todo','plan'],def:'todo',k:'plan-tasks',tabs:[['todo','할 일'],['plan','일정']]}};
 function route(){let lastPg='';try{lastPg=localStorage.getItem('plan-last')||''}catch(_){}let h=(location.hash||lastPg||'#todo').slice(1);if(!location.hash&&lastPg){try{history.replaceState(null,'',lastPg)}catch(_){}}try{localStorage.setItem('plan-last','#'+h)}catch(_){}if(SUBG[h]){const g=SUBG[h];let l=g.def;try{l=localStorage.getItem(g.k)||g.def}catch(_){}h=g.L.includes(l)?l:g.def}
   for(const g of Object.values(SUBG))if(g.L.includes(h))try{localStorage.setItem(g.k,h)}catch(_){}
   const ALL=['dash','plan','todo','income','cards','save','idea','travel','works','memo','goal','board'];const v=ALL.includes(h)?h:'todo';
@@ -5225,6 +5247,23 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* 할 일 팝업: '일정 이름' 라벨은 위로, 칸별/합쳐서 표시는 일정 이름 칸 안으로 */
 {const w=$('#tdbnw'),inp=$('#tdbn');if(w&&inp&&!$('#tdbnrow')){inp.insertAdjacentHTML('beforebegin','<div class="tdbnrow" id="tdbnrow"></div>');const row=$('#tdbnrow');row.appendChild(inp);
  const keep=()=>{const m=$('#tdmgs');if(m&&m.parentElement!==row)row.appendChild(m)};keep();new MutationObserver(keep).observe(TF,{childList:true,subtree:true})}}
+/* 할 일: PC에서 일정(2일) 나란히 보기 */
+{const K='plan-tdsplit',mq=matchMedia('(min-width:1100px)');let on=false;try{on=localStorage.getItem(K)==='1'}catch(_){}
+ const plan=$('#plan'),home=plan.parentNode,next=plan.nextSibling,side=$('#tdside'),top=$('#tdtop');let P0=null;
+ side.insertAdjacentHTML('afterbegin','<div class="tdpwk" id="tdpwk"></div>');
+ top.insertAdjacentHTML('beforeend','<button type="button" class="tdsplitb" id="tdsplitb" role="switch" aria-pressed="false" aria-label="일정 나란히 보기" title="일정 나란히 보기"><i></i></button>');
+ const view=()=>!$('#todo').hidden,act=()=>on&&mq.matches&&view();
+ const strip=()=>{const w=wdOf(tsel),mo=addD(tsel,-((w+6)%7)),td=today(),nx=addD(tsel,1);
+  $('#tdpwk').innerHTML='<button type="button" data-pwk="-7" aria-label="이전 주">‹</button>'+[...Array(7)].map((_,i)=>{const ds=addD(mo,i),wd=wdOf(ds);return `<button type="button" class="pwd${ds===tsel?' on':ds===nx?' on2':''}${ds===td?' td':''}${wd===0?' sun':wd===6?' sat':''}" data-pwd="${ds}"><small>${WD[wd]}</small>${+ds.slice(8)}</button>`}).join('')+'<button type="button" data-pwk="7" aria-label="다음 주">›</button>'};
+ const sync=()=>{const a=act();document.body.classList.toggle('tdsplit',a);$('#tdsplitb').setAttribute('aria-pressed',String(on));$('#tdsplitb').setAttribute('aria-checked',String(on));
+  if(a){if(plan.parentNode!==side){P0={n:NDAY,p:pstart};side.insertBefore(plan,$('#tdpwk').nextSibling)}plan.hidden=false;NDAY=2;pstart=tsel;strip();try{renderPlan()}catch(_){}}
+  else if(plan.parentNode===side){home.insertBefore(plan,next);if(P0){NDAY=P0.n;pstart=P0.p;P0=null}plan.hidden=location.hash!=='#plan';try{renderPlan()}catch(_){}}};
+ window.__tdSplitSync=sync;
+ $('#tdsplitb').addEventListener('click',()=>{on=!on;try{localStorage.setItem(K,on?'1':'0')}catch(_){}sync()});
+ $('#tdpwk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tsel=b.dataset.pwd||addD(tsel,+b.dataset.pwk);tmon=tsel.slice(0,7);try{renderTodo()}catch(_){}});
+ addEventListener('hashchange',()=>setTimeout(sync,0));mq.addEventListener('change',sync);
+ {const _r=renderTodo;renderTodo=function(...a){const r=_r.apply(this,a);try{if(act()&&pstart!==tsel){pstart=tsel;strip();renderPlan()}else if(act())strip()}catch(_){}return r}}
+ setTimeout(sync,0)}
 /* 일정: 같은 이름으로 이어진 블록을 한 덩어리로 보기 / 칸별 보기 */
 {const KEY='plan_bkm';let BM='0';try{localStorage.removeItem(KEY)}catch(_){}
  const paintB=()=>$$('#bkmode [data-bm]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bm===BM)));
