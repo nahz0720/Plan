@@ -1820,6 +1820,9 @@ html body #mgcard#mgcard #eatcard#eatcard #eatlist#eatlist .eatg>.eatgl:not(#z1)
 html body #mgcard#mgcard #eatcard#eatcard .wsin>.wsrow>.wslb:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5){width:auto!important;min-width:30px!important;max-width:none!important;flex:0 0 auto!important;margin:0!important}
 html body #mgcard#mgcard #eatcard#eatcard .wsin>.wsrow:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5){column-gap:6px!important}
 html body #tdf #tdbnrow #tdbn:not(#z1):not(#z2):not(#z3){background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important;border-radius:0!important;min-height:0!important;height:38px!important;padding:0 6px!important}html body #tdf #tdbnrow:not(#z1):not(#z2){overflow:hidden;display:flex!important;align-items:center;gap:6px}
+html body #msum .mstbl h3 .msvt{margin-left:auto;margin-right:8px;display:inline-flex;background:var(--pg,#f4f5f7);border-radius:999px;padding:3px;gap:2px}
+html body #msum .mstbl h3 .msvt button:not(#z1){min-height:0!important;height:28px;padding:0 12px!important;border:0!important;border-radius:999px!important;background:transparent!important;font-size:12px;font-weight:500;color:var(--mut)!important}
+html body #msum .mstbl h3 .msvt button[aria-pressed="true"]:not(#z1){background:#fff!important;color:var(--ink)!important;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08)!important}
 html body #dash.yrmode #hasset,html body #dash.yrmode #dsbox,html body #dash.yrmode .lower>.box:has(#st_body){display:none!important}
 html body #dash #ysave h3{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 html body #dash #ysave h3>span:first-child:not(#z1){font-size:16px!important;font-weight:700!important;color:var(--ink)!important}html body #dash #ysave .ysvt{font-size:13px;font-weight:400;color:var(--mut)}html body #dash #ysave .ysvt b{font-size:18px;font-weight:700;color:var(--ink);margin-left:6px}html body #dash #ysave .ysvt small{font-size:12px;color:var(--mut)}
@@ -5889,27 +5892,29 @@ addEventListener('contextmenu',e=>{if(lastPT==='touch')return;const c=e.target.c
  {const _r=render;render=function(...a){const r=_r.apply(this,a);try{paint()}catch(_){}return r}}setTimeout(paint,300)}
 /* 장부 요약: 달별 수익·지출·저축·잔액 표 (칸 안에 상세) */
 {const incD=ym=>{const G={sal:{n:'월급',g:0,p:0},out:{n:'외주',g:0,p:0},set:{n:'정산',g:0,p:0},etc:{n:'기타',g:0,p:0}};incRows(ym).forEach(d=>{if(isFundIn(d.sub))return;const a=(d.amt||0)-stA(d);if(!a)return;const sb=d.sub||'',st=isSettle(sb)||/^정산\//.test(sb)||/대행|더치|분담/.test(sb);const k=st?'set':d.kind==='sal'?'sal':d.kind==='out'?'out':'etc';if(isRcv(d))G[k].g+=a;else G[k].p+=a});return G};
- const spD=ym=>{const C=cfg(),td=today(),rw=((SCH[ym]||{})._tx||[]).filter(x=>!x.t.fund),M2=new Map(),SV={적금:0,청약:0,투자:0,저축:0},SVR={적금:0,청약:0,투자:0};
+ const spD=(ym,mode)=>{const C=cfg(),td=today(),rw=((SCH[ym]||{})._tx||[]).filter(x=>!x.t.fund),M2=new Map(),SV={적금:0,청약:0,투자:0,저축:0},SVR={적금:0,청약:0,투자:0};
   const pd=x=>{const t=x.t,cd=t.card;if(!cd||cd==='cash'||cd==='acct')return t.date||'';const c=C[cd];return c&&c.p?ym+'-'+pad(Math.min(+c.p,dim(ym))):(t.date||'')};
   const nm=t=>t.place||t.desc||(t.sub||'').split('/').pop()||'';
   const add=(o,lb,a,due)=>{const e=M2.get(lb)||{o,lb,v:0,d:0};e.v+=a;if(due)e.d+=a;M2.set(lb,e)};
   rw.forEach(x=>{const t=x.t,a=x.a,sb=t.sub||'',cs=!t.card||t.card==='cash'||t.card==='acct',due=pd(x)>td;
    if(t.sv){SV['저축']+=a;return}if(x.fx&&sb==='금융/저축'){SV['적금']+=a;if(!due)SVR['적금']+=a;return}if(x.fx&&sb==='금융/청약'){SV['청약']+=a;if(!due)SVR['청약']+=a;return}if(x.fx&&sb==='금융/투자'){SV['투자']+=a;if(!due)SVR['투자']+=a;return}
+   if(mode==='cat'){const cl=sb==='금융/보험'?'보험':(subCat(sb)==='loan'||t.cat==='loan')?'대출':(typeof bigCat==='function'?bigCat(t):(sb.split('/')[0]||'기타'));add(1,cl,a,due);return}
+   if(!cs){const c=[...(typeof CARDS!=='undefined'?CARDS:[]),...PAY].find(p=>p.k===t.card);add(5,'카드: '+(c?c.n:t.card),a,due);return}
    if(subCat(sb)==='loan'||t.cat==='loan'||sb==='금융/보험'){if(sb==='금융/보험')add(2,'보험',a,due);else{const m2=/^대출\/(.+)$/.exec(sb);if(m2)add(1,'대출: '+m2[1],a,due);else{const L=t.loan&&S[t.loan],ty=/이자/.test(sb)?'이자':'상환';add(1,'대출: '+(L?(L.n||L.kind||'')+' ':'')+ty,a,due)}}return}
    if(x.fx&&sb.startsWith('정기결제/')){add(3,(sb.split('/')[1]||'구독'),a,due);return}
    if(x.fx){add(4,(sb.split('/').pop()||'기타'),a,due);return}
    if(cs){add(6,'현금',a,false);return}
    const c=PAY.find(p=>p.k===t.card);add(5,'카드: '+(c?c.n:t.card),a,due)});
-  return{L:[...M2.values()].sort((a,b)=>a.o-b.o||b.v-a.v),SV,SVR}};
+  let L=[...M2.values()].sort((a,b)=>a.o-b.o||b.v-a.v);if(mode==='cat'&&L.length>7){const rest=L.slice(6);L=[...L.slice(0,6),{o:1,lb:'기타 '+rest.length+'개',v:rest.reduce((s2,e)=>s2+e.v,0),d:rest.reduce((s2,e)=>s2+e.d,0)}]}return{L,SV,SVR}};
  window.__msD={incD,spD};
  const paint=()=>{const tr=document.querySelector('#msum .trio');if(!tr)return;let bx=tr.querySelector('.mstbl');if(!bx){tr.insertAdjacentHTML('beforeend','<div class="box mstbl"><h3><span class="ttl"></span></h3><div class="mstw"></div></div>');bx=tr.querySelector('.mstbl');const gg=$('#carryset');if(gg)bx.querySelector('h3').appendChild(gg)}
   const tdy=today(),cm=tdy.slice(0,7),bd=v=>{const z=remZone(v);return `<i class="risk ${z[0]}">${z[1]}</i>`},zc=v=>'z'+remZone(v)[0];
-  bx.querySelector('h3 .ttl').textContent=(+tdy.slice(5,7))+'월 '+(+tdy.slice(8))+'일 기준';
+  bx.querySelector('h3 .ttl').textContent=(+tdy.slice(5,7))+'월 '+(+tdy.slice(8))+'일 기준';if(!bx.querySelector('.msvt')){const g=bx.querySelector('h3 #carryset');const h=`<div class="msvt" role="group" aria-label="지출 보기"><button type="button" data-msv="cat">카테고리별</button><button type="button" data-msv="card">카드별</button></div>`;if(g)g.insertAdjacentHTML('beforebegin',h);else bx.querySelector('h3').insertAdjacentHTML('beforeend',h);bx.querySelector('.msvt').addEventListener('click',e=>{const b=e.target.closest('[data-msv]');if(!b)return;window.MSV=b.dataset.msv;try{localStorage.setItem('msum-sv',window.MSV)}catch(_){}paint()})}bx.querySelectorAll('.msvt [data-msv]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.msv===(window.MSV||'card'))));
   const ln=(n,v,extra='')=>`<div class="ml"><span>${n}${extra}</span><output>${typeof v==='string'?v:won(v)}</output></div>`;
   const rows=[0,1,2].map(i=>{const ym=addM(cur,i),r=calc(ym),now=ym===cm,past=ym<cm;let bal=r.final;if(i===0){const io=incOf(ym),pe=(io.pend||0)+(io.settle||0),px=now?(r.px||0):0;bal=r.final+pe-px}
    const I=incD(ym),it=Object.values(I).reduce((a,x)=>a+x.g+x.p,0);
    const ic=Object.values(I).flatMap(x=>x.n==='월급'?[x.g+x.p?ln('월급',x.g+x.p):'']:[x.g?ln(x.n,x.g,'<i class="pst ok">완료</i>'):'',x.p?ln(x.n,x.p,'<i class="pst due">예정</i>').replace('<output>','<output class="pdv">'):'']).join('')||'<div class="ml none">-</div>';
-   const{L,SV}=spD(ym),px=ym>=cm?pxDue(ym):0,st=e=>{if(past||e.lb==='현금')return'';if(!now)return'<i class="pst due">예정</i>';return e.d<=0?'<i class="pst ok">완료</i>':e.d>=e.v?'<i class="pst due">예정</i>':`<i class="pst due">${won(e.d)} 예정</i>`};
+   const MV=window.MSV||'card',{L,SV}=spD(ym,MV),px=ym>=cm?pxDue(ym):0,st=e=>{if(past||e.lb==='현금')return'';if(MV==='cat'){if(!now)return'';return e.d>0?`<i class="pst due">${e.d>=e.v?'':won(e.d)+' '}예정</i>`:''}if(!now)return'<i class="pst due">예정</i>';return e.d<=0?'<i class="pst ok">완료</i>':e.d>=e.v?'<i class="pst due">예정</i>':`<i class="pst due">${won(e.d)} 예정</i>`};
    const stt=L.reduce((a,e)=>a+e.v,0)+px;
    let sep=false;const sc=L.map(e=>{const one=e.o>=5;const h=(one&&!sep&&L.some(x=>x.o<5))?'<div class="mlsep"></div>':'';if(one)sep=true;return h+ln(esc(e.lb),e.v,st(e))}).join('')+(px?ln('나갈 돈',px,'<i class="pst due">예정</i>'):'')||'<div class="ml none">-</div>';
    const sk=stashOf(ym),so=sk.out,svt=SV['적금']+SV['청약']+SV['투자']+sk.inn;SV['비상금']=sk.inn;
@@ -6079,6 +6084,7 @@ setTimeout(()=>{if(!window.renderPlc||!$('#plcb'))return;
  $('#cbrows').addEventListener('input',e=>{const i=e.target.closest('[data-cbk]');if(!i)return;const v=num(i.value);i.value=v?fmt(v):''});
  F.addEventListener('submit',e=>{e.preventDefault();const L={};$$('#cbrows [data-cbk]').forEach(i=>{const v=num(i.value);if(v>0)L[i.dataset.cbk]=v});put('cf_cbud',{id:'cf_cbud',L});D2.hidden=true;setTimeout(()=>{try{renderPlc()}catch(_){}},0)});
  try{renderPlc()}catch(_){}},500);
+try{window.MSV=localStorage.getItem('msum-sv')||'card'}catch(_){window.MSV='card'}
 /* 행사: 예상 금액 + 결제 수단 (현금 / 카드) */
 window.evPayOpts=sel=>{if(!sel)return;const v=sel.value;sel.innerHTML='<option value="cash">현금</option>'+(typeof CARDS!=='undefined'?CARDS:[]).map(c=>`<option value="${esc(c.k)}">${esc(c.n)}카드</option>`).join('');if(v&&[...sel.options].some(o=>o.value===v))sel.value=v};
 {let ED=null,EVX=null;const kd=()=>{const b=document.querySelector('#kxkind [aria-pressed="true"]');return b?b.dataset.mk:'up'};
