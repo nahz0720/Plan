@@ -1847,6 +1847,23 @@ html body table.stt.stt td.wex:not(#z1):not(#z2){text-align:center!important}
 html body table.stt.stt td.wex:not(#z1):not(#z2) i{display:block!important;width:max-content;margin:2px auto!important;float:none!important}
 html body #msum .mstbl .mc.bal .msnorc{display:block;font-size:11px;color:#8a8d96;margin-top:6px;line-height:1.3}html body #msum .mstbl .mc.bal .msnorc b{color:#111;font-weight:600}html body #msum .mstbl .mc.bal .msnorc b.neg{color:var(--neg)}
 html body #msum#msum#msum#msum#msum .mstbl .mc.bal:not(#z1):not(#z2)>.msnorc{grid-column:1;grid-row:2;justify-self:end;margin:0;white-space:nowrap}html body #msum#msum#msum#msum#msum .mstbl .mc.bal:not(#z1):not(#z2):has(>.msnorc)>.msstash{grid-row:3}@media(max-width:860px){html body #msum#msum#msum#msum#msum .mstbl .mc.bal:not(#z1):not(#z2)>.msnorc{grid-column:1/-1;grid-row:3;justify-self:start}html body #msum#msum#msum#msum#msum .mstbl .mc.bal:not(#z1):not(#z2):has(>.msnorc)>.msstash{grid-row:4}}
+html body #save#save#save#save.svjoin>.wrap>.chead .mnav:not(#z1):not(#z2){display:none!important}
+html body #msum .mstbl h3 .msvt button:not(#z1){white-space:nowrap}
+@media(max-width:860px){
+html body #w_grid#w_grid table.stt:not(#z1):not(#z2){min-width:760px!important;width:760px!important}
+html body #cards#cards .tr.trr:has(>.okb):not(#z1):not(#z2){grid-template-columns:minmax(0,1fr) auto auto 30px!important;column-gap:8px!important}
+html body #cards#cards .tr.trr:has(>.okb):not(#z1):not(#z2)>.d{display:none!important}
+html body #inlist#inlist .tr:not(#z1):not(#z2){grid-template-columns:34px minmax(0,1fr) auto auto 30px!important;column-gap:8px!important}
+html body #inlist#inlist .tr:not(#z1):not(#z2) .c{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #inlist#inlist .tr:not(#z1):not(#z2) .dsc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block;max-width:100%;vertical-align:bottom}
+html body #income#income h3:has(#insum):not(#z1){flex-wrap:wrap!important;row-gap:6px}
+html body #income#income #insum:not(#z1){flex-basis:100%!important;margin-left:0!important;justify-content:flex-start!important;white-space:nowrap}
+html body #income#income #insum:not(#z1) b{white-space:nowrap}
+html body #msum#msum #msev #msevl:has(>.mscol):not(#z1){display:flex!important;flex-direction:column!important;gap:14px!important}
+html body #msum#msum #msev #msevl>.mscol:not(#z1){width:100%!important;padding:0!important;border:0!important}
+html body #msum#msum #msev #msevl>.mscol.msb:not(#z1){border-top:1px solid var(--line,#e5e5e5)!important;padding-top:14px!important}
+html body #msum#msum #msev #msevl>.mscol:not(#z1)::before,html body #msum#msum #msev #msevl:not(#z1)::before,html body #msum#msum #msev #msevl:not(#z1)::after{display:none!important}
+}
 html body #dash.yrmode #hasset,html body #dash.yrmode #dsbox,html body #dash.yrmode .lower>.box:has(#st_body){display:none!important}
 html body #dash #ysave h3{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 html body #dash #ysave h3>span:first-child:not(#z1){font-size:16px!important;font-weight:700!important;color:var(--ink)!important}html body #dash #ysave .ysvt{font-size:13px;font-weight:400;color:var(--mut)}html body #dash #ysave .ysvt b{font-size:18px;font-weight:700;color:var(--ink);margin-left:6px}html body #dash #ysave .ysvt small{font-size:12px;color:var(--mut)}
@@ -2437,10 +2454,6 @@ html body #plan .ptop .mnav>:is([data-pw="-7"],[data-pw="7"],#plabel){display:no
   </div>
 </div></div></section>
 <section id="works" hidden><div class="wrap"><div class="chead wkchead"><div class="lifenav wktabs" id="wktabs"><a href="#works" data-wkt="on" aria-current="">소설</a><a href="#works" data-wkt="arc">아카이빙</a></div></div><div class="wkwrap"><div class="wkleft"><div class="wkhead wkouth"><h3>소설</h3><button type="button" class="hadd" id="wkadd" aria-label="소설 추가">+</button></div><aside class="wkside"><div id="wktree"></div><div class="wkarc" id="wkarc"><button type="button" class="wkarch" id="wkarch" aria-expanded="false"><svg viewBox="0 0 12 12" width="10" height="10"><path d="M4 2.5 7.5 6 4 9.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>보관함 <span id="wkarcn"></span></button><div id="wkarcl" hidden></div></div><input type="file" id="wkfile" accept=".txt,text/plain" multiple hidden></aside><button type="button" class="wktrash" id="wktrash" aria-pressed="false">휴지통 <span></span></button></div><div class="wkmain" id="wkmain"></div></div></div></section>
-<section id="goal" hidden><div class="wrap">
-  <div class="glhead"><button type="button" class="glnav" data-gly="-1" aria-label="이전 연도">◀</button><h2 id="glyear"></h2><button type="button" class="glnav" data-gly="1" aria-label="다음 연도">▶</button></div>
-  <div class="glgrid" id="glgrid"></div>
-</div></section>
 <section id="board" hidden><div class="wrap">
   <form class="bdadd" id="bdf"><input id="bdin" type="url" placeholder="마음에 드는 링크를 붙여 넣으세요 (핀터레스트, 이미지, 유튜브, 블로그…)" autocomplete="off" required><select id="bdtg" aria-label="딱지"><option value="">선택 안 함</option></select><button type="submit">추가</button></form>
   <div class="bdflt" id="bdflt"></div>
@@ -3949,11 +3962,11 @@ function renderNote(){$('#mnoteh').textContent='일기';
   const L=items('nt_').filter(d=>(d.date||d.m||'').slice(0,7)===cur).sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')||(a.o||0)-(b.o||0));
   {const n=dim(cur),R=[];for(let d=1;d<=n;d++){const ds=cur+'-'+pad(d),dy=TL(ds).diary||{};if(dy.t||dy.w||dy.m)R.push({ds,dy})}
   $('#nt_list').innerHTML=R.map(({ds,dy})=>{const w=wdOf(ds),f=(dy.t||'').split('\n').map(x=>x.trim()).find(Boolean)||'';return `<button type="button" class="mixr ntr ntdy" data-dyds="${ds}"><span class="mixd${wkC(ds,w)}">${(+ds.slice(5,7))+'/'+(+ds.slice(8))+' ('+WD[w]+')'}</span><span class="mixt">${dy.w?`<i class="ntw">${dy.w}</i>`:''}${esc(f)}${dy.m?`<i class="ntw ntm">${dy.m}</i>`:''}</span></button>`}).join('')||'<p class="empty">일기가 없어요</p>'}}
-const LIFE=['goal','idea','travel'];
+const LIFE=['idea','travel'];
 const MONEY=['income','cards','save'];const SUBG={money:{L:['msum',...MONEY],def:'msum',k:'plan-money2',tabs:[['msum','요약'],['income','수익 및 저축'],['cards','지출']]},tasks:{L:['todo','plan'],def:'todo',k:'plan-tasks',tabs:[['todo','할 일'],['plan','일정']]},note:{L:['board','memo','travel'],def:'board',k:'plan-note',tabs:[['board','북마크'],['memo','메모'],['travel','여행']]}};
 function route(){let lastPg='';try{lastPg=localStorage.getItem('plan-last')||''}catch(_){}let h=(location.hash||lastPg||'#todo').slice(1);if(!location.hash&&lastPg){try{history.replaceState(null,'',lastPg)}catch(_){}}try{localStorage.setItem('plan-last','#'+h)}catch(_){}if(SUBG[h]){const g=SUBG[h];let l=g.def;try{l=localStorage.getItem(g.k)||g.def}catch(_){}h=g.L.includes(l)?l:g.def}
   for(const g of Object.values(SUBG))if(g.L.includes(h))try{localStorage.setItem(g.k,h)}catch(_){}
-  const ALL=['dash','msum','plan','todo','income','cards','save','idea','travel','works','memo','goal','board'];const v=ALL.includes(h)?h:'todo';
+  const ALL=['dash','msum','plan','todo','income','cards','save','idea','travel','works','memo','board'];const v=ALL.includes(h)?h:'todo';
   ALL.forEach(s=>$('#'+s).hidden=s!==v);const grp=Object.keys(SUBG).find(k=>SUBG[k].L.includes(v));
   $$('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+(grp||v)));
   for(const[k,g]of Object.entries(SUBG)){const wid=k==='life'?'lifewrap':k+'wrap',nid=k==='life'?'lifenav':k+'nav';let ln=$('#'+nid);
@@ -5912,7 +5925,7 @@ addEventListener('contextmenu',e=>{if(lastPT==='touch')return;const c=e.target.c
   const P=[[p.side,'#d8f23a'],[p.man,'#1f3bf5'],[p.reg,'#14110f'],[p.inv,'#00c48c']],base=g||Math.max(1,P.reduce((a,x)=>a+Math.max(0,x[0]),0));let acc=0;const seg=P.map(([v,c])=>{const wd=Math.max(0,Math.min(100-acc,Math.max(0,v)/base*100));acc+=wd;return wd?`<i style="width:${wd}%;background:${c}"></i>`:''}).join('');
   const si=svIn(cur).reduce((a,x)=>a+x.a,0),so=svOut(cur).filter(x=>!x.pend).reduce((a,x)=>a+x.a,0);
   const h=bx.querySelector('#h_sv');if(h)h.textContent='저축';
-  w.innerHTML=`<div class="msk"><span>총 저축</span><div class="msv"><b>${won(p.tot)}</b>${g?`<small>/ ${won(g)}</small><em>${left?won(left)+' 남음':'목표 달성'}</em>`:'<small>목표 없음</small>'}</div><div class="msbar">${seg}</div></div><div class="msk"><span>비상금</span><div class="msv"><b class="${st.bal<0?'neg':''}">${won(st.bal)}</b></div></div><table class="mstab"><thead><tr><th>${mo}월</th><th>넣음</th><th>꺼냄</th></tr></thead><tbody><tr><td>전체 저축</td><td class="${si?'in':''}">${si?'+'+won(si):'-'}</td><td class="${so?'out':''}">${so?'-'+won(so):'-'}</td></tr><tr><td>비상금</td><td class="${st.inn?'in':''}">${st.inn?'+'+won(st.inn):'-'}</td><td class="${st.out?'out':''}">${st.out?'-'+won(st.out):'-'}</td></tr></tbody></table>`};
+  w.innerHTML=`<div class="msk"><span>총 저축</span><div class="msv"><b>${won(p.tot)}</b>${g?`<small>/ ${won(g)}</small><em>${left?won(left)+' 남음':'목표 달성'}</em>`:''}</div><div class="msbar">${seg}</div></div><div class="msk"><span>비상금</span><div class="msv"><b class="${st.bal<0?'neg':''}">${won(st.bal)}</b></div></div><table class="mstab"><thead><tr><th>${mo}월</th><th>넣음</th><th>꺼냄</th></tr></thead><tbody><tr><td>전체 저축</td><td class="${si?'in':''}">${si?'+'+won(si):'-'}</td><td class="${so?'out':''}">${so?'-'+won(so):'-'}</td></tr><tr><td>비상금</td><td class="${st.inn?'in':''}">${st.inn?'+'+won(st.inn):'-'}</td><td class="${st.out?'out':''}">${st.out?'-'+won(st.out):'-'}</td></tr></tbody></table>`};
  {const _r=render;render=function(...a){const r=_r.apply(this,a);try{paint()}catch(_){}return r}}setTimeout(paint,300)}
 /* 장부 요약: 달별 수익·지출·저축·잔액 표 (칸 안에 상세) */
 {const incD=ym=>{const G={sal:{n:'월급',g:0,p:0},out:{n:'외주',g:0,p:0},set:{n:'정산',g:0,p:0},etc:{n:'기타',g:0,p:0}};incRows(ym).forEach(d=>{if(isFundIn(d.sub))return;const a=(d.amt||0)-stA(d);if(!a)return;const sb=d.sub||'',st=isSettle(sb)||/^정산\//.test(sb)||/대행|더치|분담/.test(sb);const k=st?'set':d.kind==='sal'?'sal':d.kind==='out'?'out':'etc';if(isRcv(d))G[k].g+=a;else G[k].p+=a});return G};
@@ -5985,7 +5998,7 @@ addEventListener('contextmenu',e=>{if(lastPT==='touch')return;const c=e.target.c
   const si=svIn(cur).reduce((a,x)=>a+x.a,0),so=svOut(cur).filter(x=>!x.pend).reduce((a,x)=>a+x.a,0);
   const gear='<button type="button" class="cgear" data-sgk="svgoal" aria-label="저축 목표 설정"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>';
   const dt0=G.d||'';let dd0='';if(g&&dt0){const n=Math.round((new Date(dt0)-new Date(today()))/864e5);dd0=n>0?'D-'+n:n===0?'D-DAY':'D+'+(-n)}
-  w.innerHTML=`<div class="msk"><div class="mskh"><span>총 저축</span>${gear}</div><div class="msv"><b>${won(p.tot)}</b>${g?`<small>/ ${won(g)}</small><em>${left?won(left)+' 남음':'목표 달성'}</em>${dd0?`<i class="msdd">${dd0}</i>`:''}`:'<small>목표 없음</small>'}</div><div class="msbar">${seg}</div></div><div class="msk"><span>비상금</span><div class="msv"><b class="${st.bal<0?'neg':''}">${won(st.bal)}</b></div></div><table class="mstab"><thead><tr><th>${mo}월</th><th>넣음</th><th>꺼냄</th></tr></thead><tbody><tr><td>전체 저축</td><td>${si?'+'+won(si):'-'}</td><td class="${so?'out':''}">${so?'-'+won(so):'-'}</td></tr><tr><td>비상금</td><td>${st.inn?'+'+won(st.inn):'-'}</td><td class="${st.out?'out':''}">${st.out?'-'+won(st.out):'-'}</td></tr></tbody></table>`};
+  w.innerHTML=`<div class="msk"><div class="mskh"><span>총 저축</span>${gear}</div><div class="msv"><b>${won(p.tot)}</b>${g?`<small>/ ${won(g)}</small><em>${left?won(left)+' 남음':'목표 달성'}</em>${dd0?`<i class="msdd">${dd0}</i>`:''}`:''}</div><div class="msbar">${seg}</div></div><div class="msk"><span>비상금</span><div class="msv"><b class="${st.bal<0?'neg':''}">${won(st.bal)}</b></div></div><table class="mstab"><thead><tr><th>${mo}월</th><th>넣음</th><th>꺼냄</th></tr></thead><tbody><tr><td>전체 저축</td><td>${si?'+'+won(si):'-'}</td><td class="${so?'out':''}">${so?'-'+won(so):'-'}</td></tr><tr><td>비상금</td><td>${st.inn?'+'+won(st.inn):'-'}</td><td class="${st.out?'out':''}">${st.out?'-'+won(st.out):'-'}</td></tr></tbody></table>`};
  {const _r=render;render=function(...a){const r=_r.apply(this,a);try{paint()}catch(_){}return r}}setTimeout(paint,300)}
 /* 홈: 자산 현황 (수익·지출·잔액 / 총 저축, 지난달 비교) */
 {const paint=()=>{const hm=$('#hmsum');if(!hm||!window.__msD)return;let w=$('#hasset');if(!w){hm.insertAdjacentHTML('afterend','<div id="hasset"></div>');w=$('#hasset')}
@@ -6001,7 +6014,7 @@ addEventListener('contextmenu',e=>{if(lastPT==='touch')return;const c=e.target.c
    <div class="har"><span>수익</span><b>${won(I0)}</b>${cmp(I0,I1)}</div>
    <div class="har"><span>지출</span><b>${won(S0)}</b>${cmp(S0,S1)}</div>
    <div class="har bal"><span>잔액</span><b class="${z(B0)}">${won(B0)}</b>${cmp(B0,B1)}</div></div>
-   <div class="hab hsv"><h3><span>총 저축</span>${hdd?`<i class="msdd">${hdd}</i>`:''}</h3><div class="msv"><b>${won(T)}</b>${hg?`<small>/ ${won(hg)}</small><em>${hleft?won(hleft)+' 남음':'목표 달성'}</em>`:'<small>목표 없음</small>'}</div><div class="msbar">${hseg}</div><div class="har hst"><span>비상금</span><b class="${HS0.bal<0?'neg':''}">${won(HS0.bal)}</b>${cmp(HS0.bal,HS1.bal)}</div></div>`};
+   <div class="hab hsv"><h3><span>총 저축</span>${hdd?`<i class="msdd">${hdd}</i>`:''}</h3><div class="msv"><b>${won(T)}</b>${hg?`<small>/ ${won(hg)}</small><em>${hleft?won(hleft)+' 남음':'목표 달성'}</em>`:''}</div><div class="msbar">${hseg}</div><div class="har hst"><span>비상금</span><b class="${HS0.bal<0?'neg':''}">${won(HS0.bal)}</b>${cmp(HS0.bal,HS1.bal)}</div></div>`};
  {const _r=render;render=function(...a){const r=_r.apply(this,a);try{paint()}catch(_){}return r}}setTimeout(paint,400)}
 /* 홈 연간 자산 현황: 달별 수익·부업·정산 / 대출 이자·상환·정기 구독·교통비·나머지 */
 window.__yrC=ym=>{const o={inc:0,side:0,set:0,li:0,lr:0,sub:0,tr:0,etc:0};
