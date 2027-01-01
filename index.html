@@ -5243,7 +5243,7 @@ window.spList=()=>{const L=(S['cf_supp']||{}).L;return Array.isArray(L)?L:[]};
    ...tasksOf(tsel).filter(t=>!t.up&&RE_EVP.test(t.t||'')).map(t=>({k:'t',kd:'ev',id:t.id,t:t.t,done:!!t.done,rt:!!t.rt,col:tcol(t),s:''})),
    ...blocksOf(tsel).filter(b=>b.ev||RE_EVP.test(b.t||'')||/^\s*외식/.test(b.t||'')).map(b=>({k:'b',kd:bKind(b),id:b.id,t:b.t,done:!!b.done,rt:!!b.rt,col:b.col||colOf(b),s:b.s?normTm(b.s):'',e:b.e?normTm(b.e):''}))];
    return L.map((x,i)=>({...x,_i:i})).sort((a,b)=>(a.s||'99')===(b.s||'99')?a._i-b._i:(a.s||'99').localeCompare(b.s||'99'))};
- const paintU=()=>{const L=upItems(),el=$('#uplist');if(el.contains(document.activeElement)&&document.activeElement.matches('[contenteditable]'))return;
+ window.__upItems=upItems; const paintU=()=>{const L=upItems(),el=$('#uplist');if(el.contains(document.activeElement)&&document.activeElement.matches('[contenteditable]'))return;
   el.innerHTML=L.length?L.map(x=>`<div class="tdi mji${x.done?' done':''}" data-upk="${x.k}" data-upid="${esc(x.id)}"><button type="button" class="tck upck" aria-pressed="${x.done}" aria-label="완료">✓</button><div class="tdt"><span><b class="tdtt upt" contenteditable="plaintext-only" spellcheck="false" title="${esc((x.t||'').split('\n')[0])}" data-uprest="${esc((x.t||'').split('\n').slice(1).join('\n'))}">${esc((x.t||'').split('\n')[0])}</b></span><span class="tdtml mjmeta"><label class="mjdot" title="색 바꾸기" style="background:${x.col&&x.col!=='transparent'?x.col:'#e4e5ea'}"><input type="color" data-upcol value="${/^#[\da-f]{6}$/i.test(x.col||'')?x.col:'#8ff0c4'}" aria-label="색 바꾸기"></label><button type="button" class="tdtm mjtm" data-mjed>${x.s?esc(x.s)+(x.e?' ~ '+esc(x.e):''):'시간'}</button><span class="mjk">· ${KN[x.kd]}</span>${(x.t||'').includes('\n')?`<span class="mjk">· ${esc((x.t||'').split('\n').slice(1).join(' '))}</span>`:''}</span></div><button type="button" class="x" data-updel aria-label="삭제">✕</button></div>`).join(''):'<p class="empty">주요 일정이 없어요</p>';try{window.mjSep&&mjSep()}catch(_){}};
  window.paintMJ=paintU;
  const el=$('#uplist'),row=e=>{const r=e.target.closest('[data-upid]');return r?{k:r.dataset.upk,id:r.dataset.upid}:null};
@@ -6136,6 +6136,14 @@ try{window.MSV=localStorage.getItem('msum-sv')||'card'}catch(_){window.MSV='card
  F.addEventListener('submit',e=>{e.preventDefault();if(!B)return;const v=num(I.value),d=v-B.rec,id=kid(B.ck,B.ym);if(!d){if(S[id])del(id)}else{const C=cfg()[B.ck]||{p:1},dt=B.ym+'-'+pad(Math.min(+C.p||1,dim(B.ym)));put(id,{date:dt,card:'acct',sub:'기타/누락',amt:d,place:B.name+'카드 청구 차액',desc:'',adj:{card:B.ck,ym:B.ym},o:Date.now()})}D.hidden=true;setTimeout(()=>{try{render()}catch(_){}},0)})}
 try{window.__evOn=localStorage.getItem('msum-evon')==='1'}catch(_){}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#msevtop .msapply');if(!b)return;window.__evOn=!window.__evOn;try{localStorage.setItem('msum-evon',window.__evOn?'1':'0')}catch(_){}try{render()}catch(_){}});
+/* 위젯용 요약 (스크립터블): 오늘·내일 주요 일정 / 할 일 / 기록 체크 → wg_sum 문서 */
+{let last='',tm=0;const sum=()=>{try{if(!col||!ready||document.body.classList.contains('demo-on'))return;const td=today(),days={};
+  [td,addD(td,1)].forEach(ds=>{const sv=tsel;let up=[],tdl=[];try{tsel=ds;up=(window.__upItems?window.__upItems():[])}finally{tsel=sv}
+   tdl=todosOf(ds).filter(x=>x.box!=='mg');const tl=TL(ds),dy=tl.diary||{},ex=(window.exOf?exOf(ds):tl.ex||[]);
+   days[ds]={up:up.map(x=>({t:(x.t||'').split('\n')[0],s:x.s||'',done:!!x.done})),td:tdl.map(x=>({t:(x.em?x.em+' ':'')+(x.t||''),s:x.time||'',done:!!x.done})),
+    ck:{w:!!wOf(ds),eat:(tl.eat||[]).length>0,ex:ex.length>0,water:(window.wMl?wMl(tl):0)>0,diary:!!(dy.t||dy.w||dy.m)}}});
+  const body=JSON.stringify(days);if(body===last)return;last=body;const data={id:'wg_sum',at:Date.now(),days};S.wg_sum=data;dbRef.doc(base+'/wg_sum').set(JSON.parse(JSON.stringify(data))).catch(()=>{last=''})}catch(_){}};
+ const _r=render;render=function(...a){const r=_r.apply(this,a);clearTimeout(tm);tm=setTimeout(sum,1500);return r}}
 /* 행사: 예상 금액 + 결제 수단 (현금 / 카드) */
 window.evPayOpts=sel=>{if(!sel)return;const v=sel.value;sel.innerHTML='<option value="cash">현금</option>'+(typeof CARDS!=='undefined'?CARDS:[]).map(c=>`<option value="${esc(c.k)}">${esc(c.n)}카드</option>`).join('');if(v&&[...sel.options].some(o=>o.value===v))sel.value=v};
 {let ED=null,EVX=null;const kd=()=>{const b=document.querySelector('#kxkind [aria-pressed="true"]');return b?b.dataset.mk:'up'};
