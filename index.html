@@ -1864,7 +1864,11 @@ html body #msum#msum #msev #msevl>.mscol:not(#z1){width:100%!important;padding:0
 html body #msum#msum #msev #msevl>.mscol.msb:not(#z1){border-top:1px solid var(--line,#e5e5e5)!important;padding-top:14px!important}
 html body #msum#msum #msev #msevl>.mscol:not(#z1)::before,html body #msum#msum #msev #msevl:not(#z1)::before,html body #msum#msum #msev #msevl:not(#z1)::after{display:none!important}
 }
-html body #todo #uplist .updone:not(#z1){display:block;margin:6px 0 0;padding:6px 0!important;min-height:0!important;height:auto!important;border:0!important;background:none!important;color:var(--mut)!important;font-size:12px;font-weight:500;text-align:left;cursor:pointer}html body #todo #uplist .updone:hover{color:var(--ink)!important}
+html body #kxf .wgrow{margin:10px 0 0}html body :is(#kxf,#tdf) .wgl{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);cursor:pointer}
+html body #kxf#kxf .wgrow:not(#z1):not(#z2){display:flex!important;justify-content:flex-end;margin:8px 0 4px!important;padding:0!important}
+html body #kxf#kxf .wgrow label.wgl:not(#z1):not(#z2),html body #tdf#tdf .tdschw label.wgl:not(#z1):not(#z2){display:inline-flex!important;flex-direction:row!important;align-items:center!important;gap:6px!important;width:auto!important;margin:0!important;padding:0!important;font-size:13px!important;font-weight:400!important;color:var(--ink)!important;white-space:nowrap!important;cursor:pointer}
+html body #kxf#kxf .wgrow input[type=checkbox]:not(#z1):not(#z2),html body #tdf#tdf .tdschw #tdwg:not(#z1):not(#z2){width:18px!important;height:18px!important;min-width:18px!important;min-height:0!important;margin:0!important;padding:0!important;flex:none!important}
+html body:has(.dlg:not([hidden])) .wrap.lifewrap:not(#z1),html body:has(.dlg:not([hidden])) section>.wrap>.chead:not(#z1):not(#z2):not(#z3),html body:has(.frmpop:not([hidden])) .wrap.lifewrap:not(#z1),html body:has(.frmpop:not([hidden])) section>.wrap>.chead:not(#z1):not(#z2):not(#z3){z-index:1!important}
 html body #dash.yrmode #hasset,html body #dash.yrmode #dsbox,html body #dash.yrmode .lower>.box:has(#st_body){display:none!important}
 html body #dash #ysave h3{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 html body #dash #ysave h3>span:first-child:not(#z1){font-size:16px!important;font-weight:700!important;color:var(--ink)!important}html body #dash #ysave .ysvt{font-size:13px;font-weight:400;color:var(--mut)}html body #dash #ysave .ysvt b{font-size:18px;font-weight:700;color:var(--ink);margin-left:6px}html body #dash #ysave .ysvt small{font-size:12px;color:var(--mut)}
@@ -5246,7 +5250,7 @@ window.spList=()=>{const L=(S['cf_supp']||{}).L;return Array.isArray(L)?L:[]};
    return L.map((x,i)=>({...x,_i:i})).sort((a,b)=>(a.s||'99')===(b.s||'99')?a._i-b._i:(a.s||'99').localeCompare(b.s||'99'))};
  window.__upItems=upItems; const paintU=()=>{const L=upItems(),el=$('#uplist');if(el.contains(document.activeElement)&&document.activeElement.matches('[contenteditable]'))return;
   let SD=false;try{SD=localStorage.getItem('up-showdone')==='1'}catch(_){}const OP=L.filter(x=>!x.done),DN=L.filter(x=>x.done),LV=SD?[...OP,...DN]:OP;
-  el.innerHTML=L.length?(OP.length?'':'<p class="empty">모두 완료했어요</p>')+LV.map(x=>`<div class="tdi mji${x.done?' done':''}" data-upk="${x.k}" data-upid="${esc(x.id)}"><button type="button" class="tck upck" aria-pressed="${x.done}" aria-label="완료">✓</button><div class="tdt"><span><b class="tdtt upt" contenteditable="plaintext-only" spellcheck="false" title="${esc((x.t||'').split('\n')[0])}" data-uprest="${esc((x.t||'').split('\n').slice(1).join('\n'))}">${esc((x.t||'').split('\n')[0])}</b></span><span class="tdtml mjmeta"><label class="mjdot" title="색 바꾸기" style="background:${x.col&&x.col!=='transparent'?x.col:'#e4e5ea'}"><input type="color" data-upcol value="${/^#[\da-f]{6}$/i.test(x.col||'')?x.col:'#8ff0c4'}" aria-label="색 바꾸기"></label><button type="button" class="tdtm mjtm" data-mjed>${x.s?esc(x.s)+(x.e?' ~ '+esc(x.e):''):'시간'}</button><span class="mjk">· ${KN[x.kd]}</span>${(x.t||'').includes('\n')?`<span class="mjk">· ${esc((x.t||'').split('\n').slice(1).join(' '))}</span>`:''}</span></div><button type="button" class="x" data-updel aria-label="삭제">✕</button></div>`).join('')+(DN.length?`<button type="button" class="updone" aria-expanded="${SD}">완료 ${DN.length}개 ${SD?'숨기기':'보기'}</button>`:''):'<p class="empty">주요 일정이 없어요</p>';try{window.mjSep&&mjSep()}catch(_){}};
+  el.innerHTML=L.length?(OP.length?'':'<p class="empty">모두 완료했어요</p>')+LV.map(x=>`<div class="tdi mji${x.done?' done':''}" data-upk="${x.k}" data-upid="${esc(x.id)}"><button type="button" class="tck upck" aria-pressed="${x.done}" aria-label="완료">✓</button><div class="tdt"><span><b class="tdtt upt" contenteditable="plaintext-only" spellcheck="false" title="${esc((x.t||'').split('\n')[0])}" data-uprest="${esc((x.t||'').split('\n').slice(1).join('\n'))}">${esc((x.t||'').split('\n')[0])}</b></span><span class="tdtml mjmeta"><label class="mjdot" title="색 바꾸기" style="background:${x.col&&x.col!=='transparent'?x.col:'#e4e5ea'}"><input type="color" data-upcol value="${/^#[\da-f]{6}$/i.test(x.col||'')?x.col:'#8ff0c4'}" aria-label="색 바꾸기"></label><button type="button" class="tdtm mjtm" data-mjed>${x.s?esc(x.s)+(x.e?' ~ '+esc(x.e):''):'시간'}</button><span class="mjk">· ${KN[x.kd]}</span>${(x.t||'').includes('\n')?`<span class="mjk">· ${esc((x.t||'').split('\n').slice(1).join(' '))}</span>`:''}</span></div><button type="button" class="x" data-updel aria-label="삭제">✕</button></div>`).join('')+(DN.length?`<button type="button" class="tddoneb updone" aria-expanded="${SD}">완료 일정 ${SD?'숨기기':'보기'} (${DN.length})</button>`:''):'<p class="empty">주요 일정이 없어요</p>';try{window.mjSep&&mjSep()}catch(_){}};
  window.paintMJ=paintU;
  const el=$('#uplist'),row=e=>{const r=e.target.closest('[data-upid]');return r?{k:r.dataset.upk,id:r.dataset.upid}:null};
  const setTask=(id,f)=>{const t=tasksOf(tsel).find(x=>x.id===id);if(!t)return;if(t.rt){const q=S[t.id];put(t.id,f(q))}else{const d=D(tsel);put('d_'+tsel,{...d,tasks:(d.tasks||[]).map(x=>x.id===id?f(x):x)})}};
@@ -6143,11 +6147,33 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   [td,addD(td,1)].forEach(ds=>{const sv=tsel;let up=[],tdl=[];try{tsel=ds;up=(window.__upItems?window.__upItems():[])}finally{tsel=sv}
    tdl=todosOf(ds).filter(x=>x.box!=='mg');const tl=TL(ds),dy=tl.diary||{},ex=(window.exOf?exOf(ds):tl.ex||[]);
    days[ds]={up:up.map(x=>({t:(x.t||'').split('\n')[0],s:x.s||'',done:!!x.done})),td:tdl.map(x=>({t:(x.em?x.em+' ':'')+(x.t||''),s:x.time||'',done:!!x.done})),
-    ck:{w:!!wOf(ds),eat:(tl.eat||[]).length>0,ex:ex.length>0,water:(window.wMl?wMl(tl):0)>0,diary:!!(dy.t||dy.w||dy.m)}}});
+    pin:(window.__wgPins?window.__wgPins(ds):[]),ck:{w:!!wOf(ds),eat:(tl.eat||[]).length>0,ex:ex.length>0,water:(window.wMl?wMl(tl):0)>0,diary:!!(dy.t||dy.w||dy.m)}}});
   const bk=items('bd_').length,body=JSON.stringify([days,bk]);if(body===last)return;last=body;const data={id:'wg_sum',at:Date.now(),days,bk};S.wg_sum=data;dbRef.doc(base+'/wg_sum').set(JSON.parse(JSON.stringify(data))).catch(()=>{last=''})}catch(_){}};
  const _r=render;render=function(...a){const r=_r.apply(this,a);clearTimeout(tm);tm=setTimeout(sum,1500);return r}}
 /* 위젯 등에서 앱으로 돌아올 때 주소가 바뀌어 있으면 그 화면으로 */
 {let lh=location.hash;const chk=()=>{if(document.visibilityState!=='visible')return;if(location.hash&&location.hash!==lh){lh=location.hash;try{route()}catch(_){}}};addEventListener('hashchange',()=>{lh=location.hash});document.addEventListener('visibilitychange',()=>{chk();setTimeout(chk,300)});addEventListener('pageshow',chk);addEventListener('focus',chk)}
+/* 위젯에 표시: 할 일·주요 일정 창의 체크박스 → 항목에 wg 표시 */
+{const mk=id=>`<label class="tdsch wgl"><input type="checkbox" id="${id}"> 위젯에 표시</label>`;
+ const kb=document.querySelector('#kxf .evab.kxpl')||$('#kxtin');if(kb&&!$('#kxwg'))kb.insertAdjacentHTML('afterend','<div class="wgrow">'+mk('kxwg')+'</div>');
+ const tw=document.querySelector('#tdf .tdschw');if(tw&&!$('#tdwg'))tw.insertAdjacentHTML('beforeend',mk('tdwg'));
+ const isWg=x=>!!(x&&(x.wg||(S[x.id]&&S[x.id].wg)));
+ {const _o=openTd;openTd=function(it,...a){const r=_o.call(this,it,...a);try{$('#tdwg').checked=isWg(it&&(it.it||it))}catch(_){}return r}}
+ let KXED=null;{const _o=window.openMJ;window.openMJ=x=>{_o(x);KXED=x?x.id:null;try{let it=null;if(x){if(x.k==='u')it=S[x.id];else if(x.k==='b')it=blocksOf(tsel).find(y=>y.id===x.id);else it=todosOf(tsel,1).find(y=>y.id===x.id)||tasksOf(tsel).find(y=>y.id===x.id)}$('#kxwg').checked=isWg(it)}catch(_){}}}
+ let WG=null;
+ addEventListener('submit',e=>{const f=e.target.id;if(f!=='kxf'&&f!=='tdf')return;const cb=$(f==='kxf'?'#kxwg':'#tdwg');if(!cb)return;
+  let ed=null;try{if(f==='tdf'){ed=TE&&TE.it?TE.it.id:null}else{ed=KXED}}catch(_){}
+  WG={on:cb.checked,ds:tsel,ed,ig:new Set(items('ig_').map(d=>d.id)),bl:new Set(blocksOf(tsel).map(b=>b.id)),ti:new Set((TL(tsel).items||[]).map(x=>x.id)),dt:new Set((D(tsel).tasks||[]).map(x=>x.id)),tr:new Set(items('tr_').map(d=>d.id)),until:Date.now()+1500}},true);
+ const mark=(o,id,old)=>(!old.has(id)||id===WG.ed)?{...o,wg:WG.on}:o;
+ const _p=put;put=function(k,v,...a){try{if(WG&&Date.now()<WG.until&&v){
+   if(k.startsWith('ig_')||k.startsWith('tr_')){const old=k.startsWith('ig_')?WG.ig:WG.tr;if(!old.has(k)||k===WG.ed)v={...v,wg:WG.on}}
+   else if(k==='d_'+WG.ds){if(Array.isArray(v.blocks))v={...v,blocks:v.blocks.map(b=>mark(b,b.id,WG.bl))};if(Array.isArray(v.tasks))v={...v,tasks:v.tasks.map(x=>mark(x,x.id,WG.dt))}}
+   else if(k==='tl_'+WG.ds&&Array.isArray(v.items))v={...v,items:v.items.map(x=>mark(x,x.id,WG.ti))}}}catch(_){}return _p.call(this,k,v,...a)};
+ window.__wgPins=ds=>{const L=[];
+  items('ig_').filter(d=>d.date===ds&&d.wg&&(d.t||'').trim()).forEach(d=>L.push({t:(d.t||'').split('\n')[0],s:normTm(d.tm)||'',done:!!d.done}));
+  blocksOf(ds).filter(b=>b.wg||(b.rt&&S[b.id]&&S[b.id].wg)).forEach(b=>{const p=(b.t||'').split('\n');L.push({t:(b.ev&&p[1]?p[0]+' '+p[1]:p[0]).trim(),s:b.s?normTm(b.s):'',done:!!b.done})});
+  tasksOf(ds).filter(x=>isWg(x)).forEach(x=>L.push({t:x.t||'',s:normTm(x.tm)||'',done:!!x.done}));
+  todosOf(ds).filter(x=>isWg(x)).forEach(x=>L.push({t:(x.em?x.em+' ':'')+(x.t||''),s:normTm(x.time)||'',done:!!x.done}));
+  const seen=new Set();return L.filter(x=>{const q=x.s+'|'+x.t;if(seen.has(q))return false;seen.add(q);return true}).sort((a,b)=>(a.s||'99:99').localeCompare(b.s||'99:99'))}}
 /* 주요 일정: 완료 접기 */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#uplist .updone');if(!b)return;let v=false;try{v=localStorage.getItem('up-showdone')==='1';localStorage.setItem('up-showdone',v?'0':'1')}catch(_){}try{window.paintMJ&&window.paintMJ()}catch(_){}});
 /* 행사: 예상 금액 + 결제 수단 (현금 / 카드) */
